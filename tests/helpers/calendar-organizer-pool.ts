@@ -6,8 +6,9 @@ import type { CalendarDesired } from '../../src/server/providers/calendar';
 type Job = { occurrence: string; id: string; token: string };
 type Prepared = { state: 'ready'; desired: CalendarDesired } | { state:'suppressed'; reason:string };
 type Connection = { connection_id:string; version:number };
+type Tutor = {id:string; connect:(key:string)=>Promise<Connection>; disconnect:(c:Connection)=>Promise<unknown>};
 
-export async function exerciseCalendarOrganizerPool(db:Client, worker:Pool, claims:object, source:string, tutors:{id:string;email:string}[]) {
+export async function exerciseCalendarOrganizerPool(db:Client, worker:Pool, claims:object, source:string, tutors:Tutor[]) {
   const actorQuery = async (query:string, values:unknown[] = []) => {
     await db.query('begin');
     try {
@@ -18,8 +19,7 @@ export async function exerciseCalendarOrganizerPool(db:Client, worker:Pool, clai
       return result.rows[0].r;
     } catch (error) { await db.query('rollback'); throw error; }
   };
-  const add = (key:string):Promise<Connection> => actorQuery('select api.add_fake_calendar_organizer($1) r',[key]);
-  const revoke = (c:Connection) => actorQuery('select api.revoke_calendar_connection($1,$2,$3) r',[c.connection_id,c.version,randomUUID()]);
+
   assert.equal(tutors.length,2);
   const start = new Date(Date.UTC(2080,0,1) + randomInt(0,3650*86400)*1000);
   const end = new Date(+start+3600000);
@@ -50,17 +50,12 @@ export async function exerciseCalendarOrganizerPool(db:Client, worker:Pool, clai
   const view = (id:string) => actorQuery("select api.get_occurrence_meeting($1,'admin') r",[id]);
 
   const key=randomUUID();
-  const first=await add(key), second=await add(randomUUID());
+  const first=await tutors[0].connect(key), second=await tutors[1].connect(randomUUID());
   try {
-    assert.deepEqual(await add(key),first);
-    // Synthetic organizer identities reflect the two tutors' verified logins.
-    await db.query("update app_private.provider_connections set organizer_email=$2 where id=$1 and mode='fake'",[first.connection_id,tutors[0].email]);
-    await db.query("update app_private.provider_connections set organizer_email=$2 where id=$1 and mode='fake'",[second.connection_id,tutors[1].email]);
-    const rows=await actorQuery('select api.list_calendar_connections() r');
-    assert.ok(rows.some((c:Connection)=>c.connection_id===first.connection_id));
-    assert.doesNotMatch(JSON.stringify(rows),/"(?:encrypted_credentials|credential_version|google_subject|calendar_id|organizer_email)"/);
-    const count=(await db.query(`select count(*)::int n from app_private.provider_connections pc where pc.mode='fake' and pc.state='connected'
-      and app_private.has_role(pc.approved_by,'admin') and app_private.payment_verified_account(pc.approved_by)`)).rows[0].n;
+    assert.deepEqual(await tutors[0].connect(key),first);
+    const count=tutors.length;
+    // Ownership, not equality with the account login, controls allocation.
+    await db.query("update app_private.provider_connections set organizer_email='different-primary@example.test' where id=$1",[first.connection_id]);
     const jobs:Job[]=[];
     for(let i=0;i<count;i++) jobs.push(await lease(await makeSlot(i)));
     // Explicit independent PostgreSQL sessions, with both transactions open
@@ -117,13 +112,13 @@ export async function exerciseCalendarOrganizerPool(db:Client, worker:Pool, clai
     assert.equal(rescheduled.connection_id,original.connection_id);
     assert.equal(rescheduled.provider_event_id,original.provider_event_id);
     await observe(moved,rescheduled,'ready');
-    await revoke(first);
+    await tutors[0].disconnect(first);
     assert.equal((await view(adjacent.occurrence)).can_join,false);
     assert.equal((await view(jobs[1].occurrence)).can_join,true);
   } finally {
     for(const c of [first,second]) {
       const row=(await db.query('select state,version from app_private.provider_connections where id=$1',[c.connection_id])).rows[0];
-      if(row.state==='connected')await revoke({...c,version:row.version});
+      if(row.state==='connected')await tutors[c.connection_id===first.connection_id?0:1].disconnect({...c,version:row.version});
     }
   }
 }

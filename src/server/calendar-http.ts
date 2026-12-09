@@ -12,6 +12,7 @@ import { createProviderTokenCipher, type ProviderTokenKeys } from './provider-to
 import { createOAuthHandshake, readOAuthHandshake, googleAuthorizationUrl, exchangeGoogleCode } from './google-oauth';
 import { checkSimulatedRoom } from './simulated-room-check';
 import { verifyGoogleOrganizer } from './google-organizer-probe';
+import { completeTutorCalendarConnection, tutorCalendarCookieName } from './tutor-calendar-http';
 import type { ServerConfig } from './config';
 
 const legacyCookieName = 'git_tutor_google_oauth', cookiePath = '/api/calendar';
@@ -120,6 +121,10 @@ async function verifySavedOrganizer(database: Pool, grant: {
 }
 
 export async function completeCalendarConnection(request: NextRequest) {
+  const state = request.nextUrl.searchParams.get('state') ?? '';
+  if (/^[A-Za-z0-9_-]{43}$/.test(state) && request.cookies.get(tutorCalendarCookieName(state))) {
+    return completeTutorCalendarConnection(request);
+  }
   let transport: ReturnType<typeof requestSupabase> | undefined;
   let consumedCookieName: string | undefined;
   try {

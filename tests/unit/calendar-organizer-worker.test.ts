@@ -57,7 +57,7 @@ test('parallel jobs use the assigned Google credential for every read and write 
     { provider: 'google', connection_id: connection, credential_version: version });
     const desired: CalendarDesired = {
       occurrence_id: job.aggregate_id, occurrence_version: 2, connection_id: connection, connection_version: 3,
-      credential_version: version, calendar_id: 'primary', provider_event_id: 'gt' + job.aggregate_id.replaceAll('-',''),
+      credential_version: version, calendar_id: 'primary', organizer_email:'google-account-' + index + '@example.test', provider_event_id: 'gt' + job.aggregate_id.replaceAll('-',''),
       meeting_generation: 1, conference_request_id: randomUUID(), action: 'upsert', start_at: '2030-02-13T15:00:00Z',
       end_at: '2030-02-13T16:30:00Z', tutor_email: 'tutor' + index + '@example.test', title: 'Git Tutor session',
     };
@@ -75,6 +75,7 @@ test('parallel jobs use the assigned Google credential for every read and write 
     }
     if (sql.includes('finalize_calendar_sync')) {
       expect(args.slice(0,4)).toEqual([slot.job.aggregate_id,2,slot.desired.connection_id,3]);
+      expect(JSON.parse(String(args[7]))).toMatchObject({outcome:'ready',matches_desired:true});
       return { rows: [{ result: { applied: true, outcome: 'ready' } }] };
     }
     throw new Error('UNEXPECTED_QUERY');
@@ -92,8 +93,8 @@ test('parallel jobs use the assigned Google credential for every read and write 
     expect(path).toBe(eventsPath);
     const event = JSON.parse(String(options.body));
     expect(event.id).toBe(slot.desired.provider_event_id);
-    expect(event.attendees).toEqual([{ email: slot.desired.tutor_email }]);
-    return Response.json({ ...event, conferenceData: { entryPoints: [{ entryPointType: 'video', uri: 'https://meet.google.com/abc-defg-hij' }] } });
+    expect(event.attendees).toBeUndefined();
+    return Response.json({ ...event, organizer:{self:true,email:slot.desired.organizer_email}, conferenceData: { entryPoints: [{ entryPointType: 'video', uri: 'https://meet.google.com/abc-defg-hij' }] } });
   });
   vi.stubGlobal('fetch', calls);
   const handler = calendarHandler(database, calendarAdapterFactory(database,config));

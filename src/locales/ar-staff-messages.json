@@ -1148,5 +1148,10 @@
   "conversation": "محادثة",
   "whatsapp": "واتساب",
   "website": "الموقع",
-  "sms": "رسالة نصية"
+  "sms": "رسالة نصية",
+  "Meet calendar": "تقويم الاجتماعات",
+  "Connect the calendar that hosts your session rooms. Practice rooms stay marked as simulated until a live check is recorded.": "اربط التقويم الذي يستضيف غرف جلساتك. تبقى غرف التدريب مُعلَّمة بوصفها تجريبية إلى أن يُسجَّل فحص فعلي.",
+  "Your meeting calendar needs attention.": "يحتاج تقويم الاجتماعات لديك إلى مراجعة.",
+  "Meeting calendar status is unavailable.": "حالة تقويم الاجتماعات غير متاحة حاليًا.",
+  "Open meeting calendar": "فتح تقويم الاجتماعات"
 }

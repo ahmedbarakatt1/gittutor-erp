@@ -5,12 +5,15 @@ import type { ServerConfig } from './config';
 import type { ProviderTokenKeys, ProviderTokenPayload } from './provider-tokens';
 
 type GoogleConfig = Pick<NonNullable<ServerConfig['google']>, 'client_id' | 'client_secret' | 'redirect_uri'>;
-type Purpose = 'calendar' | 'request-drive';
+type Purpose = 'calendar' | 'tutor-calendar' | 'request-drive';
 export const requestDriveOwner = 'gittutor2@gmail.com';
 const driveScope = 'https://www.googleapis.com/auth/drive.file';
 const scope = z.object({ request_id: z.uuid(), connection_id: z.uuid(), actor_id: z.uuid(), session_id: z.uuid(), expires_at: z.iso.datetime({ offset: true }), calendar_source: z.enum(['primary','configured']).optional(), verify_room: z.literal(true).optional() }).strict();
 const handshakeSchema = scope.extend({ state: z.string().regex(/^[A-Za-z0-9_-]{43}$/), code_verifier: z.string().regex(/^[A-Za-z0-9_-]{64}$/) }).strict();
 export const googleScopes = ['openid', 'email', 'https://www.googleapis.com/auth/calendar.events'] as const;
+function oauthScopes(purpose: Purpose): readonly string[] {
+  return purpose === 'request-drive' ? ['openid', 'email', driveScope] : googleScopes;
+}
 function fail(): never { throw new Error('CALENDAR_AUTH_REQUIRED'); }
 function equal(left: string, right: string) { const a = Buffer.from(left), b = Buffer.from(right); return a.length === b.length && timingSafeEqual(a, b); }
 function signingKey(keys: ProviderTokenKeys, id: string, purpose: Purpose) {
@@ -32,13 +35,20 @@ export function readOAuthHandshake(keys: ProviderTokenKeys, raw: string, state: 
     const [id, payload, signature] = parts, expected = createHmac('sha256', signingKey(keys, id, purpose)).update(`${id}.${payload}`).digest('base64url');
     if (!equal(signature, expected)) return fail();
     const parsed = handshakeSchema.parse(JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')));
-    if (!equal(parsed.state, state) || parsed.actor_id !== actorId || parsed.session_id !== sessionId || Date.parse(parsed.expires_at) <= now) return fail();
+    if (!equal(parsed.state, state) || Date.parse(parsed.expires_at) <= now) return fail();
+    if (parsed.actor_id !== actorId || parsed.session_id !== sessionId) {
+      if (purpose === 'tutor-calendar') throw new Error('SESSION_CHANGED');
+      return fail();
+    }
     return parsed;
-  } catch { return fail(); }
+  } catch (error) {
+    if (purpose === 'tutor-calendar' && error instanceof Error && error.message==='SESSION_CHANGED') throw error;
+    return fail();
+  }
 }
 export function googleAuthorizationUrl(config: GoogleConfig, handshake: { state: string; code_challenge: string }, purpose: Purpose = 'calendar') {
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  url.search = new URLSearchParams({ client_id: config.client_id, redirect_uri: config.redirect_uri, response_type: 'code', scope: (purpose === 'calendar' ? googleScopes : ['openid', 'email', driveScope]).join(' '), ...(purpose === 'request-drive' && { login_hint: requestDriveOwner }), access_type: 'offline', prompt: 'select_account consent', state: handshake.state, code_challenge: handshake.code_challenge, code_challenge_method: 'S256' }).toString();
+  url.search = new URLSearchParams({ client_id: config.client_id, redirect_uri: config.redirect_uri, response_type: 'code', scope: oauthScopes(purpose).join(' '), ...(purpose === 'request-drive' && { login_hint: requestDriveOwner }), access_type: 'offline', prompt: 'select_account consent', state: handshake.state, code_challenge: handshake.code_challenge, code_challenge_method: 'S256' }).toString();
   return url.toString();
 }
 async function providerJson(response: Response, detectRevokedDriveGrant = false) {
@@ -60,8 +70,7 @@ async function providerJson(response: Response, detectRevokedDriveGrant = false)
 const tokenResponse = z.object({ access_token: z.string().min(1).max(16384), refresh_token: z.string().min(1).max(16384).optional(), expires_in: z.number().int().positive().max(86400), scope: z.string().max(8192).optional() });
 function permitted(scopes: string[], purpose: Purpose) {
   const normalized = scopes.map(value => value === 'https://www.googleapis.com/auth/userinfo.email' ? 'email' : value);
-  if (purpose === 'calendar') return googleScopes.every(value => normalized.includes(value));
-  const required = ['openid', 'email', driveScope];
+  const required = oauthScopes(purpose);
   return required.every(value => normalized.includes(value)) && normalized.every(value => required.includes(value));
 }
 export async function exchangeGoogleCode(config: GoogleConfig, code: string, verifier: string, http: typeof fetch = fetch, purpose: Purpose = 'calendar') {
@@ -74,7 +83,7 @@ export async function exchangeGoogleCode(config: GoogleConfig, code: string, ver
   return { google_subject: identity.data.sub, organizer_email: identity.data.email, tokens: { refresh_token: response.refresh_token, access_token: response.access_token, scopes, expires_at: new Date(Date.now() + response.expires_in * 1000).toISOString() } satisfies ProviderTokenPayload };
 }
 export async function refreshGoogleAccessToken(config: GoogleConfig, current: ProviderTokenPayload, http: typeof fetch = fetch, purpose: Purpose = 'calendar'): Promise<ProviderTokenPayload> {
-  if (purpose === 'request-drive' && !permitted(current.scopes, purpose)) return fail();
+  if (!permitted(current.scopes, purpose)) return fail();
   if (current.access_token && current.expires_at && Date.parse(current.expires_at) > Date.now() + 60000) return current;
   const response = tokenResponse.parse(await providerJson(await http('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: current.refresh_token, client_id: config.client_id, client_secret: config.client_secret }), signal: AbortSignal.timeout(10000), redirect: 'error' }), purpose === 'request-drive'));
   const scopes = response.scope?.split(/\s+/).filter(Boolean) ?? current.scopes; if (!permitted(scopes, purpose)) return fail();

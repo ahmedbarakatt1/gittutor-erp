@@ -56,6 +56,10 @@ export async function exerciseVerifiedCalendarCapacity(db:Client, claims:object)
     const tutor=(await db.query(`select t.id,u.email from app_private.tutors t cross join lateral app_private.auth_account(t.account_id) u
       where app_private.has_role(t.account_id,'tutor') and app_private.payment_verified_account(t.account_id)
       and not exists(select 1 from app_private.provider_connections c where c.mode='google' and lower(c.organizer_email)=lower(u.email)) limit 1`)).rows[0];
+    const unverified=await obtain(tutor.email);
+    const approved=await obtain(`approved.${randomUUID()}@example.test`);
+    const pin=async(id:string,connection:string)=>db.query(`insert into app_private.calendar_events(occurrence_id,connection_id,connection_version,provider_event_id)
+      values($1,$2,1,'gt'||replace($1::uuid::text,'-',''))`,[id,connection]);
     const slot=async(days:number)=>{
       const {rows:[{id}]}=await db.query(`insert into app_private.occurrences
         (id,offer_id,tutor_id,format,capacity,duration_minutes,start_at,end_at,time_zone,
@@ -63,11 +67,11 @@ export async function exerciseVerifiedCalendarCapacity(db:Client, claims:object)
         select gen_random_uuid(),offer_id,$1,'private',1,60,'2074-04-10 10:00Z'::timestamptz+make_interval(days=>$2),
           '2074-04-10 11:00Z'::timestamptz+make_interval(days=>$2),time_zone,policy_version_id,pricing_version_id,
           availability_version,'2074-03-01Z'::timestamptz,'confirmed' from app_private.occurrences limit 1 returning id`,[tutor.id,days]);
+      await pin(id,approved.connection_id);
       return id as string;
     };
+    // This regression is for pre-migration, already pinned Google bookings only.
     const id=await slot(0);
-    const unverified=await obtain(tutor.email);
-    const approved=await obtain(`approved.${randomUUID()}@example.test`);
     const initialJob=await lease(id);
     assert.equal((await prepare(initialJob)).reason,'CALENDAR_CONNECTION_REQUIRED');
     assert.equal(await wakeCount(id),0);

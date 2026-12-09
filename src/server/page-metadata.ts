@@ -16,6 +16,7 @@ const titles: Record<string, string> = {
   'Incoming transfer': 'تفاصيل التحويل الوارد',
   'Incoming transfers': 'التحويلات الواردة',
   Integrations: 'ربط الخدمات',
+  'Meet calendar': 'تقويم الاجتماعات',
   'Offer and terms': 'تفاصيل الحصة وشروطها',
   'Package details': 'تفاصيل الباقة',
   'Package operations': 'إدارة الباقات',

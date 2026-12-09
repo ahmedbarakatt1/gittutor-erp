@@ -16,7 +16,10 @@ test('independent workers reserve persistent, nonoverlapping organizer slots thr
     const session=(await f.admin.auth.getSession()).data.session!;
     const claims=JSON.parse(Buffer.from(session.access_token.split('.')[1],'base64url').toString());
     await exerciseCalendarOrganizerPool(f.database,worker,claims,String(source.occurrence_id),
-      [f,second].map(tutor=>({id:tutor.tutorId,email:tutor.actor.email})));
+      [f,second].map(t=>({id:t.tutorId,connect:async(key:string)=>{
+        const r=await t.rpc('mutate_tutor_calendar',{p_action:'connect',p_connection_id:null,p_expected_version:null,p_idempotency_key:key},t.tutor);
+        return {connection_id:String(r.connection_id),version:Number(r.version)};
+      },disconnect:c=>t.rpc('mutate_tutor_calendar',{p_action:'disconnect',p_connection_id:c.connection_id,p_expected_version:c.version,p_idempotency_key:randomUUID()},t.tutor)})));
   } finally { await worker.end(); await second.close(); await f.close(); }
 },90000);
 

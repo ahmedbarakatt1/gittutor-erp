@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
-import { createOAuthHandshake, readOAuthHandshake, googleAuthorizationUrl, exchangeGoogleCode } from '../../src/server/google-oauth';
+import { createOAuthHandshake, readOAuthHandshake, googleAuthorizationUrl, exchangeGoogleCode, refreshGoogleAccessToken, googleScopes } from '../../src/server/google-oauth';
 
 const keys = { currentKeyId: 'v1', currentKey: 'a'.repeat(64) };
 const context = { request_id: randomUUID(), connection_id: randomUUID(), actor_id: randomUUID(), session_id: randomUUID(), expires_at: new Date(Date.now() + 600000).toISOString() };
@@ -28,6 +28,17 @@ test('code exchange uses the bound verifier and requires verified organizer and 
   expect(await exchangeGoogleCode(config, 'synthetic-code', 'bound-verifier', http)).toMatchObject({ google_subject: 'synthetic-organizer', organizer_email: 'organizer@example.test', tokens: { refresh_token: 'synthetic-refresh' } });
   expect(calls).toEqual(['https://oauth2.googleapis.com/token', 'https://openidconnect.googleapis.com/v1/userinfo']);
   await expect(exchangeGoogleCode(config, 'code', 'verifier', async () => Response.json({ access_token: 'synthetic-access', refresh_token: 'synthetic-refresh', expires_in: 3600, scope: 'openid email' }))).rejects.toThrow('CALENDAR_AUTH_REQUIRED');
+});
+
+test('Calendar refuses extra scopes at exchange, cache reuse, and refresh', async () => {
+  const scopes = [...googleScopes, 'https://www.googleapis.com/auth/drive.file'];
+  const http = vi.fn(async () => Response.json({ access_token: 'access', refresh_token: 'refresh', expires_in: 3600, scope: scopes.join(' ') }));
+  await expect(exchangeGoogleCode(config, 'code', 'verifier', http)).rejects.toThrow('CALENDAR_AUTH_REQUIRED');
+  expect(http).toHaveBeenCalledTimes(1);
+  http.mockClear();
+  await expect(refreshGoogleAccessToken(config, { scopes, refresh_token: 'refresh', access_token: 'cached', expires_at: new Date(Date.now() + 3600000).toISOString() }, http)).rejects.toThrow('CALENDAR_AUTH_REQUIRED');
+  expect(http).not.toHaveBeenCalled();
+  await expect(refreshGoogleAccessToken(config, { scopes: [...googleScopes], refresh_token: 'refresh' }, http)).rejects.toThrow('CALENDAR_AUTH_REQUIRED');
 });
 
 test.each([

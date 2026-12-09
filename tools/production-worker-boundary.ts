@@ -34,6 +34,7 @@ const commandSignatures = [
   'record_calendar_organizer(uuid,uuid,uuid,text,text,jsonb,text,text)',
   'record_simulated_room_check(uuid,uuid,uuid,integer,text)',
   'verify_calendar_organizer(uuid,uuid,integer,uuid)',
+  'finish_tutor_calendar_consent(uuid,uuid,uuid,text,jsonb,text,text,boolean)',
   'record_email_callback(uuid,text,uuid,text,timestamp with time zone)', 'record_file_object(uuid,uuid,uuid,jsonb)',
   'record_staff_invitation_delivery(uuid,integer,text,uuid,text)', 'record_whatsapp_event(text,text,jsonb)',
   'rotate_calendar_credentials(uuid,integer,uuid,uuid,jsonb,text,uuid,uuid)', 'route_notification_event(uuid,uuid)',

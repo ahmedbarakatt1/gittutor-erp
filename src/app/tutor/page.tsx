@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { PortalShell } from '@/components/portal-shell';
 import { requireAccount } from '@/server/auth';
 import { TutorProfileWorkspace } from '@/components/identity-workspaces';
+import { TutorCalendarDashboardStatus } from '@/components/teaching/tutor-calendar-panel';
 import { renderDashboardOverview } from '@/components/workflow-import/staff-overview';
 import { listTutorOccurrences } from '@/modules/booking/queries';
 import { getWorkflowOperations } from '@/modules/workflow-import/operational-queries';
@@ -36,13 +37,14 @@ export default async function TutorPage() {
       </Link>
     </li>)}</ul>
   </section>;
+  const calendarStatus = <TutorCalendarDashboardStatus />;
   const overview = renderDashboardOverview('tutor', operations, schedule);
-  if (overview) return <PortalShell kind="tutor" account={account} title="Your teaching overview" description="Your assigned sessions and workbook figures." showAccount={false} activePath="/tutor" primaryAction={upcoming}>
+  if (overview) return <PortalShell kind="tutor" account={account} title="Your teaching overview" description="Your assigned sessions and workbook figures." showAccount={false} activePath="/tutor" primaryAction={<>{upcoming}{calendarStatus}</>}>
     {overview}
     <details className={styles.accountTools}>
       <summary><StaffMessage text="Edit teaching profile" /></summary>
       <TutorProfileWorkspace />
     </details>
   </PortalShell>;
-  return <PortalShell kind="tutor" account={account} primaryAction={<>{upcoming}<div className={overviewStyles.overviewToolbar}>{schedule}</div></>}><TutorProfileWorkspace /></PortalShell>;
+  return <PortalShell kind="tutor" account={account} primaryAction={<>{upcoming}{calendarStatus}<div className={overviewStyles.overviewToolbar}>{schedule}</div></>}><TutorProfileWorkspace /></PortalShell>;
 }

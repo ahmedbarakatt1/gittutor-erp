@@ -3,7 +3,7 @@ import { dirname,resolve,join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { assertFakeProviderIsolation,isSafeFakeRecipient } from './fake-recipient';
-export type CalendarDesired = { occurrence_id:string; occurrence_version:number; connection_id:string; connection_version:number; credential_version:string|null; calendar_id:string; provider_event_id:string; meeting_generation:number; conference_request_id:string; action:'upsert'|'cancel'; start_at:string; end_at:string; tutor_email:string; title:string };
+export type CalendarDesired = { occurrence_id:string; occurrence_version:number; connection_id:string; connection_version:number; credential_version:string|null; calendar_id:string; organizer_email?:string; provider_event_id:string; meeting_generation:number; conference_request_id:string; action:'upsert'|'cancel'; start_at:string; end_at:string; tutor_email:string; title:string };
 export type CalendarObservation = { outcome:'absent'|'pending'|'ready'|'failed'|'unknown'|'revoked'; provider_event_id:string; etag:string|null; join_url:string|null; safe_error_code:string|null; observed_at:string; matches_desired:boolean };
 export type CalendarAdapter = { reconcile(desired:CalendarDesired):Promise<CalendarObservation>; apply(desired:CalendarDesired):Promise<CalendarObservation> };
 function observation(d:CalendarDesired,outcome:CalendarObservation['outcome'],extra:Partial<CalendarObservation>={}):CalendarObservation{return {outcome,provider_event_id:d.provider_event_id,etag:null,join_url:null,safe_error_code:null,observed_at:new Date().toISOString(),matches_desired:false,...extra};}
@@ -29,7 +29,7 @@ export function createFakeCalendarAdapter(directory:string,scenario:'success'|'p
     },
   };
 }
-type GoogleEvent={id?:string;etag?:string;status?:string;start?:{dateTime:string;timeZone?:string};end?:{dateTime:string;timeZone?:string};extendedProperties?:{private?:Record<string,string>};conferenceData?:{createRequest?:{requestId?:string;conferenceSolutionKey?:{type:string};status?:{statusCode?:string}};entryPoints?:{entryPointType?:string;uri?:string}[]};[key:string]:unknown};
+type GoogleEvent={organizer?:{self?:boolean;email?:string};id?:string;etag?:string;status?:string;start?:{dateTime:string;timeZone?:string};end?:{dateTime:string;timeZone?:string};extendedProperties?:{private?:Record<string,string>};conferenceData?:{createRequest?:{requestId?:string;conferenceSolutionKey?:{type:string};status?:{statusCode?:string}};entryPoints?:{entryPointType?:string;uri?:string}[]};[key:string]:unknown};
 /** The caller supplies a refreshed access token through the encrypted-connection boundary. */
 export function createGoogleCalendarAdapter(token:()=>Promise<string>,fetcher:typeof fetch=fetch):CalendarAdapter {
   async function request(d:CalendarDesired,method:string,event?:GoogleEvent,etag?:string){const base=`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(d.calendar_id)}/events`;
@@ -41,6 +41,8 @@ export function createGoogleCalendarAdapter(token:()=>Promise<string>,fetcher:ty
     return observation(d,'revoked',{matches_desired:d.action==='cancel',safe_error_code:'CALENDAR_DELETION_CONFIRMED'});
   }
   function parsed(d:CalendarDesired,event:GoogleEvent){if(event.id!==d.provider_event_id)return observation(d,'unknown',{safe_error_code:'CALENDAR_IDENTITY_MISMATCH'});if(event.status==='cancelled')return confirmedDeletion(d);
+    if (d.organizer_email && (d.calendar_id!=='primary' || event.organizer?.self!==true || event.organizer.email?.toLowerCase()!==d.organizer_email.toLowerCase()))
+      return observation(d,'failed',{safe_error_code:'CALENDAR_ORGANIZER_MISMATCH'});
     if (d.action === 'cancel') return observation(d,'pending',{etag:event.etag??null});
     const matches=event.extendedProperties?.private?.git_tutor_occurrence_version===String(d.occurrence_version)&&event.extendedProperties.private.git_tutor_meeting_generation===String(d.meeting_generation)&&Date.parse(event.start?.dateTime??'')===Date.parse(d.start_at)&&Date.parse(event.end?.dateTime??'')===Date.parse(d.end_at);
     const state=event.conferenceData?.createRequest?.status?.statusCode;
@@ -49,6 +51,10 @@ export function createGoogleCalendarAdapter(token:()=>Promise<string>,fetcher:ty
     if(!uri||state==='pending')return observation(d,'pending',{etag:event.etag??null,matches_desired:matches});
     let valid=false;try{const url=new URL(uri);valid=url.protocol==='https:'&&url.hostname==='meet.google.com'&&!url.username&&!url.password&&!url.port&&/^\/[a-z0-9-]+$/.test(url.pathname);}catch{}
     return valid?observation(d,'ready',{join_url:uri,etag:event.etag??null,matches_desired:matches}):observation(d,'failed',{safe_error_code:'CALENDAR_LINK_INVALID'});
+  }
+  function caught(d:CalendarDesired,error:unknown) {
+    return error instanceof Error && ['CALENDAR_AUTH_REQUIRED','CALENDAR_REAUTH_REQUIRED'].includes(error.message)
+      ? failure(d,401) : observation(d,'unknown',{safe_error_code:'CALENDAR_OUTCOME_UNKNOWN'});
   }
   async function read(d:CalendarDesired) {
     const response = await request(d,'GET');
@@ -60,8 +66,8 @@ export function createGoogleCalendarAdapter(token:()=>Promise<string>,fetcher:ty
     return {result:parsed(d,event),event};
   }
   const adapter:CalendarAdapter={
-    async reconcile(d){try{return (await read(d)).result;}catch{return observation(d,'unknown',{safe_error_code:'CALENDAR_OUTCOME_UNKNOWN'});}},
-    async apply(d){try{const existing=await read(d);if(existing.result.outcome==='unknown'||(existing.result.outcome==='failed'&&!existing.event))return existing.result;
+    async reconcile(d){try{return (await read(d)).result;}catch(error){return caught(d,error);}},
+    async apply(d){try{const existing=await read(d);if(existing.result.outcome==='unknown'||existing.result.safe_error_code==='CALENDAR_ORGANIZER_MISMATCH'||(existing.result.outcome==='failed'&&!existing.event))return existing.result;
       // A delayed worker can read a newer event and its ETag after its own job was prepared.
       const recorded = existing.event?.extendedProperties?.private;
       if (Number(recorded?.git_tutor_occurrence_version) > d.occurrence_version ||
@@ -79,8 +85,8 @@ export function createGoogleCalendarAdapter(token:()=>Promise<string>,fetcher:ty
         return failure(d,deleted.status);
       }
       if(existing.result.outcome==='revoked')return observation(d,'failed',{safe_error_code:'CALENDAR_EVENT_REVOKED'});
-      const event:GoogleEvent={...(existing.event??{}),id:d.provider_event_id,summary:d.title,description:'Access your current Git Tutor session through your authorized portal.',start:{dateTime:d.start_at,timeZone:'Africa/Cairo'},end:{dateTime:d.end_at,timeZone:'Africa/Cairo'},attendees:[{email:d.tutor_email}],visibility:'private',guestsCanInviteOthers:false,guestsCanModify:false,guestsCanSeeOtherGuests:false,extendedProperties:{private:{git_tutor_occurrence_id:d.occurrence_id,git_tutor_occurrence_version:String(d.occurrence_version),git_tutor_meeting_generation:String(d.meeting_generation)}},conferenceData:{createRequest:{requestId:d.conference_request_id,conferenceSolutionKey:{type:'hangoutsMeet'}}}};
+      const event:GoogleEvent={id:d.provider_event_id,summary:d.title,description:'Access your current Git Tutor session through your authorized portal.',start:{dateTime:d.start_at,timeZone:'Africa/Cairo'},end:{dateTime:d.end_at,timeZone:'Africa/Cairo'},...(d.organizer_email?{}:{attendees:[{email:d.tutor_email}]}),visibility:'private',guestsCanInviteOthers:false,guestsCanModify:false,guestsCanSeeOtherGuests:false,extendedProperties:{private:{git_tutor_occurrence_id:d.occurrence_id,git_tutor_occurrence_version:String(d.occurrence_version),git_tutor_meeting_generation:String(d.meeting_generation)}},conferenceData:{createRequest:{requestId:d.conference_request_id,conferenceSolutionKey:{type:'hangoutsMeet'}}}};
       const response=await request(d,existing.event?'PUT':'POST',event,existing.event?.etag);if(response.status===409)return adapter.reconcile(d);if(!response.ok)return failure(d,response.status);return parsed(d,await response.json() as GoogleEvent);
-    }catch{return observation(d,'unknown',{safe_error_code:'CALENDAR_OUTCOME_UNKNOWN'});}},
+    }catch(error){return caught(d,error);}},
   };return adapter;
 }

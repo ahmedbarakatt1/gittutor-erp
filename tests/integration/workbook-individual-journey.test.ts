@@ -61,9 +61,8 @@ test('J1 individual PDF request through tuition, lesson delivery and settled tut
       p_reference:'Synthetic transfer reference',p_transferred_at:null,...key()},f.learner);
     const transfer = await f.transfer(receiving.id,65000);
     const claim = await f.rpc('claim_review_case',{p_case_id:receipt.case_id,p_expected_version:1,...key()},f.reviewer);
-    const added = await f.rpc('add_fake_calendar_organizer',key());
+    const added = await f.rpc('mutate_tutor_calendar',{p_action:'connect',p_connection_id:null,p_expected_version:null,...key()},f.tutor);
     organizer = added.connection_id as string;
-    await f.database.query("update app_private.provider_connections set organizer_email=$2 where id=$1 and mode='fake'",[organizer,f.actor.email]);
     await f.rpc('allocate_transfer',{p_case_id:receipt.case_id,p_transfer_id:transfer.id,p_evidence_version:1,p_payment_plan_id:null,
       p_allocations:[{charge_id:charge,amount_minor:65000}],p_expected_version:claim.version,...key()},f.reviewer);
     const funded = await state();
@@ -100,7 +99,7 @@ test('J1 individual PDF request through tuition, lesson delivery and settled tut
     try {
       if (organizer) {
         const {rows:[connection]} = await f.database.query('select state,version from app_private.provider_connections where id=$1',[organizer]);
-        if (connection?.state==='connected') await f.rpc('revoke_calendar_connection',{p_connection_id:organizer,p_expected_version:connection.version,...key()});
+        if (connection?.state==='connected') await f.rpc('mutate_tutor_calendar',{p_action:'disconnect',p_connection_id:organizer,p_expected_version:connection.version,...key()},f.tutor);
       }
     } finally { await worker.end(); await f.close(); }
   }

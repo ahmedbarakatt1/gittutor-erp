@@ -51,7 +51,7 @@ function navigationFor(kind: PortalKind, learnerWorkspace: boolean, otherWorkspa
     );
   } else if (kind === 'tutor') {
     groups.push(
-      { label: n.sessions, links: [local('/schedule', bookingStaffCopy.tutorNav), local('/quizzes', quizCopy.tutorNav), teaching, pay] },
+      { label: n.sessions, links: [local('/schedule', bookingStaffCopy.tutorNav), local('/calendar', 'Meet calendar'), local('/quizzes', quizCopy.tutorNav), teaching, pay] },
       { label: n.workspace, links: [account, updates, exports] }
     );
   } else {

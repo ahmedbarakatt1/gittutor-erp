@@ -27,6 +27,24 @@ test('Google uses GET before insert, exact persisted conference identity, and no
  extendedProperties:{private:{git_tutor_occurrence_id:d.occurrence_id,git_tutor_occurrence_version:'2',git_tutor_meeting_generation:'1'}},
  conferenceData:{createRequest:{requestId:d.conference_request_id,conferenceSolutionKey:{type:'hangoutsMeet'}}},
 });expect(requests[1].url).toContain('conferenceDataVersion=1');});
+test.each([undefined, { self:false,email:'grant@example.test' }, { self:true,email:'wrong@example.test' }])(
+  'tutor-owned primary event must attest to the organizer on both read and write: %j', async organizer => {
+    const d = { ...desired(), calendar_id:'primary', organizer_email:'grant@example.test' };
+    const event = { id:d.provider_event_id, etag:'v1', organizer,
+      conferenceData:{entryPoints:[{entryPointType:'video',uri:'https://meet.google.com/abc-defg-hij'}]} };
+    const post = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(null,{status:404})).mockResolvedValueOnce(Response.json(event));
+    const result = await createGoogleCalendarAdapter(async ()=>'test',post).apply(d);
+    expect(result).toMatchObject({outcome:'failed',join_url:null,safe_error_code:'CALENDAR_ORGANIZER_MISMATCH'});
+    expect(JSON.parse(String(post.mock.calls[1][1]?.body))).not.toHaveProperty('attendees');
+    const read = vi.fn<typeof fetch>().mockResolvedValue(Response.json(event));
+    expect(await createGoogleCalendarAdapter(async ()=>'test',read).apply({...d,action:'cancel'}))
+      .toMatchObject({outcome:'failed',join_url:null,safe_error_code:'CALENDAR_ORGANIZER_MISMATCH'});
+    expect(read).toHaveBeenCalledTimes(1);
+});
+test('a rejected refresh grant surfaces as authorization required, not an ambiguous dispatch',async()=>{
+  const adapter=createGoogleCalendarAdapter(async()=>{throw new Error('CALENDAR_AUTH_REQUIRED');},vi.fn());
+  expect(await adapter.apply(desired())).toMatchObject({outcome:'failed',safe_error_code:'CALENDAR_AUTHORIZATION_REQUIRED'});
+});
 test('Google reschedule uses current event ETag and rejects an untrusted meeting URL',async()=>{const d=desired(),calls:RequestInit[]=[];const provider=createGoogleCalendarAdapter(async()=>'private-token',async(_input,init)=>{calls.push(init!);return Response.json({id:d.provider_event_id,etag:'original-etag',summary:'old',conferenceData:{createRequest:{status:{statusCode:'success'}},entryPoints:[{entryPointType:'video',uri:'https://attacker.example/room'}]}});});const result=await provider.apply({...d,occurrence_version:3});expect(calls[1].method).toBe('PUT');expect(new Headers(calls[1].headers).get('if-match')).toBe('original-etag');expect(result).toMatchObject({outcome:'failed',join_url:null,safe_error_code:'CALENDAR_LINK_INVALID'});});
 test('Google auth denial and uncertain network result remain explicit without secrets in errors',async()=>{const d=desired();expect(await createGoogleCalendarAdapter(async()=>'secret',async()=>new Response('sensitive',{status:401})).reconcile(d)).toMatchObject({outcome:'failed',safe_error_code:'CALENDAR_AUTHORIZATION_REQUIRED'});expect(await createGoogleCalendarAdapter(async()=>'secret',async()=>{throw new Error('raw credential secret');}).apply(d)).toMatchObject({outcome:'unknown',safe_error_code:'CALENDAR_OUTCOME_UNKNOWN'});});
 test.each([
