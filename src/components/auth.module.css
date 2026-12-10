@@ -7,7 +7,7 @@
 .authMasthead img { inline-size: 50px; block-size: 50px; }
 .authMasthead a { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; font-size: .9rem; color: var(--muted); text-decoration: none; }
 .authMasthead a:hover { text-decoration: underline; }
-.authPanel h1 { font-size: clamp(1.9rem, 3vw, 2.4rem); line-height: 1.15; }
+.authPanel h1 { font-size: clamp(1.9rem, 3vw, 2.4rem); line-height: 1.35; }
 .authPanel .description { margin-block-start: var(--heading-gap); }
 .authPanel .form { margin-block-start: 22px; }
 .authPanel .formFields { gap: 16px; }

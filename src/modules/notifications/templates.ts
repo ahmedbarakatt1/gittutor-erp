@@ -109,7 +109,7 @@ export function renderNotification(input: NotificationContent, baseUrl: string) 
   const html = `<!doctype html>
 <html lang="${locale}" dir="${dir}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(subject)}</title></head>
-<body dir="${dir}" style="margin:0;padding:0;background:#F8F6EF;color:#202121;font-family:Arial,Tahoma,sans-serif">
+<body dir="${dir}" style="margin:0;padding:0;background:#F8F6EF;color:#202121;font-family:${locale === 'ar' ? "Cairo,'Cairo Variable',Tahoma,Arial,sans-serif" : 'Arial,Tahoma,sans-serif'}">
 <div aria-hidden="true" style="display:none;max-height:0;overflow:hidden;mso-hide:all">${escape(body)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F8F6EF"><tr><td align="center" style="padding:24px 12px">
 <!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->

@@ -620,7 +620,7 @@ describe('MeetingPanel integration distinctions and staff attention', () => {
     const parsed = JSON.parse(
       readFileSync(resolve(process.cwd(), 'src/locales/ar-staff-messages.json'), 'utf8'),
     ) as Record<string, string>;
-    expect(parsed['Meet calendar']).toBe('تقويم الاجتماعات');
+    expect(parsed['Meet calendar']).toBe('تقويم الحصص');
     expect(parsed[meetingCopy.tutorCalendarDescription]).toBeTruthy();
     expect(parsed[meetingCopy.dashboardAttention]).toBeTruthy();
     expect(parsed[meetingCopy.dashboardQuiet]).toBeTruthy();

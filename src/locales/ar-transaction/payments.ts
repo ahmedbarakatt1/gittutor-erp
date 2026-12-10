@@ -1,7 +1,7 @@
 export const paymentCopy = {
   paymentBreakdown: "عرض تفاصيل الدفع",
   reviewClosed: "أُغلقت هذه المراجعة. يبقى قرارها المسجّل في سجل الحالة.",
-  nav: "المدفوعات", refundsNav: "المبالغ المستردة", customerTitle: "مدفوعاتك", customerDescription: "راجع رسوم الجلسات وتابع إيصالاتك والمبالغ الخاصة بك.",
+  nav: "المدفوعات", refundsNav: "المبالغ المستردة", customerTitle: "مدفوعاتك", customerDescription: "راجع رسوم الحصص، وتابع الإيصالات والمبالغ الخاصة بيك.",
   bookingPayment: "الدفع وتأكيد الحجز", automaticConfirmation: "تؤكد Git Tutor الجلسة عند استيفاء جميع شروط الحجز.", confirmationDescription: "يُتحقق من التمويل مع مراجعة المقعد والمجموعة والموعد واعتماد المدرّس. تخصيص الدفعة وحده لا يضمن التأكيد.", prepareInstructions: "الحصول على تعليمات الدفع", instructionsPrepared: "المبلغ المستحق المقبول جاهز. حدّث الصفحة لعرض تعليمات الدفع.", confirmed: "تم تسجيل تأكيد الجلسة.",
   applyCredit: "تطبيق رصيد المصدر بإذن الدافع", applyCreditDescription: "اختر موافقة سارية ومحددة من مالك الأموال المُتحقق منه. لا يستطيع المسؤول تعديل هذه المبالغ.", creditApplied: "مُنح الرصيد من الأموال الأصلية وفق إذن الدافع المحدد.",
   revealDestination: "عرض جهة استلام هذه المحاولة", revealReason: "سبب عرض جهة الاستلام", revealedDestination: "جهة الاستلام المتحقق منها لهذه المحاولة", hideDestination: "إخفاء جهة الاستلام", revealNotice: "يُسجّل هذا الاطلاع. حافظ على سرية جهة الاستلام وأخفِها عند انتهاء المراجعة.",

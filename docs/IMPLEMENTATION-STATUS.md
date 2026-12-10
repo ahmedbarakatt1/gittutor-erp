@@ -1,5 +1,9 @@
 # Implementation status
 
+## Instructor classroom link — local proof, not released
+
+The assigned instructor can save one `https://meet.google.com/...` link on a confirmed occurrence. That link is the Join button for the assigned instructor and enrolled learner or guardian only. Reassignment clears it. Staff can see that a link exists, not the URL. Local disposable database: `pnpm exec vitest run tests/integration/instructor-meet-link.test.ts tests/integration/calendar.test.ts tests/integration/tutor-calendar-lifecycle.test.ts tests/integration/calendar-organizer-pool.test.ts` passed 8 integration tests, plus the focused unit files in the same run. Hosted migration `20261210120000_instructor_meet_link.sql` is not applied. No deploy.
+
 ## Instructor-owned Meet — CI follow-up, local fixes
 
 On `cae6f31` the [ARM worker rehearsal passed](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/48385280676). [Application CI](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/48385280648) passed 227 browser checks and failed three. The session-materials test connected an admin organizer instead of its assigned tutor on both desktop and mobile. The mobile login-limit test inserted a fractional-second window start that the real login command never writes, producing a `Retry-After` of 61 instead of at most 60.

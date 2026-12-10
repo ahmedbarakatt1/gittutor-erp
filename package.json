@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "3.1166.0",
+    "@fontsource-variable/cairo": "5.3.1",
     "@fontsource-variable/manrope": "5.3.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.0",

@@ -9,7 +9,7 @@ const styles = `
   main{max-width:31rem;margin:clamp(1rem,8vh,5rem) auto;padding:clamp(1.25rem,5vw,2rem);background:white;border:1px solid #dcd7cd;border-top:4px solid #ae292a;border-radius:8px}
   header{font-size:1.4rem;font-weight:bold} header span{color:#ae292a} h1{font-size:1.75rem;line-height:1.2}
   button{padding:.8rem 1.2rem;background:#ae292a;color:white;border:0;border-radius:6px;font:inherit;font-weight:bold;cursor:pointer}
-  button:focus-visible{outline:3px solid #252526;outline-offset:3px} [lang=ar]{line-height:1.7}
+  button:focus-visible{outline:3px solid #252526;outline-offset:3px} [lang=ar]{line-height:1.7;font-family:Cairo,'Cairo Variable',Tahoma,Arial,sans-serif}
 `;
 const headers = {
   "Cache-Control": "private, no-store",

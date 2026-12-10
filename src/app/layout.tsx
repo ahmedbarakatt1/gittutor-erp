@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import '@fontsource-variable/manrope';
+import '@fontsource-variable/cairo';
 import './globals.css';
 import { homeMessages } from '@/locales/ar-public';
 import { getSiteLanguage } from '@/server/site-language';

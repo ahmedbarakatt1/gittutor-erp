@@ -22,21 +22,21 @@ test('an Arabic request saves its selected format and preserves the learner’s 
   await page.getByRole('button', { name: 'العربية', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   const topic = `سؤال عن Fourier ${randomUUID().slice(0, 8)}`;
-  const learner = page.getByLabel('لمن هذه الحصة؟', { exact: true });
+  const learner = page.getByLabel('الحصة لمين؟', { exact: true });
   await expect(learner.locator('option').nth(1)).toBeAttached();
   await learner.selectOption({ index: 1 });
   await page.getByLabel('المادة أو الموضوع', { exact: true }).fill(topic);
-  await page.getByLabel('ما الذي تحتاج إلى شرحه؟', { exact: true }).fill('أريد فهم تطبيق تحويل فورييه على هذه الإشارة.');
+  await page.getByLabel('محتاج مساعدة في إيه؟', { exact: true }).fill('أريد فهم تطبيق تحويل فورييه على هذه الإشارة.');
   await page.getByLabel('نظام الدراسة', { exact: true }).selectOption('group2');
-  await page.getByLabel('الأيام والأوقات المناسبة لك', { exact: true }).fill('الأحد بعد السادسة بتوقيت القاهرة');
+  await page.getByLabel('الأيام والمواعيد اللي تناسبك', { exact: true }).fill('الأحد بعد السادسة بتوقيت القاهرة');
   const created = page.waitForResponse(response =>
     new URL(response.url()).pathname === '/api/v1/requests' && response.request().method() === 'POST');
-  await page.getByRole('button', { name: 'متابعة لرفع المواد' }).click();
+  await page.getByRole('button', { name: 'كمّل لرفع الملفات' }).click();
   const response = await created;
   expect(response.ok()).toBe(true);
   expect(response.request().postDataJSON()).toMatchObject({ topic, format: 'group2' });
   await expect(page.getByRole('heading', { name: topic, exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'موادك الدراسية' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ملفات المادة' })).toBeVisible();
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.getByRole('heading', { name: topic, exact: true })).toBeVisible();

@@ -68,6 +68,8 @@
 .preview h3, .preview p { margin-block: 0; }
 .preview button { min-block-size: 44px; }
 .manage summary { cursor: pointer; font-weight: 650; }
+.room form { margin-block-start: 1rem; padding: 1rem; border-radius: 12px; background: var(--surface); color: var(--ink); }
+.room form p { margin-block: 0 0.75rem; }
 .manage button:focus-visible, .manage summary:focus-visible, .preview button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @container (max-width: 32rem) {
   .body { flex-direction: column; align-items: stretch; }

@@ -74,7 +74,8 @@ export function MeetingPanel({ occurrenceId, learnerId, view = 'customer', displ
       const access = body.data as MeetingAccess; if (access.occurrence_id !== occurrenceId) throw new Error(copy.failed);
       if (access.integration_state === 'simulated') { setPreview(true); return; }
       const url = new URL(access.join_url); if (access.integration_state !== 'verified' || url.protocol !== 'https:' || url.hostname !== 'meet.google.com' || url.username || url.password || url.port) throw new Error(copy.verification);
-      window.location.assign(url.href);
+      const opened = window.open(url.href, '_blank', 'noopener,noreferrer');
+      if (!opened) window.location.assign(url.href);
     } catch (error) { setJoinError(error instanceof Error ? error.message : copy.failed); setAttempt(value => value + 1); }
     finally { setJoining(false); }
   }
@@ -113,6 +114,11 @@ export function MeetingPanel({ occurrenceId, learnerId, view = 'customer', displ
         <h3>{copy.previewTitle}</h3><p role="status">{copy.previewDescription}</p>
         <button type="button" className={formStyles.signout} onClick={() => setPreview(false)}>{copy.close}</button>
       </section>}
+      {view === 'tutor' && !ended && <IdentityForm action={`occurrences/${occurrenceId}/meeting/link`} submitLabel={copy.saveLink} successMessage={copy.linkSaved} resettable={false} payload={form => ({ meet_url: String(form.get('meet_url') ?? '').trim(), expected_version: data.occurrence_version })} onSaved={refresh}>
+        <p>{copy.linkHint}</p>
+        <TextField name="meet_url" label={copy.linkLabel} type="url" maxLength={500} />
+      </IdentityForm>}
+      {view === 'admin' && data.meeting_status === 'ready' && !data.can_join && !data.reason && <p>{copy.adminHasLink}</p>}
       {view === 'admin' && <details className={styles.manage}><summary>{copy.manage}</summary>
         <IdentityForm action={`occurrences/${occurrenceId}/meeting/retry`} submitLabel={copy.retry} successMessage={copy.retried}
           resettable={false} payload={() => ({ expected_version: data.occurrence_version })} onSaved={refresh}><p>{copy.reasons.PROVISIONING}</p></IdentityForm>
