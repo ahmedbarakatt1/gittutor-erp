@@ -12,6 +12,7 @@ begin
   if old.tutor_id is distinct from new.tutor_id then new.instructor_meet_url := null; end if;
   return new;
 end $$;
+grant create on schema app_private, api to git_tutor_commands;
 create trigger occurrences_clear_instructor_meet_link
   before update of tutor_id on app_private.occurrences
   for each row execute function app_private.clear_instructor_meet_link();
@@ -54,6 +55,7 @@ end $$;
 revoke all on function api.set_instructor_meet_link(uuid,text,integer,text) from public,anon,service_role,git_tutor_worker;
 grant execute on function api.set_instructor_meet_link(uuid,text,integer,text) to authenticated;
 alter function api.set_instructor_meet_link(uuid,text,integer,text) owner to git_tutor_commands;
+revoke create on schema app_private, api from git_tutor_commands;
 
 create or replace function app_private.calendar_meeting_view(p_occurrence_id uuid,p_view text default 'customer',p_learner_id uuid default null) returns jsonb language plpgsql security definer set search_path='' as $$
 declare actor uuid:=app_private.require_actor();o app_private.occurrences%rowtype;m app_private.calendar_events%rowtype;c app_private.provider_connections%rowtype;reason text;status text;integration text;allowed boolean;

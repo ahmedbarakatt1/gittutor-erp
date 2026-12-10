@@ -1,6 +1,7 @@
 
 -- One decision selects both readiness and the authorized room. Only the access
 -- RPC may request the URL; ordinary meeting views never contain it.
+grant create on schema app_private to git_tutor_commands;
 create function app_private.calendar_meeting_result(
   p_occurrence_id uuid, p_view text, p_learner_id uuid, p_access boolean
 ) returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -73,6 +74,7 @@ begin
 end $$;
 alter function app_private.calendar_meeting_result(uuid,text,uuid,boolean) owner to git_tutor_commands;
 revoke all on function app_private.calendar_meeting_result(uuid,text,uuid,boolean) from public,anon,authenticated,service_role,git_tutor_worker;
+revoke create on schema app_private from git_tutor_commands;
 
 -- Keep the public view wrapper (including organizer-capacity masking), RPC
 -- signatures, owners and grants. No new caller-selectable mode is exposed.

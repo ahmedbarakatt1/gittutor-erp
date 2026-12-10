@@ -135,8 +135,10 @@ async function runCli(args: string[], log: string) {
     return result.stdout;
   } catch (failure) {
     const error = failure as { stdout?: string; stderr?: string };
-    await writeFile(resolve('.local', log), (error.stdout || '') + (error.stderr || ''), { mode: 0o600 });
-    throw new Error(`LOCAL_SUPABASE_CLI_FAILED: inspect ignored .local/${log}`);
+    const captured = (error.stdout || '') + (error.stderr || '');
+    await writeFile(resolve('.local', log), captured, { mode: 0o600 });
+    const excerpt = captured.split(/\r?\n/).filter(line => /ERROR:|SQLSTATE|permission denied|must be owner/i.test(line)).join(' ').replace(/postgres(?:ql)?:\/\/\S+/gi, '[redacted]').slice(0, 400);
+    throw new Error(`LOCAL_SUPABASE_CLI_FAILED: inspect ignored .local/${log}${excerpt ? `: ${excerpt}` : ''}`);
   }
 }
 
