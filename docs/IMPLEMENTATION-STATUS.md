@@ -1,5 +1,11 @@
 # Implementation status
 
+## Instructor-owned Meet — CI follow-up, local fixes
+
+On `cae6f31` the [ARM worker rehearsal passed](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/48385280676). [Application CI](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/48385280648) passed 227 browser checks and failed three. The session-materials test connected an admin organizer instead of its assigned tutor on both desktop and mobile. The mobile login-limit test inserted a fractional-second window start that the real login command never writes, producing a `Retry-After` of 61 instead of at most 60.
+
+The materials journey now connects the signed-in tutor; the guided demo also provisions under its assigned tutor and asserts the room is ready. The login test reserves its initial slots through the real database function without weakening the 60-second bound. No production code or migration changed. Local verification: `pnpm exec playwright test tests/e2e/session-materials.spec.ts tests/e2e/password-login-limit.spec.ts --grep 'actual private preparation|full password window' --trace=off` passed 4/4 across desktop and mobile; a fresh, isolated five-role guided demo passed 1/1 on desktop. `pnpm typecheck` and `pnpm lint` passed. Full application CI on the fixes and the live pilot remain outstanding.
+
 ## Instructor-owned Meet — local simulated proof, not released
 
 Tutor Dashboard → Meet calendar → Connect calendar binds the approved instructor’s own primary calendar; the existing Google callback is shared with the legacy admin flow. Historical pins remain separate. Reconnecting a disconnected row requires its original connection ID and current version. The worker checks organizer identity and retires the old generation on reassignment. No Drive permission is requested. The existing join eligibility rule was not changed.

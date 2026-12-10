@@ -141,7 +141,8 @@ test('guided synthetic booking, real receipt review, confirmation, files and fiv
     const funded = (await (await learner.request.get(`/api/v1/enrollments/${slot.enrollmentId}`)).json()).data;
     expect(funded.state).toBe('confirmed'); expect(funded.occurrence.state).toBe('confirmed');
     expect(JSON.stringify(funded)).not.toMatch(/fee_minor|compensation_policy_version|internal_notes|payout_destination|provider_token/);
-    await provisionFakeMeeting({ database, admin: adminClient }, slot.occurrenceId);
+    const meeting = await provisionFakeMeeting({ database, admin: adminClient }, slot.occurrenceId);
+    expect(meeting.meeting_status).toBe('ready');
     await login(tutor, demo.actors.tutor); await tutor.goto(`/tutor/schedule?occurrence=${slot.occurrenceId}`);
     if (!slot.materialFileId) {
       const resources = tutor.locator('section').filter({ has: tutor.getByRole('heading', { level: 2, name: 'Class resources', exact: true }) }).last();

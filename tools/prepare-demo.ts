@@ -134,7 +134,7 @@ async function main() {
       await invokePayrollCommandWithStatus(f.admin, 'reconcile_payout', { p_payout_attempt_id: payout.payout_attempt_id, p_outcome: 'settled', p_receiving_account_id: f.receivingAccount.id, p_external_reference: `demo-payout-${runId}`, p_evidence_file_id: await upload(f.admin, 'review_evidence', payout.payout_attempt_id, 'reconcile_payout', 'demo-payout-settlement.pdf', ['Independently observed synthetic payout: EGP 150.00.']), p_settled_at: new Date().toISOString(), p_expected_version: payout.version, p_idempotency_key: randomUUID() });
       manifest.historical.payoutId = payout.payout_attempt_id;
       await saveDemo(manifest);
-      await f.rpc('connect_fake_calendar', { p_idempotency_key: randomUUID() });
+      await f.rpc('mutate_tutor_calendar', { p_action: 'connect', p_connection_id: null, p_expected_version: null, p_idempotency_key: randomUUID() }, f.tutor);
       const identifier = (await f.database.query('select collection_identifier from finance_private.receiving_account_versions where id=$1', [manifest.receivingVersionId])).rows[0].collection_identifier as string;
       for (const [index, kind] of (['personal', 'verified'] as const).entries()) {
         const times = f.interval(4 + index), occurrence = await f.occurrence('private', times), id = occurrence.occurrence_id as string;

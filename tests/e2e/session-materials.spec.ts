@@ -130,10 +130,10 @@ test('actual private preparation retries safely, publishes a separate class reso
   const receiving = await f.receiving();
   await settleEnrollment(f, held.enrollmentId, 0, 57500, receiving);
   await settleEnrollment(f, String(second.enrollment_id), 1, 57500, receiving);
-  const contexts = await Promise.all(Array.from({ length: 4 }, () => browser.newContext({ baseURL, viewport: info.project.use.viewport })));
+  const contexts = await Promise.all(Array.from({ length: 3 }, () => browser.newContext({ baseURL, viewport: info.project.use.viewport })));
   try {
-    const [customer, peer, tutor, operator] = await Promise.all(contexts.map(context => context.newPage()));
-    for (const page of [customer, peer, tutor, operator]) page.setDefaultTimeout(10000);
+    const [customer, peer, tutor] = await Promise.all(contexts.map(context => context.newPage()));
+    for (const page of [customer, peer, tutor]) page.setDefaultTimeout(10000);
     await login(customer, 'learner_a'); await customer.goto(`/learn/files?enrollment=${held.enrollmentId}`);
     const preparation = section(customer, 'Private preparation');
     const privateId = await upload(customer, preparation, 'my-preparation.pdf', true);
@@ -167,11 +167,11 @@ test('actual private preparation retries safely, publishes a separate class reso
     await resource.getByRole('button', { name: 'Withdraw this resource', exact: true }).click(); expect((await withdrawn).status()).toBe(200);
     expect((await peer.request.get(`/api/v1/files/${sharedId}/content`)).ok()).toBe(false);
     await peer.reload(); await expect(section(peer, 'Class resources').getByRole('heading', { name: 'class-handout.pdf', exact: true })).toHaveCount(0);
-    await login(operator, 'admin_a'); await operator.goto('/admin/integrations');
-    const connected = operator.waitForResponse(response => new URL(response.url()).pathname === '/api/calendar/connect' && response.request().method() === 'POST');
-    await operator.getByRole('button', { name: /^(Connect simulated calendar|Add simulated organizer)$/ }).click();
+    await tutor.goto('/tutor/calendar');
+    const connected = tutor.waitForResponse(response => new URL(response.url()).pathname === '/api/tutor/calendar' && response.request().method() === 'POST');
+    await tutor.getByRole('button', { name: 'Connect calendar', exact: true }).click();
     expect((await connected).status()).toBe(200);
-    await expect(operator.getByRole('status').filter({ hasText: 'The simulated organizer is connected.' })).toBeVisible();
+    await expect(tutor.getByText(f.actor.email, { exact: true }).last()).toBeVisible();
     expect((await provisionFakeMeeting(f, held.occurrenceId)).meeting_status).toBe('ready');
     await peer.goto(`/learn/bookings/${second.enrollment_id}`);
     const room = peer.getByRole('region', { name: 'Session room', exact: true });

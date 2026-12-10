@@ -9,8 +9,12 @@ test('GT-AUTH-004 a full password window shows the retry message and expires', a
   const password = 'synthetic-wrong-password';
   const bucket = createHmac('sha256', config.secret_key).update(JSON.stringify(['password-login', 'default', email])).digest('hex');
   try {
-    // Preload nine failures on this disposable identity without generating a burst against Auth.
-    await db.query('insert into app_private.password_login_windows values ($1,now(),9)', [bucket]);
+    // Reserve the first nine slots through the same clock and window logic as login,
+    // without sending nine synthetic password failures to the Auth provider.
+    for (let i = 0; i < 9; i++) {
+      const { rows } = await db.query('select retry_seconds from app_private.password_login_slot($1,null)', [bucket]);
+      expect(rows[0].retry_seconds).toBe(0);
+    }
     const failed = await page.request.post('/api/auth/login', { headers: { Origin: baseURL! }, data: { email, password } });
     expect(failed.status()).toBe(401);
     await page.goto('/login');
