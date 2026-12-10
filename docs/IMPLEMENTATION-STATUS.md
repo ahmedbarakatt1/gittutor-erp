@@ -1,5 +1,9 @@
 # Implementation status
 
+## Support transfer browser release regression
+
+On `c20a2fe`, a controlled reproduction of the desktop CI failure showed the staff page submitting version 5 after the admin return committed version 6. The server correctly rejected the stale transfer. `tests/e2e/support-linking.spec.ts` now waits for the successful return, checks the exact thread's owner and version after refresh, and verifies the single transfer request and the learner projection. No runtime or conflict-handling changes. `pnpm test:e2e tests/e2e/support-linking.spec.ts --project=desktop --project=mobile --workers=1 --retries=0 --repeat-each=2 --reporter=list` passed 4/4 locally. The read-only production history check found 171 of 181 migrations applied and no remote-only versions. These checks do not deploy the release.
+
 ## Production workbook refresh — verified, data only
 
 The owner-authorized `Git Tutor Workflow-2.xlsx` refresh was rehearsed with rollback, applied to the verified production owner archive, then checked on a separate read-only connection. The source extract and the active owner revision both contain 263 records. Seven earlier session-row corrections were carried forward after matching complete source values and issues; both ambiguous duplicate rows received the same previously reviewed outcome. There are 70 source-flagged records and 66 in the reviewed display. Production batch `ba80df13-8cd5-4e56-99bf-7fd00afcdec0` passed exact JSONB and content-hash readback and all 263 owner projection checks. Previous history was preserved; zero new customer grants; counts across 15 protected operational tables were unchanged. No live bookings, financial postings, emails, schema rollout or web release were part of this update. Operator commands: `node --dns-result-order=ipv4first --import tsx .local/workflow-import/production-4ec0.mts` with `rehearse`, `apply`, then `verify`. Private source and operator material stay out of Git.
