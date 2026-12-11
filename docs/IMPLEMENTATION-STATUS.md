@@ -1,5 +1,11 @@
 # Implementation status
 
+## Tutor schedule and pasted room links — local verification
+
+`/tutor/schedule` now presents assigned lessons in a navigable Saturday–Friday Cairo calendar (day columns on desktop, stacked dates on mobile). Selecting a lesson opens its existing workspace. On a confirmed lesson the tutor can paste a Meet link, and the assigned tutor and enrolled learner can use Join session without connecting Google. The tutor dashboard and navigation no longer prompt for OAuth; existing connections and their compatibility route are preserved. No schema or provider changes were needed for this calendar view.
+
+The updated `tests/e2e/tutor-calendar-multi-instructor.spec.ts` passed 4/4 locally across desktop and mobile, including Arabic RTL, week navigation, tutor isolation, and both participants' buttons reaching the pasted URL without Google OAuth. Google navigation was intercepted locally, not a live admission test. `pnpm test:unit` passed 678/678. Hosted release and migration evidence for previous revisions does not verify this change in production.
+
 ## Support transfer browser release regression
 
 On `c20a2fe`, a controlled reproduction of the desktop CI failure showed the staff page submitting version 5 after the admin return committed version 6. The server correctly rejected the stale transfer. `tests/e2e/support-linking.spec.ts` now waits for the successful return, checks the exact thread's owner and version after refresh, and verifies the single transfer request and the learner projection. No runtime or conflict-handling changes. `pnpm test:e2e tests/e2e/support-linking.spec.ts --project=desktop --project=mobile --workers=1 --retries=0 --repeat-each=2 --reporter=list` passed 4/4 locally. The read-only production history check found 171 of 181 migrations applied and no remote-only versions. These checks do not deploy the release.

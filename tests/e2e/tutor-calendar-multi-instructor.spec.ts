@@ -41,6 +41,49 @@ async function calendarRequest(page: Page, method: 'GET' | 'POST', body?: unknow
 }
 
 test.use({trace:'off'});
+test('a tutor opens a lesson from the Cairo calendar and both participants join the pasted link without connecting Google', async ({ browser }, info) => {
+  test.setTimeout(180000);
+  const f = await tutorCalendarFixture();
+  const tutor = await browser.newContext({ baseURL, viewport: info.project.use.viewport });
+  const learner = await browser.newContext({ baseURL, viewport: info.project.use.viewport });
+  try {
+    const [seat, other] = f.tutors;
+    const t = await tutor.newPage(), l = await learner.newPage();
+    await signIn(t, seat.actor);
+    await expect(t.locator('a[href="/tutor/calendar"]:visible')).toHaveCount(0);
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(seat.startAt));
+    await t.goto(`/tutor/schedule?week=${day}`);
+    const calendar = t.getByRole('region', { name: 'Teaching calendar' });
+    await expect(calendar.getByRole('time')).not.toHaveCount(0);
+    await expect(calendar.locator(`a[href*="${other.occurrenceId}"]`)).toHaveCount(0);
+    const lesson = calendar.locator(`a[href*="${seat.occurrenceId}"]`);
+    await expect(lesson).toBeVisible();
+    await calendar.getByRole('link', { name: 'Next week' }).click();
+    await expect(lesson).toHaveCount(0);
+    await calendar.getByRole('link', { name: 'Previous week' }).click();
+    await expect(lesson).toBeVisible();
+    await setSiteLanguage(t, 'ar');
+    await t.reload();
+    const arabicCalendar = t.getByRole('region', { name: 'تقويم الحصص' });
+    await expect(arabicCalendar.locator('time')).toHaveCount(7);
+    await expect(arabicCalendar.getByRole('link', { name: 'الأسبوع الجاي' })).toBeVisible();
+    expect(await arabicCalendar.evaluate(el => getComputedStyle(el).direction === 'rtl' && el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await setSiteLanguage(t, 'en');
+    await t.reload();
+    await lesson.click();
+    const roomUrl = 'https://meet.google.com/abc-defg-hij';
+    await t.getByLabel('Google Meet link', { exact: true }).fill(roomUrl);
+    await t.getByRole('button', { name: 'Save session link' }).click();
+    await signIn(l, seat.learner);
+    await l.goto(`/learn/bookings/${seat.enrollmentId}`);
+    for (const p of [t,l]) {
+      await p.route(roomUrl, route => route.fulfill({ status: 200, contentType: 'text/plain', body: 'Synthetic destination' }));
+      await p.getByRole('button', { name: 'Join session', exact: true }).click();
+      await expect(p).toHaveURL(roomUrl);
+    }
+  } finally { await tutor.close(); await learner.close(); await f.close(); }
+});
+
 test('independent tutor calendars and learner joins across reassignment', async ({browser},info)=>{
   test.setTimeout(180000);
   const f=await tutorCalendarFixture(), contexts:BrowserContext[]=[], tutors:Page[]=[], learners:Page[]=[];
@@ -49,7 +92,7 @@ test('independent tutor calendars and learner joins across reassignment', async 
   try {
     for(const s of f.tutors){
       for(const [actor,pages] of [[s.actor,tutors],[s.learner,learners]] as const){const c=await browser.newContext({baseURL});contexts.push(c);const p=await c.newPage();await signIn(p,actor);pages.push(p);}
-      const p=tutors.at(-1)!;await p.goto('/tutor');await p.locator('a[href="/tutor/calendar"]:visible').first().click();
+      const p=tutors.at(-1)!;await p.goto('/tutor/calendar');
       const connected=p.waitForResponse(r=>r.url().endsWith('/api/tutor/calendar')&&r.request().method()==='POST');
       await p.getByRole('button',{name:/connect google account|connect calendar/i}).first().click();expect((await connected).status()).toBe(200);
       await expect(p.getByText(s.actor.email,{exact:true}).last()).toBeVisible();expect((await own(p)).organizer_email).toBe(s.actor.email);
