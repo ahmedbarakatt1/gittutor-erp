@@ -1,0 +1,79 @@
+.room {
+  container-type: inline-size;
+  margin-block: 1rem;
+  padding: clamp(1rem, 2.8vw, 1.5rem);
+  border-radius: var(--radius-surface);
+  background: var(--ink);
+  color: var(--surface);
+  overflow-wrap: anywhere;
+}
+.heading, .heading h2, .body, .readiness {
+  display: flex;
+  align-items: center;
+}
+.heading, .body { justify-content: space-between; gap: .75rem 1.5rem; }
+.heading h2 { gap: .65rem; margin: 0; color: var(--surface); }
+.camera { inline-size: 1.5rem; block-size: 1.5rem; color: var(--accent); flex: none; }
+.refresh {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--surface);
+  padding: .4rem .15rem;
+  min-block-size: 44px;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+.refresh:hover { color: var(--accent); }
+.room button:focus-visible, .room summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.body { border-block-start: 1px solid var(--border); padding-block-start: .85rem; margin-block-start: .45rem; }
+.info { display: grid; gap: .15rem; min-inline-size: 0; }
+.info p, .action p { margin-block: 0; }
+.info bdi span { color: inherit; }
+.readiness { gap: .5rem; font-weight: 700; }
+.indicator { inline-size: .55rem; block-size: .55rem; border-radius: 50%; border: 1.5px solid currentColor; }
+.indicator[data-ready=true] { color: var(--accent); background: var(--accent); }
+.action { display: grid; gap: .35rem; justify-items: end; min-inline-size: 0; }
+.action p { color: var(--surface); text-align: end; }
+.integrationLabel {
+  display: inline-flex;
+  align-items: center;
+  padding-block: .2rem;
+  padding-inline: .55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: .875rem;
+  font-weight: 600;
+  max-inline-size: 100%;
+}
+.room[data-integration="verified"] .integrationLabel {
+  border-color: var(--accent);
+}
+.room .action button { min-block-size: 44px; min-inline-size: 8rem; max-inline-size: 100%; }
+.room .action button:disabled { background: var(--ink); color: var(--surface); border: 1px solid var(--border); opacity: .7; cursor: default; }
+.preview, .manage, .attention {
+  background: var(--canvas);
+  color: var(--ink);
+  border-radius: var(--radius-control);
+  margin-block-start: 1rem;
+  padding-block: .85rem;
+  padding-inline: 1rem;
+}
+.attention {
+  border-inline-start: 4px solid var(--brand);
+  display: grid;
+  gap: .35rem;
+}
+.attention h3, .attention p { margin-block: 0; }
+.preview { display: grid; gap: .5rem; justify-items: start; }
+.preview h3, .preview p { margin-block: 0; }
+.preview button { min-block-size: 44px; }
+.manage summary { cursor: pointer; font-weight: 650; }
+.room form { margin-block-start: 1rem; padding: 1rem; border-radius: 12px; background: var(--surface); color: var(--ink); }
+.room form p { margin-block: 0 0.75rem; }
+.manage button:focus-visible, .manage summary:focus-visible, .preview button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@container (max-width: 32rem) {
+  .body { flex-direction: column; align-items: stretch; }
+  .action { justify-items: stretch; }
+  .action p { text-align: start; }
+  .integrationLabel { justify-content: flex-start; }
+}
