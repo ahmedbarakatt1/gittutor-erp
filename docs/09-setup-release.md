@@ -44,7 +44,7 @@ The file-scan fake is confined to isolated tests and development. Live upload ac
 |---|---|---|
 | Supabase | Project, Auth settings, publishable key, private server access, private buckets and allowed schemas | Separate student, guardian, tutor, CS and admin authorization tests |
 | Incoming payments | Approved InstaPay destination, approved Vodafone Cash destination, responsible statement-verification staff | Match a controlled settled transfer, preserve evidence and reconcile allocations |
-| Google Calendar/Meet | OAuth application, connected organizer calendar, allowed redirect, configured tutor host access | Create, reschedule, cancel and recover an occurrence with external learner admission |
+| Session links | Assigned instructor pastes an HTTPS URL | Verify save, join, removal, reassignment and denial after withdrawal; no provider pilot |
 | Email | Verified sending identity, chosen SES region and approved event destination | Deliver to controlled test recipients and process authenticated delivery/bounce events |
 | WhatsApp | Business account, phone number, access token, webhook verification and approved templates | Inbound event, FAQ response, human handoff, service-window restriction and eligible template |
 | File scanning | Reachable private scanner and allowed content policy | Safe fixture allowed, malicious or unsupported fixture quarantined |
@@ -68,7 +68,7 @@ CI runs the required static, unit, real-database and browser checks before stagi
 
 ## Operational visibility
 
-Expose dashboards and alerts for the oldest payment case, unallocated settled funds, unresolved payout outcomes, missing Meet links near class time, failed scans, stale outbox jobs, bounced critical email, unassigned human support and financial reconciliation differences.
+Expose dashboards and alerts for the oldest payment case, unallocated settled funds, unresolved payout outcomes, missing instructor links near class time, failed scans, stale outbox jobs, bounced critical email, unassigned human support and financial reconciliation differences.
 
 Each job, command, provider operation and audit event shares an appropriate correlation identifier. Logs redact raw receipts, tokens, financial destinations and private study material. The retention policy identifies the owner, duration and authorized deletion/archive path for each record class.
 
@@ -84,6 +84,15 @@ The rehearsal restores database state and the associated private objects, valida
 
 The live release requires complete offer terms, approved receiving accounts, working identity scopes, reconciled financial fixtures, a real private/group pilot, critical notification delivery, file-access checks and a successful recovery rehearsal.
 
+### Production activation
+
+Configuration preflight is not approval. `APP_ENV=production` requires independent release-authority sign-off before web startup or worker activation. The request proxy rechecks it on matched routes (503, no-store on rejection), the daemon before each batch, and the scheduled worker when constructing handlers. Development and test retain their existing isolated behavior. Staging is for authorized controlled pilots, not public production traffic. Do not point a non-production environment at production services.
+
+1. Build from a reviewed revision. In protected CI, validate the actual catalogue and required evidence for that build, including every P0 ID exactly once, the correct target, migrations, controlled provider checks and the operational checklist above. Require no skipped, failed, incomplete or blocked P0 rows. **Do not sign the current local results.** A successful `validate-evidence` or a config-only preflight is not a sufficient condition.
+2. Archive the verified report and redacted pilot evidence. The trusted issuer, outside the application, signs the exact UTF-8 JSON bytes (Ed25519, no added newline) matching the strict schema in `src/server/release-approval.ts`. Use `version: 1`, `environment: production`, exact 40-character Git `commit`, `issued_at_ms` and `expires_at_ms` (UTC epoch milliseconds), normalized `app` and `database` (public Supabase URL, not a connection string). Bind `adapters` to all configured provider modes plus `request_drive` (`google` or `disabled`). `release` requires `status: passed`, the report `sha256`, the pinned `required` and `passed` counts and `p0_sha256` of sorted P0 IDs joined by one LF with no trailing LF. An intentional scope change requires reviewing this pin and rerunning the matching catalogue test.
+3. `pilots` holds lowercase SHA-256 references for `email`, `file_scan`, plus `whatsapp` for Cloud and `request_drive` for Google Drive. The issuer must inspect the underlying evidence. Runtime verifies the attestation and its scope, not the external archive or a live provider. Never reuse test keys or put a private signing key on the server.
+4. Pin `RELEASE_APPROVAL_PUBLIC_KEY` (base64 DER SPKI) independently in trusted deployment settings. Supply `RELEASE_APPROVAL` (base64 payload), `RELEASE_APPROVAL_SIGNATURE` (base64 signature) and the trusted build revision (`VERCEL_GIT_COMMIT_SHA` or otherwise `RELEASE_COMMIT`) on both web and worker. A missing, invalid, expired or mismatched approval keeps production closed. Arrange renewal before expiry and restart with the approved bundle; roll back only to a separately authorized release. No deployment configuration is changed by these local tests.
+
 ## Documentation references
 
 Use the current official documentation when implementing each adapter or framework boundary.
@@ -93,5 +102,4 @@ Use the current official documentation when implementing each adapter or framewo
 - [Supabase changelog](https://supabase.com/changelog.md)
 - [Supabase API security](https://supabase.com/docs/guides/api/securing-your-api)
 - [Supabase SSR clients](https://supabase.com/docs/guides/auth/server-side/creating-a-client)
-- [Google Calendar event creation](https://developers.google.com/workspace/calendar/api/guides/create-events)
 - [WhatsApp Business Messaging Policy](https://whatsappbusiness.com/policy/)

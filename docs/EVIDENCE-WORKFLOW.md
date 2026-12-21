@@ -11,6 +11,14 @@ pnpm exec tsx tools/validate-evidence.ts artifacts/acceptance-results.json --roo
 
 The CLI reads without rewriting the catalogue or artifacts, prints a JSON validation report, and exits nonzero on invalid evidence. Zero passed cases is a valid unexecuted catalogue, **not** release approval. The owning milestone still requires all its in-scope cases to pass.
 
+## Local P0 runs · 20 December 2026
+
+Use a disposable synthetic stack, not the operator's database. After migrating, seeding and verifying, run `pnpm exec tsx tools/evidence/record-p0.ts recovery`, then the same command with `domain` and `browser`, serially. The last group requires the local site on port 3000. The separate opt-in guided demo is not a substitute for these tests. These runs used the working tree based on `4f02980` (not a clean checkout); the recorded Git revision is the base, not a claim of release provenance.
+
+`tools/evidence/p0-map.json` identifies each required check by exact file and title. A Vitest result needs a positive assertion count; Playwright requires one passing attempt on each configured layout, no retries. Gaps block promotion even after a clean exit. The runner writes a new report in `docs/evidence/acceptance/` and raw results under `.local/p0/`. Match run IDs and hash the exact artifact bytes before applying each result. Preserve attempts rather than editing them. The source hashes refer to the pre-promotion inputs, including the previous catalogue. They are not a checksum of a deployed build.
+
+The three new reports cover 101 cases: 95 passes and six blocks. Three existing financial cases retain their earlier evidence. `validate-evidence` checks the integrity of passed rows, not the completeness of release approval. Check `execution_status` on each case, including blocked cases that do not count as `not_run`.
+
 ## Recording a run
 
 An execution runner must capture the actual command, checked-out full Git commit ID, environment, provider mode, UTC start/end instants, migration version, exit code and case results. It must record failed runs too; write a new immutable run artifact for a subsequent attempt instead of overwriting the failure. Do not fill in a passing result manually from expectations or a source review.

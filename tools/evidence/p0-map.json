@@ -1,0 +1,1520 @@
+{
+  "GT-1003": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-operations-analytics.test.ts",
+        "title": "GT-1003 GT-1509 one guardian inquiry converts separately per sibling and exported cohort counts reconcile to 5 of 10",
+        "layers": [
+          "sql_integration"
+        ]
+      },
+      {
+        "file": "tests/integration/analytics.test.ts",
+        "title": "GT-1003 ambiguous support contacts require explicit named-learner evidence and retain link corrections",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "One guardian inquiry linked to two learners reports newly taught 0, then 1, then 2 only after each sibling has a separate approved present attendance and a distinct first occurrence. The existing test keeps an ambiguous support contact unlinked until each named learner has evidence.",
+    "gap": ""
+  },
+  "GT-101": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-family.test.ts",
+        "title": "GT-101 GT-102 GT-103 GT-104 guardian searches, direct links, payments and private files respect each sibling consent",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "An unlinked account's learner search omits learner A, and direct summary, name search, enrollment, and file reads return no student data.",
+    "gap": ""
+  },
+  "GT-102": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-family.test.ts",
+        "title": "GT-101 GT-102 GT-103 GT-104 guardian searches, direct links, payments and private files respect each sibling consent",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "After revocation the same guardian cannot download the export or files, cannot upload another receipt, the queued email is suppressed with CURRENT_AUTHORITY_REQUIRED, and the booking notice leaves the inbox. The sibling link still works.",
+    "gap": ""
+  },
+  "GT-103": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-family.test.ts",
+        "title": "GT-101 GT-102 GT-103 GT-104 guardian searches, direct links, payments and private files respect each sibling consent",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "Two seats keep distinct learner, booker, and payer ids. The first sibling's preparation file and receipt are absent from the second sibling's seat and charge.",
+    "gap": ""
+  },
+  "GT-104": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-family.test.ts",
+        "title": "GT-101 GT-102 GT-103 GT-104 guardian searches, direct links, payments and private files respect each sibling consent",
+        "layers": [
+          "http_authorization"
+        ]
+      },
+      {
+        "file": "tests/integration/p0-identity-family.test.ts",
+        "title": "GT-104 expired and replayed invitations confer no second guardian relationship",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "A forwarded token does not grant guardian role. An expired token creates no link and no learner read. Replaying a used token does not create a second link. authorized_learner_ids is exactly the guardian's own learner and the one consented learner, ordered by id.",
+    "gap": ""
+  },
+  "GT-105": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-family.test.ts",
+        "title": "GT-105 a confirmed group member cannot read a peer receipt, attachment, seat or attendance note",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "The peer's receipt, private file, enrollment, and attendance delivery each deny access. The caller's own seat JSON does not contain the note, receipt, file, or peer seat.",
+    "gap": ""
+  },
+  "GT-106": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-roles.test.ts",
+        "title": "GT-106 the same signed-in approver loses the pending refund and outstanding export on demotion",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "The same access token remains after role revocation, approve_refund returns FORBIDDEN with no reserved balance, and the outstanding export is denied. An administrator can still approve that refund.",
+    "gap": ""
+  },
+  "GT-1102": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-operations-support.test.ts",
+        "title": "GT-1102 a queued WhatsApp bot send racing human claim is suppressed and the owner sees the follow-up",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Two PostgreSQL backends with different PIDs pass an explicit barrier and race claim_conversation against prepare of the leased FAQ reply. After both commit, that reply is suppressed with CURRENT_OWNER_REQUIRED, the Cloud transport has no send, and the assigned owner sees only the customer follow-up while the bot stays paused.",
+    "gap": ""
+  },
+  "GT-1103": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-operations-support.test.ts",
+        "title": "GT-1103 GT-1104 Cloud policy blocks hour-25 retries, correlates approved sends and suppresses queued promotions after STOP",
+        "layers": [
+          "provider_contract"
+        ]
+      }
+    ],
+    "reason": "Cloud-mode policy rejects a free-form reply by RPC and again by POST /api/v1/support/:id/reply at hour 25. An approved template is sent once through createCloudWhatsAppAdapter to graph.facebook.com. Signed callbacks correlate and replay; reconcile returns WHATSAPP_CALLBACK_REQUIRED and does not call Graph. The fake adapter is not used.",
+    "gap": ""
+  },
+  "GT-1104": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-operations-support.test.ts",
+        "title": "GT-1103 GT-1104 Cloud policy blocks hour-25 retries, correlates approved sends and suppresses queued promotions after STOP",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "An approved promotional template is queued, then STOP is recorded. Staff RPC returns CONSENT_REQUIRED. POST /api/v1/support/:id/reply returns HTTP 403 with code CONSENT_REQUIRED and message Current consent is required, the status published by safeError for that code. The leased job finishes suppressed and the Cloud adapter's sent list stays the earlier authorized message.",
+    "gap": ""
+  },
+  "GT-1105": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-operations-support.test.ts",
+        "title": "GT-1105 possession of a shared WhatsApp number does not authorize sibling receipt or attendance access",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "The shared-number reply contains no receipt, enrollment, learner, occurrence, attendance or amount. The sibling cannot redeem the thread challenge. GET /api/v1/support/:id, the conversation, receipt versions and occurrence delivery are forbidden for the sibling; the linked learner can read the thread and the receipt.",
+    "gap": ""
+  },
+  "GT-1201": {
+    "checks": [
+      {
+        "file": "tests/unit/p0-identity-pricing.test.ts",
+        "title": "GT-1201 the pair pays two seats with one occurrence fee",
+        "layers": [
+          "unit"
+        ]
+      }
+    ],
+    "reason": "The customer projection seat is 57500 and the privileged total is 115000 with one 45000 fee and 70000 contribution.",
+    "gap": ""
+  },
+  "GT-1202": {
+    "checks": [
+      {
+        "file": "tests/unit/p0-identity-pricing.test.ts",
+        "title": "GT-1202 three seats preserve the approved fee and both contribution endpoints",
+        "layers": [
+          "unit"
+        ]
+      }
+    ],
+    "reason": "Each seat is 55000 and tuition is 165000. Fees 60000, 62500, and 65000 produce contributions 105000, 102500, and 100000. The customer projection has no fee fields.",
+    "gap": ""
+  },
+  "GT-1203": {
+    "checks": [
+      {
+        "file": "tests/unit/p0-identity-pricing.test.ts",
+        "title": "GT-1203 four seats preserve the approved fee and both contribution endpoints",
+        "layers": [
+          "unit"
+        ]
+      }
+    ],
+    "reason": "Four seats total 200000. Fees 70000, 72500, and 75000 produce contributions 130000, 127500, and 125000.",
+    "gap": ""
+  },
+  "GT-1204": {
+    "checks": [
+      {
+        "file": "tests/unit/p0-identity-pricing.test.ts",
+        "title": "GT-1204 unsupported quotes never return a billable amount",
+        "layers": [
+          "unit"
+        ]
+      }
+    ],
+    "reason": "Sizes 0, 1, and 5 and currency UNSUPPORTED throw VALIDATION_ERROR from both the customer projection and the privileged calculation, so no tier or amount is returned.",
+    "gap": ""
+  },
+  "GT-1205": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-catalog.test.ts",
+        "title": "GT-1205 fee approval rejects invalid amounts atomically and commits one exact versioned agreement per occurrence",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "Null, 59999, 65001, and fractional 62500.5 leave occurrence version 1 with zero agreements and zero command results. Bounds 60000, 65000, 70000, and 75000 each store one integer fee and the pricing version.",
+    "gap": ""
+  },
+  "GT-1206": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-booking.test.ts",
+        "title": "GT-1206 forming two to three requires fresh consent and commits version two at 55000 without quote cash",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "A forming two-seat roster proposes 55000 seats and tuition 165000. Immediately after that quote, new ledger lines are 0 and the original allocation rows are unchanged. Commit before each accept is CONSENT_REQUIRED, the tutor is FORBIDDEN, and the unfunded added seat is INSUFFICIENT_FUNDS. Admin commit confirms tier 3 at fee 62500 and quote version 2, keeps historical acceptances, leaves channel cash unchanged, writes two charge adjustments, and leaves original transfers at gross 57500, net allocated 55000, available 2500.",
+    "gap": ""
+  },
+  "GT-1207": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-booking.test.ts",
+        "title": "GT-1207 forming three to four commits version three at 50000 and preserves prior acceptances and allocations",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The three 55000 quotes are paid before the tier-3 fee, so confirmation does not fire. That approved fee lets the tutor accept a time change, which leaves accepted version-2 quotes on a still-forming roster. The amendment proposes 50000 seats and tuition 200000 at quote version 3. Prior acceptances and allocation rows stay. The opening fee remains current until admin commit replaces it with fee 72500. Channel cash is unchanged and original transfers finish at gross 55000, net allocated 50000, available 5000.",
+    "gap": ""
+  },
+  "GT-1208": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-booking.test.ts",
+        "title": "GT-1208 a guaranteed dropout rejects automatic three-tier repricing and leaves the accepted terms intact",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "Four confirmed seats stay at 50000 with fee 72500 under the price guarantee. Removing one seat proposes the remaining seats at 50000. After consent, commit, and a settled 50000 refund, three seats remain at 50000, the fee stays 72500, channel cash is 150000, contribution is 77500, and receivable is 0. A later empty-removal proposal quotes 55000 three times; commit without fresh consent is CONSENT_REQUIRED and the live rows stay unchanged.",
+    "gap": ""
+  },
+  "GT-1209": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-group.test.ts",
+        "title": "GT-602 GT-1209 one group refund wins before a separately accepted voluntary price and fee replacement",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "Commit without the tutor acceptance returns CONSENT_REQUIRED. A trigger rollback after the three 5000 debits leaves the 72500 fee, guaranteed policy, charges, and cash unchanged. The successful retry appends three 5000 charge adjustments (commercial net 165000, receivable 15000) and one -10000 fee step to 62500, with cash still 150000. Original acceptances, charges, agreements, and policies stay intact, and the retry is idempotent.",
+    "gap": ""
+  },
+  "GT-1210": {
+    "checks": [
+      {
+        "file": "tests/unit/p0-payments.test.ts",
+        "title": "GT-1210 a 57500 cash seat crosses the selected half-deposit threshold at exactly 28750",
+        "layers": [
+          "unit"
+        ]
+      },
+      {
+        "file": "tests/integration/p0-payments-group.test.ts",
+        "title": "GT-1210 accepted quotes store the published version and cash eligibility follows its selected threshold",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The unit vector uses the 5000 basis-point ceiling policy: 28749 is ineligible by 1 and 28750 is eligible, while 10000 basis points requires 57500. The SQL test stores each published policy version on the accepted quote and confirms 28749 stays held, 28750 confirms only under the half-deposit policy, and the full-deposit policy still requires 57500.",
+    "gap": ""
+  },
+  "GT-1211": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-catalog.test.ts",
+        "title": "GT-1211 accepted three-seat quotes and internal fees survive a replacement tariff and policy",
+        "layers": [
+          "sql_integration",
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "The accepted quote stays 55000 on its original policy and pricing version. The new quote uses 56000 and the new versions. Customer quote JSON has no fee fields, the learner fee RPC is FORBIDDEN, and the internal agreement row remains 62500.",
+    "gap": ""
+  },
+  "GT-1212": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-family.test.ts",
+        "title": "GT-1212 authenticated family projections, documents, metadata and dispatched messages exclude private canaries",
+        "layers": [
+          "http_authorization",
+          "provider_contract"
+        ]
+      },
+      {
+        "file": "tests/e2e/p0-identity-privacy.spec.ts",
+        "title": "GT-1212 signed-out published prices stay readable while record feeds and browser responses exclude private markers",
+        "layers": [
+          "e2e"
+        ]
+      }
+    ],
+    "reason": "Student and guardian catalog, dashboard, quote, session, package, receipt, export, file, email, and WhatsApp payloads are walked for forbidden keys and the privacy markers. The package projection is the purchased Calculus package identified by package_purchase_id and learner_id. Email style-attribute margin is layout CSS; a margin field or marker anywhere else still fails. The browser checks public subject and price pages, login walls on record feeds, HTML, network JSON, and script bundles.",
+    "gap": ""
+  },
+  "GT-1213": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-family.test.ts",
+        "title": "GT-1213 learner and guardian cannot expand or mutate private financial records or impersonate an administrator",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "Authenticated finance tables and offer expansion are denied, privileged RPCs return FORBIDDEN, and forged actor, fee, and settlement arguments are rejected. The account is unchanged and no privileged value is returned.",
+    "gap": ""
+  },
+  "GT-1214": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-finance-completion.test.ts",
+        "title": "GT-1214 replay posts a single linked 2500 correction without changing charges or cash",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The original earning stays 62500 on its fee agreement. Replaying one evidenced 2500 adjustment creates a single adjustment row and one tutor_expense/tutor_payable pair. The statement becomes 65000 owed and 0 settled. Enrollment charge balances and channel_cash lines are unchanged.",
+    "gap": ""
+  },
+  "GT-1301": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages.test.ts",
+        "title": "GT-1301 full allocation grants 3000 against one settled receipt without recognizing any of the 150000",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "Full settlement of the original transfer creates one grant of 3000 quanta and 150000. Deferred obligation stays 150000, tuition revenue stays 0, channel cash is that single transfer, and the receipt list stays the one original receipt.",
+    "gap": ""
+  },
+  "GT-1302": {
+    "checks": [
+      {
+        "file": "tests/integration/package-ledger.test.ts",
+        "title": "independent reservation connections cannot consume the same final1000 quanta twice",
+        "layers": [
+          "sql_concurrency"
+        ]
+      },
+      {
+        "file": "tests/integration/package-booking-atomicity.test.ts",
+        "title": "GT-CON-004 two enrollment reservations cannot use the same final purchased or granted credit",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Both tests start two reserve_package_credit calls for different enrollments from independent connections behind an explicit barrier. Exactly one commits. The loser is VERSION_CONFLICT, INSUFFICIENT_ENTITLEMENT, or RETRYABLE_CONFLICT. Available credit is 0 and reserved credit is 1000, including the valued 50000 case.",
+    "gap": ""
+  },
+  "GT-1303": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages.test.ts",
+        "title": "GT-1303 reservation replays return the same ID and an equivalent duplicate cannot debit a second unit",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "Replaying the original idempotency key returns the same reservation id. A second key for that enrollment throws STATE_CONFLICT. The package stays at 2000 available and 1000 reserved, with one reserved row and one 1000/50000 reserve movement.",
+    "gap": ""
+  },
+  "GT-1304": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages.test.ts",
+        "title": "GT-1304 hold expiry runs twice and survives event redelivery on a restarted worker connection",
+        "layers": [
+          "recovery",
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "Each expiry run uses a new worker database connection. The first key releases the expired hold, a second key releases nothing, and replaying the first key returns the original result. One release restores 3000 available quanta, reserved and consumed stay 0, liability stays 150000, and revenue and cash stay unchanged.",
+    "gap": ""
+  },
+  "GT-1305": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages.test.ts",
+        "title": "GT-1305 concurrent authenticated approvals consume one funded unit and recognize 50000 once",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Two independent connections approve the same completion behind a barrier and return one result. One consume replaces the 1000/50000 reservation. Available credit is 2000, reserved is 0, liability is 100000, revenue is 50000, and no second receipt or cash line is created.",
+    "gap": ""
+  },
+  "GT-1306": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages.test.ts",
+        "title": "GT-1306 fully approved pre-delivery cancellation preserves the reserve and releases all 1000 once",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The reviewed full-restoration cancellation releases 1000 once, keeps the original reserve movement, and stores one committed disposition. Replay returns the same cancellation. Available credit returns to 3000, reserved and consumed stay 0, and earned tuition and cash refunds stay 0.",
+    "gap": ""
+  },
+  "GT-1307": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages.test.ts",
+        "title": "GT-1307 a reviewed restoration reverses the original consumption once and retains the funded 2000-unit history",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "A qualified completion is corrected through restore_package_credit with a stable remedy id. Replay adds nothing. The original consume row remains, one restore reverses 50000 of tuition, liability returns to 100000, available credit is 2000, and no refund is created.",
+    "gap": ""
+  },
+  "GT-1308": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages.test.ts",
+        "title": "GT-1308 GT-1309 half delivery remains financially pending until approved, then releases 500 and adjusts 72500 to 36250",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "Approved 30-minute delivery against the 60-minute agreement consumes 500 quanta and 25000, releases the other 500/25000, recognizes 25000, and leaves 2500 available with 125000 liability. The original fee agreement stays 72500, the earning stays 72500, and the linked adjustment is -36250 for a 36250 net.",
+    "gap": ""
+  },
+  "GT-1309": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages.test.ts",
+        "title": "GT-1308 GT-1309 half delivery remains financially pending until approved, then releases 500 and adjusts 72500 to 36250",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "Financial finalization is approve_completion, distinct from submission. For 1800 actual seconds on a 60-minute contract a submitted proposal has no approval. Omitting consent leaves that exact pending record and version intact; no consumption, delivery decision, earning or refund occurs before approval."
+  },
+  "GT-1310": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages-transfers.test.ts",
+        "title": "GT-1310 an interrupted transfer rolls back both sides before two independent retries commit one conserved pair",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "A trigger raises after transfer_out and before transfer_in, and rollback restores the prior journal with zero transfer rows. Two independent connections then replay the same 1500 key and commit one pair of 1500/75000. Source available is 1500/75000, target is 3500/175000, the combined unearned value is 250000, and the only ledger effect is the deferred-obligation transfer. Cash and earned revenue stay 0.",
+    "gap": ""
+  },
+  "GT-1311": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages-transfers.test.ts",
+        "title": "GT-1311 a 1500 transfer cannot spend 2000 already held quanta while another reservation takes the final 1000",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "The source starts with 1000 available and 2000 reserved. A barrier races a 1500 transfer against a reservation of the last 1000. The transfer returns no row. A follow-up returns INSUFFICIENT_ENTITLEMENT. The target journal is unchanged, transfer rows stay empty, and the source ends at 0 available and 3000 reserved.",
+    "gap": ""
+  },
+  "GT-1312": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages-transfers.test.ts",
+        "title": "GT-1312 reverse, self and cross-learner transfers leave every ledger and version unchanged",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "After one valid source-to-target pair, the reverse cycle, the self-transfer, and a transfer to another learner each throw STATE_CONFLICT. The movement, ledger, and version snapshot of all three purchases is identical after every rejection.",
+    "gap": ""
+  },
+  "GT-1313": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages.test.ts",
+        "title": "GT-1313 a zero-carry renewal leaves the original obligation visible without any source posting",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The distinct successor charge is issued before labeling. The read-only renewed label applies only to the linked source. Both ledger snapshots, source credit and unearned amount, successor movements, and aggregate liability and revenue remain unchanged by the label."
+  },
+  "GT-1314": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-atomicity.test.ts",
+        "title": "GT-1314 one full cash refund or credit restoration commits and their values sum to 50000",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Two independent connections barrier-race a 50000 cash approval and a 50000 credit restoration on one consumed package benefit. One commits, the loser and its replay are REMEDY_RESERVED, the winner replay is identical, and cash value plus restored value is exactly 50000 with one full remedy.",
+    "gap": ""
+  },
+  "GT-1315": {
+    "checks": [
+      {
+        "file": "tests/unit/p0-packages-value.test.ts",
+        "title": "GT-1315 sequential equal, sequential uneven and stable batch largest remainder conserve 100001 and 100000 exactly",
+        "layers": [
+          "unit"
+        ]
+      }
+    ],
+    "reason": "allocateSequential on 100001 yields 33333, 33334, 33334 and on 100000 yields 33333, 16666, 50001. allocateBatch assigns shuffled credit_lot_a, credit_lot_b, and credit_lot_c as 33334, 33334, 33333. Each mode sums to its package price and sequential consumption leaves 0 quanta and 0 value.",
+    "gap": ""
+  },
+  "GT-1316": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages.test.ts",
+        "title": "GT-1316 expiry denies a new hold while protecting a confirmed pre-expiry allocation and auditing only available units",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "A reservation requested after the stored expiry throws INSUFFICIENT_ENTITLEMENT. The confirmed pre-expiry reservation stays reserved for 1000. process_package_due writes one expire movement for the unreserved 2000 quanta and 100000, and does not delete that reservation.",
+    "gap": ""
+  },
+  "GT-1317": {
+    "checks": [
+      {
+        "file": "tests/integration/package-concurrency.test.ts",
+        "title": "GT-1317 a previously eligible cancellation conflicts with completion of the same package reservation",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Both connections read identical enrollment and reservation versions and deadlines. Cancellation was eligible before class (verified with rollback), not after start. The completion lock forces the stale cancellation to wait, conflict and reload, with only one consumed allocation and corresponding recognition."
+  },
+  "GT-1318": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-packages.test.ts",
+        "title": "GT-1318 both funded coverage modes at 50000 and 25000 reconcile deposits, full recognition and shared refund ceilings",
+        "layers": [
+          "sql_integration"
+        ]
+      },
+      {
+        "file": "tests/unit/p0-packages-value.test.ts",
+        "title": "GT-1318 named coverage ignores the 57500 reference price and value coverage leaves 7500 or the 3750 deposit gap",
+        "layers": [
+          "unit"
+        ]
+      },
+      {
+        "file": "tests/e2e/p0-packages.spec.ts",
+        "title": "GT-1318 booking and payment instructions agree on both discounted credits and the 50 percent deposit boundary",
+        "layers": [
+          "e2e"
+        ]
+      }
+    ],
+    "reason": "Named coverage at 50000 and 25000 reserves 1000 with zero additional debt and recognizes that carrying value once. Value coverage leaves a 7500 receivable at 50000, and at 25000 leaves 32500 owed with a 3750 gap against the 28750 deposit threshold. Full value-mode delivery recognizes 57500, split between package consumption and the separate shortfall. A remedy claim of one minor unit over the consumed carrying value is rejected, and the exact carrying value can be reserved only once. The same balances and deposit gaps are shown on the booking and payment-instruction pages. The unit checks call describeCoverage and calculateFundingAmounts for 0, 7500, 32500, 28750, and 3750.",
+    "gap": ""
+  },
+  "GT-1401": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-1401 GT-505 only the winning CS agent gets workload and simultaneous approvals produce one audited notification",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Two CS sessions barrier-race claim_review_case at version 1. One claim commits at version 2, the other returns VERSION_CONFLICT, and listReviewCases shows a single active workload row for the winner.",
+    "gap": ""
+  },
+  "GT-1402": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-1402 admin authority survives CS expiry but never bypasses the expected version",
+        "layers": [
+          "sql_integration",
+          "http_authorization"
+        ]
+      },
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-1402 a stale resolver gets HTTP 409 without changing the renewed owner, proof or balances",
+        "layers": [
+          "sql_integration"
+        ]
+      },
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-1402 an expired claim lease returns no allocation and keeps the owner, proof version and balances",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The assigned CS owner receives HTTP 409 STATE_CONFLICT for an expired open claim. A stale version returns 409 VERSION_CONFLICT even for admin. Denials preserve owner, proof, allocations and balance. Admin may act under independent authority with the current version."
+  },
+  "GT-1404": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-1404 a pending or quarantined rescan blocks CS and Admin approval and download of stored proof",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "After a real upload and clean scan, forcing the stored receipt to pending and then quarantined makes CS and Admin HTTP allocate return 422 FILE_REJECTED. Downloads by CS, Admin, and the learner throw NOT_FOUND. Allocations and confirmations stay 0 and the transfer available balance stays 50000.",
+    "gap": ""
+  },
+  "GT-1407": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-ledger.test.ts",
+        "title": "GT-1407 the same reference on two receiving accounts settles separately; only exact repeats deduplicate",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The same external reference on two receiving accounts creates two settled transfers, each with one settlement and channel_cash 50000. Replaying record and verify returns the same row. A new idempotency key for the same composite identity returns DUPLICATE_TRANSFER. A different channel on the same account is VALIDATION_ERROR.",
+    "gap": ""
+  },
+  "GT-1408": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-504 GT-1408 two bookings race identical 50000 claims; the loser escalates and only one receives credit",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Two 50000 claims race one 50000 settled remainder on independent connections. Active allocations total 50000, available is 0, one full allocation succeeds, and the other claim is a conflict.",
+    "gap": ""
+  },
+  "GT-1409": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-ledger.test.ts",
+        "title": "GT-1409 one authorized guardian plan settles two 50000 learner debts with one bank posting",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "One authorized guardian plan allocates 50000 to each of two charges. Two distinct allocation ids share one channel_cash posting of 100000. Each charge receivable is 0 and the transfer available balance is 0.",
+    "gap": ""
+  },
+  "GT-1410": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-501 GT-1410 both approval roles fail without a receipt and replay leaves one unmatched 50000 cash posting",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "Settling a 50000 transfer with no customer receipt posts channel_cash 50000 and unapplied_customer_funds -50000 once. Replay does not add a second posting. Booking allocation and confirmations stay 0.",
+    "gap": ""
+  },
+  "GT-1411": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-atomicity.test.ts",
+        "title": "GT-1411 a pre-commit outbox failure leaves no balance, resolved flag or confirmation, and the restarted retry commits one",
+        "layers": [
+          "recovery",
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "A before-insert trigger on outbox_jobs fires only after the case is resolved and the allocation exists, then rolls the transaction back. The seat stays claimed with zero allocations, audit, domain events, outbox jobs, and confirmations, and receivable stays 50000. A new CS session retries the same command once: one allocation, one resolved case, one notifications.route confirmation, and the replay is identical.",
+    "gap": ""
+  },
+  "GT-1412": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-atomicity.test.ts",
+        "title": "GT-1412 allocation order keeps net collections at 0, the 50000 debt open, and links a committed allocation to its reversal",
+        "layers": [
+          "sql_concurrency"
+        ]
+      },
+      {
+        "file": "tests/integration/p0-payments-atomicity.test.ts",
+        "title": "GT-1412 reversal order keeps net collections at 0, the 50000 debt open, and links a committed allocation to its reversal",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Each order uses two independent connections and does not commit until the second backend is observed blocked by the first. Allocation first then reversal links a 50000 bank_reversal to that allocation. Reversal first rejects the allocation with TRANSFER_UNSETTLED and leaves zero payment_allocations. Both orders finish with channel_cash 0, customer credit 0, and charge receivable 50000.",
+    "gap": ""
+  },
+  "GT-1501": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-finance-ledger.test.ts",
+        "title": "GT-1501 cancellation leaves the settled 45000 advance in the gross advance queue with no fee or second payment",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "A 45000 payout is settled before cancellation, with no earning allocation. Cancelling the occurrence is replay-stable. The advance queue shows advance 45000 and payable 0, the statement shows earned 0 and owed 0, channel_cash is one -45000 line, and cancellation adds no tutor_earnings row and no second payout attempt.",
+    "gap": ""
+  },
+  "GT-1502": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-finance-completion.test.ts",
+        "title": "GT-1502 a future booking cannot finalize presence, publish completion or qualify a new learner",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The occurrence start is still in the future and the roster is unmarked. Recording present attendance returns INVALID_TIME. Submit and approve return STATE_CONFLICT. Snapshots, completion_approved events, earnings, and present analytics rows stay 0. A completed history review does not mark that learner newly taught.",
+    "gap": ""
+  },
+  "GT-1503": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-finance-completion.test.ts",
+        "title": "GT-608 GT-1503 lost payout acknowledgement blocks redispatch and two settled results post 62500 once",
+        "layers": [
+          "provider_contract",
+          "sql_integration",
+          "recovery"
+        ]
+      }
+    ],
+    "reason": "The controlled bank records one 62500 send and then an unknown lookup. While the attempt is unknown the worker does not send again and authorize/retry cannot create another payout. Delivering settled twice, once as a replay and once with a new key, leaves one channel_cash -62500 posting, one tutor_payable settlement, and a statement owed of 0. The wage line remains the single original 62500.",
+    "gap": ""
+  },
+  "GT-1504": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-finance-ledger.test.ts",
+        "title": "GT-1504 primary entries reconcile 155000 receipts and 25000 disbursements to cash, obligations and earned result",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "Primary journals plus the marketing expense post 24 ledger lines on an otherwise empty day. The summary is 155000 inflow, 25000 outflow, 130000 cash, 0 receivable, 50000 package obligation, 5000 customer credit, 30000 tutor payable, 100000 earned tuition, 45000 tutor expense, 10000 operating expense, and 45000 operating profit. Cash equals the channel_cash lines, and the shared synthetic_journal label nets to 0.",
+    "gap": ""
+  },
+  "GT-1505": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-ledger.test.ts",
+        "title": "GT-1505 returning the 5000 surplus after delivery preserves the earned 50000 tuition posting",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "After delivery, tuition_revenue stays -50000 and the charge stays 50000 when a 5000 surplus refund settles. Replay of reconcile_refund is identical. Channel cash is 50000, customer credit available is 0, and the transfer shows refund_settled_minor 50000 with available 0.",
+    "gap": ""
+  },
+  "GT-1506": {
+    "checks": [
+      {
+        "file": "tests/integration/finance-report-controls.test.ts",
+        "title": "GT-1506 tutor advance10000 and another tutor payable45000 remain gross with exact ledger reconciliation",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The existing test builds TutorA's 10000 advance and TutorB's 45000 payable from earnings, adjustments, and a settled payout. Gross tutor payable moves by 45000, the advance by 10000, and the net payable by 35000. Per-tutor rows keep those amounts separate, and a learner cannot read the report.",
+    "gap": ""
+  },
+  "GT-1507": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-operations-analytics.test.ts",
+        "title": "GT-1507 January first touch and prior attendance survive a repeat inquiry, contact update and later campaign booking",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "December attendance and a 31 January inquiry stay the first occurrence and Cairo cohort after a February inquiry, contact change and later campaign booking. Newly taught is 0, the February campaign adds no learner, and the account still has one learner and person.",
+    "gap": ""
+  },
+  "GT-1509": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-operations-analytics.test.ts",
+        "title": "GT-1003 GT-1509 one guardian inquiry converts separately per sibling and exported cohort counts reconcile to 5 of 10",
+        "layers": [
+          "sql_integration"
+        ]
+      },
+      {
+        "file": "tests/integration/p0-operations-crm.test.ts",
+        "title": "GT-704 a mixed guardian export fails closed and GT-1509 a linked-only CSV excludes unrelated records and compensation",
+        "layers": [
+          "sql_integration"
+        ]
+      },
+      {
+        "file": "tests/integration/crm-exports.test.ts",
+        "title": "shared observed contacts produce reviewed candidates without merging learner authority; exports freeze their declared grain",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The existing two-seat admin session export is one occurrence row with tuition_total_minor 115000 and tutor_fee_minor 45000. Persisted cohort rows are 5 newly taught of 10 learners; repartition 2/2 plus 3/8 converts at 0.5, not the 0.6875 average of those rates. The guardian CSV header is the own-account schema and contains no tutor fee or margin.",
+    "gap": ""
+  },
+  "GT-1602": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-catalog.test.ts",
+        "title": "GT-1602 only the complete published offer in a mixed subject is discoverable after sign-in",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "The signed-out catalog call returns no data and does not echo the offer id. The verified learner receives exactly one allowlisted published offer. Draft and incomplete offers are empty, and anon cannot execute the catalog function or read the compensation table.",
+    "gap": ""
+  },
+  "GT-1603": {
+    "reason": "Real catalogue shape and synthetic domains; validator refuses absent or incomplete evidence.",
+    "checks": [
+      {
+        "file": "tests/unit/p0-core.test.ts",
+        "title": "GT-1603 preserves the operational cases, synthetic domains, references and monetary oracles",
+        "layers": [
+          "unit"
+        ]
+      },
+      {
+        "file": "tests/unit/evidence.test.ts",
+        "title": "rejects a passed declaration with no execution evidence",
+        "layers": [
+          "unit"
+        ]
+      },
+      {
+        "file": "tests/unit/evidence.test.ts",
+        "title": "rejects wrong case, skipped results and empty assertion counts",
+        "layers": [
+          "unit"
+        ]
+      },
+      {
+        "file": "tests/unit/evidence.test.ts",
+        "title": "requires every primary and supporting layer, without duplicate substitutes",
+        "layers": [
+          "unit"
+        ]
+      },
+      {
+        "file": "tests/unit/evidence.test.ts",
+        "title": "rejects absent, modified, or non-JSON artifacts",
+        "layers": [
+          "unit"
+        ]
+      }
+    ],
+    "gap": ""
+  },
+  "GT-1604": {
+    "reason": "Repeated synthetic seed snapshots, scope comparison and transaction-isolated ledger replay.",
+    "checks": [
+      {
+        "file": "tools/evidence/p0-seed.test.ts",
+        "title": "GT-1604 repeats the real seeder and replays SCN-LEDGER from a clean transaction",
+        "layers": [
+          "sql_integration"
+        ]
+      },
+      {
+        "file": "tests/integration/outbox.test.ts",
+        "title": "GT-1604 foundation subset: synthetic seed identities are deterministic and rerunning preserves records",
+        "layers": [
+          "sql_integration"
+        ]
+      },
+      {
+        "file": "tests/integration/catalog-privacy.test.ts",
+        "title": "GT-1604 catalog seed preserves canonical records and publishes the four required subject areas idempotently",
+        "layers": [
+          "sql_integration"
+        ]
+      },
+      {
+        "file": "tests/integration/booking-concurrency.test.ts",
+        "title": "GT-1604 booking seed is idempotent and never creates a confirmed fixture",
+        "layers": [
+          "sql_integration"
+        ]
+      },
+      {
+        "file": "tests/integration/package-seed.test.ts",
+        "title": "canonical schema2 seed repetition preserves immutable source identities and actual balances",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "gap": ""
+  },
+  "GT-1605": {
+    "reason": "Two clean migrations and effective owner, private role and grant checks.",
+    "checks": [
+      {
+        "file": "tests/integration/migration-security.test.ts",
+        "title": "GT-1605 clean migrations and reapply reproduce the private database boundary",
+        "layers": [
+          "sql_integration"
+        ]
+      },
+      {
+        "file": "tests/integration/identity.test.ts",
+        "title": "GT-1213 grants retain private RLS ownership and Auth bridges cannot be called by user roles",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "gap": ""
+  },
+  "GT-1606": {
+    "reason": "Configuration checks and synthetic publication denials are distinct from activation. Production web and worker require signed, complete, target-bound release evidence and provider pilot references. Local tests exercise the gate, not a live release.",
+    "checks": [
+      {
+        "file": "tests/unit/production-preflight.test.ts",
+        "title": "GT-1606 refuses fake outbound adapters and does not approve activation on configuration alone",
+        "layers": [
+          "unit"
+        ]
+      },
+      {
+        "file": "tests/unit/production-preflight.test.ts",
+        "title": "refuses fixture promotion, incomplete migrations, privileged workers and browser grants",
+        "layers": [
+          "unit"
+        ]
+      },
+      {
+        "file": "tests/integration/catalog-privacy.test.ts",
+        "title": "GT-1608 metadata spoofing fails and synthetic policy never passes a live publication gate",
+        "layers": [
+          "http_authorization"
+        ]
+      },
+      {
+        "file": "tests/e2e/catalog.spec.ts",
+        "title": "administrator creates, approves and publishes through structured editors without leaking compensation",
+        "layers": [
+          "e2e"
+        ]
+      },
+      {
+        "file": "tests/unit/production-preflight.test.ts",
+        "title": "GT-1606 production startup denies missing release approval before enabling providers",
+        "layers": [
+          "unit"
+        ]
+      },
+      {
+        "file": "tests/unit/production-preflight.test.ts",
+        "title": "GT-1606 binds signed release evidence and controlled provider checks to this deployment",
+        "layers": [
+          "unit"
+        ]
+      }
+    ]
+  },
+  "GT-1607": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-roles.test.ts",
+        "title": "GT-1607 GT-1608 only administrators grant a tutor role and publish each reviewed biography",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "Forged role and approval fields are rejected, the applicant cannot review, and no tutor membership exists until one admin command grants exactly one role and writes both audit events.",
+    "gap": ""
+  },
+  "GT-1608": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-identity-roles.test.ts",
+        "title": "GT-1607 GT-1608 only administrators grant a tutor role and publish each reviewed biography",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "Public readers stay on approved biography version one until the admin approves version two. Forged approval and fee fields are rejected. The public object excludes contact, email, internal note, fee, payout, and compensation markers.",
+    "gap": ""
+  },
+  "GT-1609": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-booking.test.ts",
+        "title": "GT-1609 excluding a funded interval races real confirmation on the tutor schedule lock",
+        "layers": [
+          "sql_concurrency"
+        ]
+      },
+      {
+        "file": "tests/integration/booking-concurrency.test.ts",
+        "title": "GT-1609 foundation a date exception races occurrence creation on a fresh scheduling resource",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "On a fresh resource the existing test linearizes availability against occurrence creation so exactly one succeeds. On an occupied funded interval the excluding edit loses with SCHEDULE_CONFLICT, confirmation wins, cancelled enrollments stay 0, and exactly one raced call succeeds. The occurrence remains covered by the availability version it was accepted against. Repeating the exclusion through POST /api/v1/availability returns HTTP 409 with that occurrence id.",
+    "gap": ""
+  },
+  "GT-201": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-booking.test.ts",
+        "title": "GT-201 two prepaid learners racing one private interval leave one funded booking and one tutor slot",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Two independent connections race one private interval. Exactly one 50000 seat is funded from that learner's prepaid transfer and confirmed; the other call is CAPACITY_CONFLICT and its 50000 stays available. One active tutor reservation remains, and the loser can see a different private occurrence with one free seat.",
+    "gap": ""
+  },
+  "GT-202": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-booking.test.ts",
+        "title": "GT-202 the last group seat counts an unexpired hold through competing admission and funded confirmation",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Capacity is 2. One unexpired hold is counted while two connections race the remaining seat, so occupancy stays at two holds. After both winners are funded at 57500, one confirmation succeeds and confirmed seats equal capacity.",
+    "gap": ""
+  },
+  "GT-203": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-booking.test.ts",
+        "title": "GT-203 concurrent group booking and consent retries expose one seat, one invoice and one payable request",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "The same learner and Idempotency-Key, raced on two connections, returns one enrollment, one accepted quote, one 57500 charge, one receivable, one listMyCharges request, and one payment instruction (28750 due now, 28750 still required). Replaying the key returns that same seat.",
+    "gap": ""
+  },
+  "GT-204": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-booking.test.ts",
+        "title": "GT-204 a private request crossing the final ten minutes of a confirmed group loses while adjacency succeeds",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "A funded two-person group is confirmed first. A private request covering its last ten minutes returns SCHEDULE_CONFLICT. A private request that ends when the group starts is reserved. The tutor lock contains only those two intervals.",
+    "gap": ""
+  },
+  "GT-303": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-booking.test.ts",
+        "title": "GT-303 two staff read version one and the loser reloads the winner before a conflicting retry",
+        "layers": [
+          "sql_concurrency"
+        ]
+      },
+      {
+        "file": "tests/integration/p0-booking.test.ts",
+        "title": "GT-303 two independently approved moves of a funded meeting commit one accepted interval",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Two staff read the same version and race a reschedule. One save wins; the loser reloads that saved time. A retry onto an interval now occupied by another occurrence is SCHEDULE_CONFLICT and the saved time stays. The funded case approves two moves and commits one interval while the seat remains confirmed at 50000.",
+    "gap": ""
+  },
+  "GT-401": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-delivery.test.ts",
+        "title": "GT-401 a manual session link set replays idempotently and enqueues no calendar.sync job",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The version advances once. Learner and tutor retrieve the same exact link through current authorization. No provider connection, event or sync job is created."
+  },
+  "GT-403": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-delivery.test.ts",
+        "title": "GT-403 a learner who opened a session link cannot retrieve it after removal while others still can",
+        "layers": [
+          "sql_integration",
+          "http_authorization"
+        ]
+      },
+      {
+        "file": "tests/e2e/p0-delivery.spec.ts",
+        "title": "GT-403 a removed learner cannot reuse a previously opened session link",
+        "layers": [
+          "e2e"
+        ]
+      }
+    ],
+    "reason": "The removed learner receives no URL from the portal, while the assigned tutor and remaining confirmed learners retain access. External admission for a previously copied URL is controlled outside Git Tutor."
+  },
+  "GT-404": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-delivery.test.ts",
+        "title": "GT-404 renamed executable, oversized intent and quarantined preparation expose no tutor download",
+        "layers": [
+          "provider_contract"
+        ]
+      }
+    ],
+    "reason": "An oversized declaration is VALIDATION_ERROR. A PDF-named MZ payload is rejected as FILE_TYPE_INVALID and leaves no file row. A scanner-infected upload finishes quarantined. The tutor file list, including the HTTP list the instructor portal renders, contains only the clean file and its content path. The content route, configured with the isolated storage secret and worker database, returns that clean file as HTTP 200 application/pdf bytes equal to the upload. Rejected and quarantined GETs are 404 with a NOT_FOUND JSON body and no PDF bytes.",
+    "gap": ""
+  },
+  "GT-405": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-delivery.test.ts",
+        "title": "GT-405 reassignment also invalidates a still-unexpired instructor download authorization",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "The former tutor's download ticket works before commit and prepare_file_download returns NOT_FOUND after the accepted reassignment. HTTP GET of the saved /api/v1/files/{id}/content link is 404 NOT_FOUND JSON for that tutor and 401 AUTH_REQUIRED JSON without a session, with no PDF bytes. The replacement tutor's GET is 200 application/pdf and equals the original bytes.",
+    "gap": ""
+  },
+  "GT-501": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-501 GT-1410 both approval roles fail without a receipt and replay leaves one unmatched 50000 cash posting",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "CS and Admin allocate_transfer calls return NOT_FOUND with no receipt and CONSENT_REQUIRED when the only proof belongs to another seat. The enrollment stays held with zero allocations, zero booking commitments, and receivable 50000.",
+    "gap": ""
+  },
+  "GT-502": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-502 staff and unrelated guardian proof fail both direct submission and reuse by the student",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "HTTP POST /api/v1/receipts as CS, Admin, and GuardianB returns 404. The learner reusing each of those files returns 409 EVIDENCE_REQUIRED. No receipt row is stored and the seat balance stays unallocated.",
+    "gap": ""
+  },
+  "GT-503": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-503 GT-509 readable evidence cannot settle pending cash or redirect a different receiving account",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "A claimed receipt against a pending transfer returns TRANSFER_UNSETTLED. The case is marked needs_information, no payment_allocations row is posted, and the seat stays held with receivable 50000.",
+    "gap": ""
+  },
+  "GT-504": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-504 GT-1408 two bookings race identical 50000 claims; the loser escalates and only one receives credit",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Two independent connections pass an explicit barrier and allocate the same 50000 settled transfer to two bookings. One allocation of 50000 commits, the loser is AMOUNT_OUT_OF_RANGE and escalated, and the losing seat receivable stays 50000.",
+    "gap": ""
+  },
+  "GT-505": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-1401 GT-505 only the winning CS agent gets workload and simultaneous approvals produce one audited notification",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Two CS sessions race allocate_transfer on one claimed case. The non-owner gets OWNER_REQUIRED. After both commits there is one allocation, one transfer_allocated audit row, one notifications.route outbox job, one booking commitment, and allocated cash 50000.",
+    "gap": ""
+  },
+  "GT-509": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-503 GT-509 readable evidence cannot settle pending cash or redirect a different receiving account",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "A settled transfer on a different receiving account returns EVIDENCE_REQUIRED even with a readable receipt. No allocation is posted and the seat balance stays at receivable 50000.",
+    "gap": ""
+  },
+  "GT-601": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-ledger.test.ts",
+        "title": "GT-601 a full wrong-seat correction links the two learners and preserves the original cash posting",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "correct_allocation moves 50000 from learner A to learner B. The original channel_cash posting is unchanged. allocation_reversals links the original charge, the 50000 reversal, and the replacement allocation. Replay returns the same result.",
+    "gap": ""
+  },
+  "GT-602": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-group.test.ts",
+        "title": "GT-602 GT-1209 one group refund wins before a separately accepted voluntary price and fee replacement",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Two independent connections race approve_refund for the same 50000 departing-seat remedy. One settles. The loser reuses that reservation and is INSUFFICIENT_FUNDS because the released cash is already held, and it stays requested. One refund owns the 50000 remedy reservation. The other three seats keep every money field, with only the removal commit's charge-account version increment, and channel_cash for the four transfers is 150000.",
+    "gap": ""
+  },
+  "GT-603": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-ledger.test.ts",
+        "title": "GT-603 reversing an allocated transfer reopens exactly 50000 of debt and blocks fresh reimbursement",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "record_transfer_reversal plus resolve_transfer_reversal posts one bank_reversal of 50000. The charge receivable returns to 50000, channel_cash nets to zero, and a second reimbursement throws INSUFFICIENT_FUNDS. Replay of both commands is identical.",
+    "gap": ""
+  },
+  "GT-604": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-finance-completion.test.ts",
+        "title": "GT-604 two concurrent deliveries of the same group approval commit one 62500 payable",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ],
+    "reason": "Two independent connections pass an explicit barrier and both commit approve_completion. After both commits the roster is three present attendees and tutor_earnings plus the tutor_payable line is one row of 62500 tied to the saved fee agreement. The tutor statement owed amount is 62500.",
+    "gap": ""
+  },
+  "GT-607": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-finance-ledger.test.ts",
+        "title": "GT-607 only a reviewer-verified wallet version can reserve the tutor payout",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "A new vodafone_cash wallet is unverified. Direct verify is FORBIDDEN for the tutor, reviewer, and learner. POST /api/v1/payouts returns 401 for an anonymous caller, 403 for tutor, reviewer, and learner, 400 for an extra field, and 409 DESTINATION_UNVERIFIED for the admin until the server transport verifies that wallet version. The same route then returns 201 and reserves exactly 25000 against the verified version. No payout exists before that.",
+    "gap": ""
+  },
+  "GT-608": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-finance-completion.test.ts",
+        "title": "GT-608 GT-1503 lost payout acknowledgement blocks redispatch and two settled results post 62500 once",
+        "layers": [
+          "recovery"
+        ]
+      }
+    ],
+    "reason": "The leased worker accepts one 62500 send, loses the lease before the acknowledgement, and the payout is marked unknown. A second authorize is INSUFFICIENT_PAYABLE, retry_payout is STATE_CONFLICT, and the reclaimed job reconciles instead of sending. Two settled reconcile commands post one cash and payable pair. The wage expense stays the original 62500 earning.",
+    "gap": ""
+  },
+  "GT-702": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-operations-crm.test.ts",
+        "title": "GT-702 a shared family phone flags a review but preserves both paid attendance histories",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "Two paid learners share one phone. Person, account, enrollment, receipt, completion, allocation and attendance values stay distinct. The pending match is masked, a blank-evidence alias writes no review, and both histories still project only their own receipt and completion.",
+    "gap": ""
+  },
+  "GT-704": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-operations-crm.test.ts",
+        "title": "GT-704 a mixed guardian export fails closed and GT-1509 a linked-only CSV excludes unrelated records and compensation",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "The guardian's PostgREST request and POST /api/v1/exports for the linked learner plus an unrelated learner both return NOT_FOUND and create no job. POST of the linked learner returns 202. GET of that export shows only that learner; the unrelated account gets 404. The rendered CSV rows, charge and enrollment belong to the linked learner and omit the unrelated receipt, file and charge.",
+    "gap": ""
+  },
+  "GT-705": {
+    "checks": [
+      {
+        "file": "tests/unit/customer-register-and-exports.test.ts",
+        "title": "GT-705 text formula prefixes are neutralized without mutating stored values or signed numeric columns",
+        "layers": [
+          "unit"
+        ]
+      }
+    ],
+    "reason": "encodeCsv prefixes equals, whitespace-plus, at-sign and minus text with an apostrophe, quotes the cells, keeps the source rows unchanged, and leaves signed numeric columns as numbers.",
+    "gap": ""
+  },
+  "GT-801": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-finance-completion.test.ts",
+        "title": "GT-801 one unmarked learner blocks submission of a three-person completion",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "A three-person roster with one unmarked learner makes submit_completion return POLICY_INCOMPLETE and ROSTER_OUTCOME_REQUIRED. The occurrence stays in_progress with no completion and no earning, and the completions and tutor_earnings tables have zero rows for that occurrence.",
+    "gap": ""
+  },
+  "GT-802": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-finance-completion.test.ts",
+        "title": "GT-802 a reviewed attendance reason preserves the signed roster and identifies the amendment by completion and version",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The signed attendance snapshot keeps the original roster. The tutor cannot amend. An admin amendment with evidence and reason is replay-stable, the reloaded report shows the corrected reason, and its completion version is the amendment row that stores the old and new attendance. The earning and the 25000 statement do not change.",
+    "gap": ""
+  },
+  "GT-804": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-payments-review.test.ts",
+        "title": "GT-804 queued payment evidence survives unavailable verification and recovers exactly once per seat",
+        "layers": [
+          "recovery"
+        ]
+      }
+    ],
+    "reason": "Two seats stay pending, claimed, and unconfirmed while statement verification is refused. A new CS session then settles and allocates each queued item once; replaying both commands leaves one settlement, one allocation, one confirmation, and one transfer_allocated event per seat.",
+    "gap": ""
+  },
+  "GT-806": {
+    "reason": "Restore into a separate database, replay an unknown payout, verify seat count, ledger and unchanged retry.",
+    "checks": [
+      {
+        "file": "tools/evidence/p0-recovery.test.ts",
+        "title": "GT-806 restores the checkpoint, replays the recorded settlement and retries without another posting",
+        "layers": [
+          "recovery",
+          "sql_integration"
+        ]
+      }
+    ],
+    "gap": ""
+  },
+  "GT-807": {
+    "checks": [
+      {
+        "file": "tests/integration/finance-report-controls.test.ts",
+        "title": "GT-807 cash variance remains owned and open until referenced settled-source postings reconcile its original control",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ],
+    "reason": "The existing test seeds an owned open 10000 cash variance, rejects a close that does not reference a real later source posting, then resolves it with that settled source. Replay is stable, the original difference stays 10000, a reviewer is FORBIDDEN, and the reconciliation row cannot be updated.",
+    "gap": ""
+  },
+  "GT-901": {
+    "checks": [
+      {
+        "file": "tests/e2e/p0-delivery.spec.ts",
+        "title": "GT-901 a settled payment reaches the payer and the instructor assignment reaches only the new tutor",
+        "layers": [
+          "e2e"
+        ]
+      }
+    ],
+    "reason": "A different verified account accepts the payment plan and is the allocation payer. The payment emails are exactly that payer and the enrolled student, both to their own addresses, and not the original tutor. The assignment email queue is only the new tutor. The payer's signed-in notification API contains the payment event and not the assignment. The new tutor's notification page shows the assignment.",
+    "gap": ""
+  },
+  "GT-902": {
+    "checks": [
+      {
+        "file": "tests/integration/notifications.test.ts",
+        "title": "guardian consent revoked after queuing suppresses the real send and removes in-app visibility",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ],
+    "reason": "A real guardian link is queued an occurrence email, then revoked. The send worker completes with state suppressed, CURRENT_AUTHORITY_REQUIRED, and an empty delivery directory. The former guardian's notification RPC does not list the event.",
+    "gap": ""
+  },
+  "GT-903": {
+    "checks": [
+      {
+        "file": "tests/e2e/p0-delivery.spec.ts",
+        "title": "GT-903 individual group-change messages disclose no peer address, payment, attendance or feedback",
+        "layers": [
+          "e2e"
+        ]
+      }
+    ],
+    "reason": "Two delivered group-change envelopes, for a continuing learner and the learner whose seat changes, are addressed only to that recipient. Each body excludes the other members' emails, account ids, learner ids, seat ids, and transfer or charge ids, and contains no attendance, payment, or feedback fields. Each signed-in notification page shows only that recipient's message, and the amendment read returns that learner's own price and remedy.",
+    "gap": ""
+  },
+  "GT-905": {
+    "checks": [
+      {
+        "file": "tests/e2e/p0-delivery.spec.ts",
+        "title": "GT-905 a queued receipt is dispatched once to the replacement verified contact, never the former address",
+        "layers": [
+          "e2e"
+        ]
+      }
+    ],
+    "reason": "The receipt is queued to the original verified address. An unconfirmed replacement leaves no active verified destination. After the new address is confirmed, the single send uses that address, the attempt row records it as sent, and the message does not contain the former or pending address. The learner signs in with the new address and sees the receipt notice.",
+    "gap": ""
+  }
+}

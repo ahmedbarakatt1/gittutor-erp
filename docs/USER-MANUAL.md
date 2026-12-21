@@ -55,16 +55,15 @@ Visitors can read [Subjects](https://gittutor-erp-production.vercel.app/subjects
 1. Open the proposed session, or follow an available session link after signing in. Under **Booking for**, select the learner. Read the date, start time, duration, format, tutor and terms.
 2. Acknowledge the terms and select **Reserve a temporary seat**. Open the reservation, read the exact quote, tick its consent box and choose **Accept this quote** before the deadline. Review any revised quote before accepting it.
 3. Fund the seat using the displayed payment instructions or eligible package coverage. Check the booking status after payment review. For groups, confirmation can also depend on the other seats, the formation deadline and staff checks.
-4. When confirmed, open the booking and find **Session room**. Select **Join session** when enabled. Use the expected Google account if Meet asks who is joining. Tutors join through their assigned session. Use the portal each time so it can check current access.
+4. When confirmed, open your own booking and select **Join session** under **Session meeting**. The instructor chooses the external site.
 
 | What the screen says | What to do |
 | --- | --- |
 | Temporary seat or quote awaiting acceptance | Read the expiry and respond. If it expired, check availability again. |
 | Full or waiting | Join the waitlist for the named learner if offered. Watch updates and act before a seat offer expires. You can leave the queue. |
 | Accepted or forming | Check remaining balance, package coverage and group status. Plan around the session once it says **Confirmed**. |
-| Preparing room | Use **Refresh meeting status**. If class is near, send support the booking reference and scheduled time. |
-| Room needs attention or access revoked | Verify the account and booking. Staff can check the organizer or issue replacement access. |
-| Practice room | **Preview simulated meeting** opens a practice screen. A live room displays Google Meet and **Join session**. |
+| No session link yet | Use **Refresh meeting status** after the instructor saves a link. |
+| Access revoked | Check your account and enrollment. For help, share the booking reference, not a private link. |
 
 **Change or cancel.** Open the relevant booking and choose **Request a change**, or **Release temporary seat** if offered. Read the proposed timing, tuition difference, deadline and remedy. Each affected learner or guardian responds for that seat. Where another payer owns the funds, their separate consent may be required. Check for **Applied** or the final resolution before relying on the new arrangements. [My bookings](https://gittutor-erp-production.vercel.app/learn/bookings)
 
@@ -97,7 +96,7 @@ Visitors can read [Subjects](https://gittutor-erp-production.vercel.app/subjects
 
 **Apply to teach.** Open **Apply to teach** with a verified account, select the subjects you teach, describe your experience and choose **Submit application**. An administrator reviews the application. After approval, sign in or refresh to find the tutor workspace. [Apply to teach](https://gittutor-erp-production.vercel.app/apply-to-teach)
 
-**At the start of the day.** Open the tutor dashboard and select the next assigned lesson, or open **Schedule** for the full list. Check the Cairo start, format, status, available request material, class resources and room status. Maintain recurring weekly availability and dated exceptions. A dated exception replaces that day's weekly pattern. Review any proposals requiring your consent. [Tutor schedule](https://gittutor-erp-production.vercel.app/tutor/schedule)
+**At the start of the day.** Open the tutor dashboard and select the next assigned lesson, or open **Schedule** for the full list. Check the Cairo start, format, status, available request material, class resources and room status. Maintain recurring weekly availability and dated exceptions. A dated exception replaces that day's weekly pattern. Review any proposals requiring your consent. [Tutor schedule](https://gittutor-erp-production.vercel.app/tutor/schedule) Paste the full HTTPS URL under **Session meeting** and select **Save session link**. Use **Remove link** to withdraw it.
 
 **Share a handout.** In the assigned lesson, open **Class resources**, upload a supported teaching file and wait for **Check passed**. Select **Publish to this session**. Confirm the resource is listed as published for the intended session. For a learner's private preparation, open that learner's material inside the assignment.
 
@@ -150,7 +149,7 @@ Visitors can read [Subjects](https://gittutor-erp-production.vercel.app/subjects
 | Assess progression or campaigns | Select a Cairo reporting period and open the measure's underlying learners. Follow inquiry, booking, settled funding and approved attendance. Distinguish new learners from returning learners and unknown histories. Check attributable spend and eligible learners before interpreting cost per acquisition. [Campaigns](https://gittutor-erp-production.vercel.app/admin/campaigns) |
 | Export | Open **Exports** in your workspace. Choose an available report and filters, request it, wait for generation and download it while access is valid. Student, tutor and admin exports have different scopes. Verify the selected learner, tutor or period before sharing privately. [Admin exports](https://gittutor-erp-production.vercel.app/admin/exports) |
 
-**Enable Google Meet and parallel lessons.** In **Integrations**, review the provider mode, organizer and last verification. Choose **Add and verify Google account** for each additional organizer. The organizer signs in to the intended Google account and approves the requested Calendar permission. Refresh and confirm the private Meet check passed. Overlapping lessons need enough available verified organizers and an available instructor for each lesson. If capacity is exhausted, connect another eligible organizer or reschedule. Reconnect an organizer when authorization expires. Check affected lessons before revoking an organizer. [Integrations](https://gittutor-erp-production.vercel.app/admin/integrations)
+**Parallel lessons.** Each assigned instructor manages a separate link from their own schedule. No organizer connection is needed.
 
 **Updates and delivery.** Each workspace has its own updates inbox. Open the linked booking, payment or support record for the current state. Administrators can review pending, failed or uncertain message outcomes and recipient preferences in notification operations. Verify the provider's outcome before retrying an uncertain send. Website support threads stay in the portal. WhatsApp opens the existing business number, where staff reply manually. [Notification operations](https://gittutor-erp-production.vercel.app/admin/notifications-operations)
 

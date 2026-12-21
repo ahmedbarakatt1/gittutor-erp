@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "run_id": "d59d3e15-f56c-4625-9e5b-2c96fdc8a436",
+  "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+  "clean_worktree": false,
+  "environment": "isolated-local-supabase",
+  "provider_mode": "fake",
+  "database_migration_version": "20261212001500",
+  "started_at": "2026-12-20T13:26:03.848Z",
+  "finished_at": "2026-12-20T13:28:31.343Z",
+  "test_command": "pnpm exec tsx tools/evidence/record-p0.ts browser",
+  "exit_code": 0,
+  "stages": [
+    {
+      "name": "vitest",
+      "exit": 0,
+      "tests": 41,
+      "report_sha256": "d8d7f7ab30cfa3d2e22501adc5927e59aa4fe2130dbeac3d222d9b54d45e8267"
+    },
+    {
+      "name": "playwright",
+      "exit": 0,
+      "tests": 18,
+      "report_sha256": "2fef2418d2809072d217b675c297e0ecb60ebf614b640587d9006dfd198ddc98"
+    }
+  ],
+  "source_sha256": {
+    "tests/integration/p0-delivery.test.ts": "fd538a676605672b7d307b0864aedd44076ce62c501d62e70eead28a762c8849",
+    "tests/e2e/p0-delivery.spec.ts": "66549baf96e7c69134fa7255b533439c648756e113727a065cf872e9a140f5b8",
+    "tests/integration/p0-identity-family.test.ts": "c9f2c432b089d761b6c48eb9c47728a20115e1e4e2b6eb798220ad5e9ad3c134",
+    "tests/e2e/p0-identity-privacy.spec.ts": "e9dce9c957cc821520f4ef2c9cd5b707776dab7991c178166c0687960308eb76",
+    "tests/unit/production-preflight.test.ts": "474eb5b1cae2f887fb0b27b94c566c632d3b0663ddbbd574af922061ccb5775c",
+    "tests/integration/catalog-privacy.test.ts": "fe4eecfbfe8ff55f3844618d7c97a0115e015ab5c1587bfe04bb42314e32ed32",
+    "tests/e2e/catalog.spec.ts": "41de5d28e4259ec9d1abaf9134c816b6fab95f5c10bd1884032b5bec8f871285",
+    "tests/integration/p0-packages.test.ts": "8babf0ffd6ceb6ede91b897d7396a5782bdf475ed3c74e6d27d318c6c2527194",
+    "tests/unit/p0-packages-value.test.ts": "dd6ed8de2a27c774b829ebb1e528eed7780d97d1f9f04999dbd627a408bee2f8",
+    "tests/e2e/p0-packages.spec.ts": "0dfa59d97150c04b2915ead024704caf8c18ec158c7dcaf90cd3f250ec52039a",
+    "tools/evidence/p0-map.json": "e53c22a9aa35fcafc6f0569fc505593a15642d5774e614f6fec94944e7206c23",
+    "tools/evidence/p0-match.ts": "bcf91885de9072f042e14164884b2a3623f0acba3f1c7c0a5e60ebf1437cba04",
+    "tools/evidence/record-p0.ts": "f12ba746362c34bbd892673414d2f5675b5cc18157a26623e1d0719271059526",
+    "tools/evidence/count-assertions.ts": "c7f3f212d4bb8ddcd6be0a33f02d552ee7b90b0db9842951d9dbd1db933ffd5c",
+    "tools/evidence/financial.config.ts": "15a68bbedf3ed325de0de0fae59d3676c3cd718a495be49e6ae3831094b0170f",
+    "tools/evidence/p0-reporter.ts": "977785d92db5f7339884afa1717d5319d7b8da9dfe5a77ea3e7fb8dc79a8af80",
+    "tools/evidence/p0-recovery.config.ts": "a1bb5f0fc9b61ad7ac15d023d83e1cb1a2be339383f05b9450bf23693b7371b4",
+    "vitest.config.ts": "0ce08a1188308d214a83084d6082d791d29c03af1933f07be01b4f36852f8d70",
+    "playwright.config.ts": "364d3a7d9d20a83fad798986f41db2e21258ede61ae4d62edd53b00b40ce93a2",
+    "pnpm-lock.yaml": "a16c89510fc546dd50740265c64ec43e0e1e9bac017b187a007e85a261d64f33",
+    "fixtures/acceptance-cases.json": "31853d5d37fe4b6adda1ef9823b7617827dfde54fc2b91d1717df356afae7d7c"
+  },
+  "test_results": [
+    {
+      "case_id": "GT-403",
+      "test_file": "tests/integration/p0-delivery.test.ts",
+      "status": "blocked",
+      "assertion_count": 0,
+      "layers": [],
+      "checks": [
+        {
+          "file": "tests/integration/p0-delivery.test.ts",
+          "title": "GT-403 roster withdrawal revokes the saved portal request and rotates the simulated room for survivors",
+          "status": "passed",
+          "assertions": 28
+        },
+        {
+          "file": "tests/e2e/p0-delivery.spec.ts",
+          "title": "GT-403 a removed learner cannot reuse a previously successful portal invitation",
+          "project": "desktop",
+          "status": "passed",
+          "assertions": 14,
+          "retry": 0
+        },
+        {
+          "file": "tests/e2e/p0-delivery.spec.ts",
+          "title": "GT-403 a removed learner cannot reuse a previously successful portal invitation",
+          "project": "mobile",
+          "status": "passed",
+          "assertions": 14,
+          "retry": 0
+        }
+      ],
+      "reasons": [
+        "gap"
+      ],
+      "gap": "Live Google Meet host admission is not executed. Fake supersession and portal denial do not prove a removed member or an external account is refused by the configured organizer when they open a copied Meet invitation. That provider admission check remains required before production enablement."
+    },
+    {
+      "case_id": "GT-901",
+      "test_file": "tests/e2e/p0-delivery.spec.ts",
+      "status": "passed",
+      "assertion_count": 116,
+      "layers": [
+        {
+          "layer": "e2e",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/e2e/p0-delivery.spec.ts",
+          "title": "GT-901 a settled payment reaches the payer and the instructor assignment reaches only the new tutor",
+          "project": "desktop",
+          "status": "passed",
+          "assertions": 58,
+          "retry": 0
+        },
+        {
+          "file": "tests/e2e/p0-delivery.spec.ts",
+          "title": "GT-901 a settled payment reaches the payer and the instructor assignment reaches only the new tutor",
+          "project": "mobile",
+          "status": "passed",
+          "assertions": 58,
+          "retry": 0
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-903",
+      "test_file": "tests/e2e/p0-delivery.spec.ts",
+      "status": "passed",
+      "assertion_count": 182,
+      "layers": [
+        {
+          "layer": "e2e",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/e2e/p0-delivery.spec.ts",
+          "title": "GT-903 individual group-change messages disclose no peer address, payment, attendance or feedback",
+          "project": "desktop",
+          "status": "passed",
+          "assertions": 91,
+          "retry": 0
+        },
+        {
+          "file": "tests/e2e/p0-delivery.spec.ts",
+          "title": "GT-903 individual group-change messages disclose no peer address, payment, attendance or feedback",
+          "project": "mobile",
+          "status": "passed",
+          "assertions": 91,
+          "retry": 0
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-905",
+      "test_file": "tests/e2e/p0-delivery.spec.ts",
+      "status": "passed",
+      "assertion_count": 62,
+      "layers": [
+        {
+          "layer": "e2e",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/e2e/p0-delivery.spec.ts",
+          "title": "GT-905 a queued receipt is dispatched once to the replacement verified contact, never the former address",
+          "project": "desktop",
+          "status": "passed",
+          "assertions": 31,
+          "retry": 0
+        },
+        {
+          "file": "tests/e2e/p0-delivery.spec.ts",
+          "title": "GT-905 a queued receipt is dispatched once to the replacement verified contact, never the former address",
+          "project": "mobile",
+          "status": "passed",
+          "assertions": 31,
+          "retry": 0
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1212",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
+      "status": "passed",
+      "assertion_count": 14812,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        },
+        {
+          "layer": "e2e",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        },
+        {
+          "layer": "provider_contract",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-family.test.ts",
+          "title": "GT-1212 authenticated family projections, documents, metadata and dispatched messages exclude private canaries",
+          "status": "passed",
+          "assertions": 3622
+        },
+        {
+          "file": "tests/e2e/p0-identity-privacy.spec.ts",
+          "title": "GT-1212 signed-out published prices stay readable while record feeds and browser responses exclude private markers",
+          "project": "desktop",
+          "status": "passed",
+          "assertions": 5595,
+          "retry": 0
+        },
+        {
+          "file": "tests/e2e/p0-identity-privacy.spec.ts",
+          "title": "GT-1212 signed-out published prices stay readable while record feeds and browser responses exclude private markers",
+          "project": "mobile",
+          "status": "passed",
+          "assertions": 5595,
+          "retry": 0
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1606",
+      "test_file": "tests/unit/production-preflight.test.ts",
+      "status": "blocked",
+      "assertion_count": 0,
+      "layers": [],
+      "checks": [
+        {
+          "file": "tests/integration/catalog-privacy.test.ts",
+          "title": "GT-1608 metadata spoofing fails and synthetic policy never passes a live publication gate",
+          "status": "passed",
+          "assertions": 8
+        },
+        {
+          "file": "tests/unit/production-preflight.test.ts",
+          "title": "GT-1606 refuses fake outbound adapters and does not approve activation on configuration alone",
+          "status": "passed",
+          "assertions": 11
+        },
+        {
+          "file": "tests/unit/production-preflight.test.ts",
+          "title": "refuses fixture promotion, incomplete migrations, privileged workers and browser grants",
+          "status": "passed",
+          "assertions": 16
+        },
+        {
+          "file": "tests/e2e/catalog.spec.ts",
+          "title": "administrator creates, approves and publishes through structured editors without leaking compensation",
+          "project": "desktop",
+          "status": "passed",
+          "assertions": 53,
+          "retry": 0
+        },
+        {
+          "file": "tests/e2e/catalog.spec.ts",
+          "title": "administrator creates, approves and publishes through structured editors without leaking compensation",
+          "project": "mobile",
+          "status": "passed",
+          "assertions": 55,
+          "retry": 0
+        }
+      ],
+      "reasons": [
+        "gap"
+      ],
+      "gap": "Preflight identifies missing pilots; no assertion yet proving technical feature activation is blocked without release evidence."
+    },
+    {
+      "case_id": "GT-1318",
+      "test_file": "tests/integration/p0-packages.test.ts",
+      "status": "passed",
+      "assertion_count": 153,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        },
+        {
+          "layer": "unit",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        },
+        {
+          "layer": "e2e",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages.test.ts",
+          "title": "GT-1318 both funded coverage modes at 50000 and 25000 reconcile deposits, full recognition and shared refund ceilings",
+          "status": "passed",
+          "assertions": 69
+        },
+        {
+          "file": "tests/unit/p0-packages-value.test.ts",
+          "title": "GT-1318 named coverage ignores the 57500 reference price and value coverage leaves 7500 or the 3750 deposit gap",
+          "status": "passed",
+          "assertions": 8
+        },
+        {
+          "file": "tests/e2e/p0-packages.spec.ts",
+          "title": "GT-1318 booking and payment instructions agree on both discounted credits and the 50 percent deposit boundary",
+          "project": "desktop",
+          "status": "passed",
+          "assertions": 38,
+          "retry": 0
+        },
+        {
+          "file": "tests/e2e/p0-packages.spec.ts",
+          "title": "GT-1318 booking and payment instructions agree on both discounted credits and the 50 percent deposit boundary",
+          "project": "mobile",
+          "status": "passed",
+          "assertions": 38,
+          "retry": 0
+        }
+      ],
+      "reasons": []
+    }
+  ]
+}

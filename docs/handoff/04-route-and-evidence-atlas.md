@@ -100,7 +100,7 @@ As of 19 November there are **75 page entry points and 20 HTTP route modules**. 
 | `/admin/workflow` | Owner-authorized source workbook archive and mapping review. | [Source](../../src/app/admin/workflow/page.tsx) |
 | `/admin/exports` | Create and inspect scoped export jobs and their authorized results. | [Source](../../src/app/admin/exports/page.tsx) |
 | `/admin/support` | Support inbox, ownership and exceptional handling. | [Source](../../src/app/admin/support/page.tsx) |
-| `/admin/integrations` | Organizer connection, refresh or revocation and recorded live verification. | [Source](../../src/app/admin/integrations/page.tsx) |
+| `/admin/integrations` | Drive, file scan recovery and manual WhatsApp. | [Source](../../src/app/admin/integrations/page.tsx) |
 | `/admin/notifications` | The signed-in administrator's personal inbox. | [Source](../../src/app/admin/notifications/page.tsx) |
 | `/admin/notifications-operations` | Inspect delivery operations, failures and reconciliation. | [Source](../../src/app/admin/notifications-operations/page.tsx) |
 
@@ -113,8 +113,6 @@ Use the method column to locate the exported handler. The shared gateway additio
 | `/healthz` | GET | Process liveness. A successful response establishes the web process is responding. [Source](../../src/app/healthz/route.ts) |
 | `/auth/callback` | GET | Exchange the supported Auth callback, validate the next step and establish the account session. [Source](../../src/app/auth/callback/route.ts) |
 | `/api/auth/[action]` | POST | Login, signup, logout and password actions with origin and input checks. [Source](../../src/app/api/auth/%5Baction%5D/route.ts) |
-| `/api/calendar/connect` | POST | Begin the authorized organizer connection. [Source](../../src/app/api/calendar/connect/route.ts) |
-| `/api/calendar/google/callback` | GET | Validate the organizer's callback and save the server-side authorization. [Source](../../src/app/api/calendar/google/callback/route.ts) |
 | `/api/v1/me` | GET | Read the current user's account, roles and authorized scope. [Source](../../src/app/api/v1/me/route.ts) |
 | `/api/v1/[...path]` | GET, POST | Shared dispatcher for identity, catalog, booking, packages, payments, teaching, finance, files and related commands. Its branches and dedicated handlers define the accepted paths. [Source](../../src/app/api/v1/%5B...path%5D/route.ts) |
 | `/api/v1/requests/[[...path]]` | GET, POST | Request creation, review, attachments, resubmission and match actions. [Source](../../src/app/api/v1/requests/%5B%5B...path%5D%5D/route.ts) |
@@ -144,7 +142,7 @@ Use these as starting points for changing behavior. A test file may exercise onl
 | R05 · Packages | Do quantity and carrying value survive reservation, consumption, expiry and renewal? | [Package ledger](../../tests/integration/package-ledger.test.ts) |
 | R06 · Reconciliation | Is the receipt current, the incoming money independently settled, the reviewer authorized and the amount available? | [Reviewer authority](../../tests/integration/payment-authority.test.ts) · [Payment allocations](../../tests/integration/payment-allocations.test.ts) |
 | R07 · Refunds | Does an approved remedy belong to the right customer and spend the same source funds only once? | [Remedy ownership](../../tests/integration/refund-remedy-ownership.test.ts) · [Refund concurrency](../../tests/integration/refund-concurrency.test.ts) |
-| R08 · Scheduling and Meet | Does the worker act on the current event generation, and can the authorized participant get current access? | [Calendar integration](../../tests/integration/calendar.test.ts) |
+| R08 · Scheduling and session access | Can only the assigned instructor save the link and the enrolled learner retrieve it? | [Manual links](../../tests/integration/instructor-meet-link.test.ts) |
 | R09 · File privacy | Is this exact file clean, published where required and still accessible to this account? | [File boundary](../../tests/integration/files.test.ts) · [Materials browser flow](../../tests/e2e/session-materials.spec.ts) |
 | R10 · Delivery | Can an approved completion and any correction be traced to actual teaching and attendance? | [Completion](../../tests/integration/completion.test.ts) · [Learning records](../../tests/integration/learning-records.test.ts) |
 | R11 · Tutor pay | Is the earning tied to the approved agreement, and is a payout allocated only once? | [Payroll](../../tests/integration/payroll.test.ts) · [Payout race](../../tests/integration/payroll-concurrency.test.ts) |

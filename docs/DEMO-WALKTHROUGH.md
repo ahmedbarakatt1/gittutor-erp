@@ -33,12 +33,12 @@ Expected: EGP 500 is allocated once to this tuition charge. The prepared tutor a
 
 ## 4. Review the room and share a handout
 
-1. Keep the fake-provider worker running. After confirmation, the calendar job creates a **simulated** meeting. Refresh the booking to see the current meeting state. The fake room is not an actual Google Meet call.
-2. Sign in as **tutor** and open the exact tutor session link in START-HERE.
+1. Keep the local worker running for file scans. Confirmation does not create a meeting.
+2. As **tutor**, open the session from START-HERE. Paste a controlled HTTPS link and select **Save session link**. As the learner, check **Join session**.
 3. Under **Class resources**, upload the generated `.local/demo/demo-material.pdf`. Wait for **Check passed**, then choose **Publish to this session**. Uploading alone does not share it.
-4. Reload the learner's booking and download the published file. The linked **guardian** can open the same learner's session and materials. A learner's **Private preparation** upload is restricted to that learner, authorized guardian and assigned tutor.
+4. Reload the learner's booking and download the published file. The linked **guardian** can open the same learner's permitted materials but not the join link. A learner's **Private preparation** upload is restricted to that learner, authorized guardian and assigned tutor.
 
-The second session in START-HERE is the automated verification example. When the handoff reports a browser pass, it already has the receipt, allocated payment, confirmation, simulated meeting and downloadable class material available to inspect. Your personal session is intentionally untouched by that run.
+The second session in START-HERE is the automated verification example. When the handoff reports a browser pass, it already has the receipt, allocated payment, confirmation, example instructor link and downloadable class material available to inspect. Your personal session is intentionally untouched by that run.
 
 ## 5. Inspect actual approved delivery and tutor settlement
 
@@ -68,7 +68,7 @@ This demonstrates actual local authorization, posting and settlement rules. It d
 
 ## Preparation and verification commands
 
-The app must be running on port 3000 with the existing local Supabase services. Use Node 24.22.1 and pnpm 11.25.0. Keep the general worker stopped while the preparation/browser command owns the database lane; these commands process only their own scan/calendar jobs. Resume the normal fake-provider worker before hands-on testing.
+The app must be running on port 3000 with the existing local Supabase services. Use Node 24.22.1 and pnpm 11.25.0. Keep the general worker stopped while the preparation/browser command owns the database lane; these commands process only their own scan jobs. Resume the normal fake-provider worker before hands-on testing.
 
 ```powershell
 pnpm exec tsx --env-file=.env.local --conditions=react-server tools/prepare-demo.ts
@@ -84,8 +84,8 @@ Preparation refuses nonlocal targets, nonfake providers and a competing preparat
 
 Use the generated links with the same isolated database that provided the demo records. Rewriting the hostname in a local booking link cannot transfer its account or booking to the hosted workbook preview. For the hosted environment use [its own access instructions](ONLINE-PREVIEW.md).
 
-Local runs opt in with `DEMO_VERIFY=1`. The release verification workflow prepares a fresh synthetic fixture and runs the desktop walkthrough on its disposable runner. It uses the separate verification session and authenticates all five roles. During receipt upload, the browser holds the prepared-evidence list request to check that submission waits for the authorized selection, then continues the request to the application. File scanning and calendar provisioning use the existing strict fake adapters. Once it has passed, inspect its saved result rather than spending another booking. Actual logs and screenshots are in `.local/demo-browser*.log` and `.local/demo/screenshots`; the manifest records the successful run only after every assertion passes.
+Local runs opt in with `DEMO_VERIFY=1`. The release verification workflow prepares a fresh synthetic fixture and runs the desktop walkthrough on its disposable runner. It uses the separate verification session and authenticates all five roles. During receipt upload, the browser holds the prepared-evidence list request to check that submission waits for the authorized selection, then continues the request to the application. Scanning uses the local adapter. The instructor pastes a test URL; Playwright intercepts only the external destination. Once it has passed, inspect its saved result rather than spending another booking. Actual logs and screenshots are in `.local/demo-browser*.log` and `.local/demo/screenshots`; the manifest records the successful run only after every assertion passes.
 
 Executed 13 November 2026: setup and repeat-preservation check passed; scoped ESLint and whole TypeScript checking passed; the bounded desktop browser journey passed **1/1 in 35.5 seconds** (`.local/demo-browser-fourth.log`). Earlier harness attempts are retained: two stopped at the closed evidence-upload disclosure and one navigated before the review queue loaded. The final run resumed the saved reservation, performed the remaining real actions, and confirmed the personal session still had zero enrollments. No application response was substituted to obtain the passing result.
 
-Email, calendar, malware scanning and WhatsApp remain simulated local integrations. Real providers, approved live commercial settings and deployment are separate readiness items in [implementation status](IMPLEMENTATION-STATUS.md).
+Email, malware scanning and WhatsApp remain simulated local integrations. Real providers, approved live commercial settings and deployment are separate readiness items in [implementation status](IMPLEMENTATION-STATUS.md).

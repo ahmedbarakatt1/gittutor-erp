@@ -117,7 +117,10 @@ Each POST maps to the named `api` RPC. Required common headers and version field
 | `/amendments/{id}/accept` | `accept_group_amendment`, affected L/T | `terms_hash` | `accepted_at` |
 | `/amendments/{id}/commit` | `commit_group_amendment`, A | none | `occurrence_version,charge_adjustment_ids` |
 | `/enrollments/{id}/cancel` | `cancel_enrollment`, L/A | `reason,remedy_proposal_id` | `state,remedy_id` |
-| `/occurrences/{id}/reschedule` | `reschedule_occurrence`, A | `start_at,end_at,time_zone,reason,accepted_proposal_id` | `meeting_status,calendar_job_id` |
+| `/occurrences/{id}/reschedule` | `reschedule_occurrence`, A | `start_at,end_at,time_zone,reason,accepted_proposal_id` | `meeting_status,calendar_job_id` (legacy job field null; no sync) |
+| `/occurrences/{id}/meeting/link` | `set_instructor_meet_link`, assigned tutor | `meet_url,expected_version` | Save HTTPS URL or clear with an empty string |
+| `/occurrences/{id}/meeting` | `get_occurrence_meeting` | `view,learner_id` | Status only; no join URL |
+| `/occurrences/{id}/meeting/access` | `get_meeting_access` | `view,learner_id` | Recheck assignment or own active enrollment before returning URL |
 | `/occurrences/{id}/cancel` | `cancel_occurrence`, A | `reason,remedy_proposal_id` | `state,affected_enrollment_ids` |
 | `/operation-proposals` | `create_operation_proposal`, authorized affected L/T/A | `kind,target_id,requested_terms,reason` using a kind-specific schema | `proposal_id,terms_hash,expires_at,required_actions` |
 | `/operation-proposals/{id}/accept` | `accept_operation_proposal`, affected L/T | `terms_hash` | `accepted_at` |

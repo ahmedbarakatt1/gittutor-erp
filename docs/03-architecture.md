@@ -12,7 +12,7 @@ Implements R01–R18 using the shared vocabulary in [00-contract-spine.md](00-co
 | `src/modules/booking` | Availability, occurrences, quotes, holds, group amendments |
 | `src/modules/packages` | Purchases, lots, credit-quanta movements, renewal and remedies |
 | `src/modules/payments` | Evidence, cases, transfers, allocations, refunds, accounting postings |
-| `src/modules/teaching` | Attendance, actual delivery, completion, calendar requirements |
+| `src/modules/teaching` | Attendance, actual delivery, completion, schedule and session links |
 | `src/modules/tutor_pay` | Fee agreements, earnings, destinations, payout reservations |
 | `src/modules/files` | Upload authorization, quarantine, scan results, authorized downloads |
 | `src/modules/crm` | Identity review, follow-up ownership, imports, scoped snapshot exports |
@@ -58,7 +58,7 @@ Provider message/event IDs deduplicate callbacks. A timeout after a possible ext
 
 | Partial failure | User-visible result | Recovery action |
 |---|---|---|
-| Booking committed, Meet pending | Confirmed booking with meeting preparation status | Retry/reconcile existing calendar event |
+| Booking committed, instructor link missing | Confirmed booking without Join | Assigned instructor saves the HTTPS link |
 | Payment evidence saved, scan pending | Evidence processing | Worker completes scan or requests replacement |
 | Settled money, expired seat | Payment recorded, booking decision required | Capacity recheck or approved funds remedy |
 | Email failure | Business action saved, delivery attention required | Owner corrects verified destination and requests logged resend |
