@@ -1,0 +1,2310 @@
+{
+  "schema_version": 1,
+  "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
+  "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
+  "clean_worktree": true,
+  "environment": "isolated-local-supabase",
+  "provider_mode": "fake",
+  "database_migration_version": "20261221000200",
+  "started_at": "2026-12-21T02:17:37.254Z",
+  "finished_at": "2026-12-21T02:19:56.907Z",
+  "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+  "exit_code": 0,
+  "stages": [
+    {
+      "name": "vitest",
+      "exit": 0,
+      "tests": 203,
+      "report_sha256": "54ee376ac7ce35ce4625928f76845b5c166c89c92c8b4f9fe6f737fe237e7431"
+    }
+  ],
+  "source_sha256": {
+    "tests/integration/p0-identity-family.test.ts": "c9f2c432b089d761b6c48eb9c47728a20115e1e4e2b6eb798220ad5e9ad3c134",
+    "tests/integration/p0-identity-roles.test.ts": "06acc9c0a12ec176691564fd6500be322e18de0a3616ad471e1b071c473c2546",
+    "tests/integration/p0-booking.test.ts": "bc5d4484003fa7f8deeec27c24a61c1cf7f25c0a1ddebd8006d7a9ec7c059a0b",
+    "tests/integration/p0-delivery.test.ts": "94dc0156d7b792dd4201cf0e37961825ff1216cce3bd4475ec5343a531136c6c",
+    "tests/integration/p0-payments-review.test.ts": "9bb024f6ab69190f5bb45c0733a571209763f191774d61fe4cf69eb8555587ab",
+    "tests/integration/p0-payments-ledger.test.ts": "0aee23bbb96f077cac713085b122081c7b739b48521cba59baf1906b6da72ce9",
+    "tests/integration/p0-payments-group.test.ts": "48f49a19c2a0a5365e88787d88b8128009bc0e3d509aece183edc0c78b0dcaae",
+    "tests/integration/p0-finance-completion.test.ts": "022e06a100de5bb3e39b426e2f0a3ce8d518eb150ecfe4e7908f506d3ae4af8a",
+    "tests/integration/p0-finance-ledger.test.ts": "e0edc3f085bbfb556740ad888d09c036128054694ae61d574b4f2797a2e8a465",
+    "tests/integration/p0-operations-crm.test.ts": "35cfbe2265e61568caf1110b648c88a09d9eceab898edd22005d2a4cb122dafa",
+    "tests/unit/customer-register-and-exports.test.ts": "6e13176bd10fe281630f11833dd346ccfb183ed0ff268dfd22e8eba6d93546ff",
+    "tests/integration/finance-report-controls.test.ts": "c0cac6b2353797310995094e1114cfadd10b3fe98ee7a354bc5e79e9823f04fb",
+    "tests/integration/notifications.test.ts": "1832d3b02bebf468e767ca7ccbb8a1d640c573876c6277050d7fbee921b41b27",
+    "tests/integration/p0-operations-analytics.test.ts": "3451afd63a19362cf7f3ba352afd5fa44e1d7e66d00d5e797b49e011eb4cc416",
+    "tests/integration/analytics.test.ts": "5d2c2b26a3cfd272e3552e9692aa84ee7d1af047a228a706a69c900e210575af",
+    "tests/integration/p0-operations-support.test.ts": "f788295fbd361665864df7b2b379fe6628dd320f97fc25960be57b4a0cf5ee01",
+    "tests/unit/p0-identity-pricing.test.ts": "151d1b3e53a625c70b19e09722fd7afc4418dde949270ed1e1963fcf680e0117",
+    "tests/integration/p0-identity-catalog.test.ts": "5675fd8fa655ec513229c954916d86aa58f37fcb09c1757dbce78e78c176cac4",
+    "tests/unit/p0-payments.test.ts": "f1e7abe6d0428cac6a315c5ab598b7d151cad2d262fd5957064332e282a124cc",
+    "tests/integration/p0-packages.test.ts": "6eff5e006e2db84e61163796d6bb1e5648bce6e4a201fe44fb48cae6833cbfef",
+    "tests/integration/package-ledger.test.ts": "944c8ed4a2903ef6ef1a477f6138f32e2c5ae756cc98a7e4f874f822b21b75cb",
+    "tests/integration/package-booking-atomicity.test.ts": "5c8bf6c3a11e71b25c54dffd9584b69a171d90b42c43b0e9a331fab2b567cdf0",
+    "tests/integration/p0-packages-transfers.test.ts": "83bea96d4cff4a1bcbf57035fabffa3a6a17c4722a2577bac6145ab62ea2815d",
+    "tests/integration/p0-payments-atomicity.test.ts": "d95b9ef3b01a45565c4bad3f13076cfc0b5f3aa177129430a108c9f425db9553",
+    "tests/unit/p0-packages-value.test.ts": "dd6ed8de2a27c774b829ebb1e528eed7780d97d1f9f04999dbd627a408bee2f8",
+    "tests/integration/package-concurrency.test.ts": "04db74ee163c41c2387abb271bd68f5aabb948abe4a61d3c500ef48e9712d90d",
+    "tests/integration/crm-exports.test.ts": "6b53d88b2c72c8946da46077e59bc08c52c4f5e1d15f3dbc1b821c0b0cb7efdb",
+    "tests/unit/p0-core.test.ts": "9048fd4434ac2c7a3b94a72d1076ce94e1bdbe39cbb7f93cc57c91275d4c5135",
+    "tests/unit/evidence.test.ts": "00d6488e3f245a9daabde56a1449aecbbd9c2966c95f1db2a434f21fe63fc3b9",
+    "tests/integration/migration-security.test.ts": "eecc814b269a0d034c6d252ae927c388db2274ee6f2408ba3f9dd39aba5fdaad",
+    "tests/integration/identity.test.ts": "eaa3d0ff0fdfe65b262d5af5195e0ef46235761d9b8dd826c26f2bd9338bde34",
+    "tests/integration/booking-concurrency.test.ts": "eb32b005f1612fa6db869b427006cb5cec1fca1cb46483f042fab83f59cbf450",
+    "tools/evidence/p0-map.json": "5cb946a22fdb0b3e8e4f93092b25e3cd71f578fca159786e6b4cb3db643da81d",
+    "tools/evidence/p0-match.ts": "bcf91885de9072f042e14164884b2a3623f0acba3f1c7c0a5e60ebf1437cba04",
+    "tools/evidence/record-p0.ts": "f12ba746362c34bbd892673414d2f5675b5cc18157a26623e1d0719271059526",
+    "tools/evidence/count-assertions.ts": "c7f3f212d4bb8ddcd6be0a33f02d552ee7b90b0db9842951d9dbd1db933ffd5c",
+    "tools/evidence/financial.config.ts": "15a68bbedf3ed325de0de0fae59d3676c3cd718a495be49e6ae3831094b0170f",
+    "tools/evidence/p0-reporter.ts": "977785d92db5f7339884afa1717d5319d7b8da9dfe5a77ea3e7fb8dc79a8af80",
+    "tools/evidence/p0-recovery.config.ts": "a1bb5f0fc9b61ad7ac15d023d83e1cb1a2be339383f05b9450bf23693b7371b4",
+    "vitest.config.ts": "0ce08a1188308d214a83084d6082d791d29c03af1933f07be01b4f36852f8d70",
+    "playwright.config.ts": "364d3a7d9d20a83fad798986f41db2e21258ede61ae4d62edd53b00b40ce93a2",
+    "pnpm-lock.yaml": "15e2db40c687e768fa3a42430cd3c4b7a0d8845f7b9052ed879232767fe9fda4",
+    "fixtures/acceptance-cases.json": "6d6e00e2e72f13e88cd5057e0fdfbb909ed7b766fac97723bcea671712ef61e0"
+  },
+  "test_results": [
+    {
+      "case_id": "GT-101",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
+      "status": "passed",
+      "assertion_count": 45,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-family.test.ts",
+          "title": "GT-101 GT-102 GT-103 GT-104 guardian searches, direct links, payments and private files respect each sibling consent",
+          "status": "passed",
+          "assertions": 45
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-102",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
+      "status": "passed",
+      "assertion_count": 45,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-family.test.ts",
+          "title": "GT-101 GT-102 GT-103 GT-104 guardian searches, direct links, payments and private files respect each sibling consent",
+          "status": "passed",
+          "assertions": 45
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-103",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
+      "status": "passed",
+      "assertion_count": 45,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-family.test.ts",
+          "title": "GT-101 GT-102 GT-103 GT-104 guardian searches, direct links, payments and private files respect each sibling consent",
+          "status": "passed",
+          "assertions": 45
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-104",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
+      "status": "passed",
+      "assertion_count": 56,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-family.test.ts",
+          "title": "GT-101 GT-102 GT-103 GT-104 guardian searches, direct links, payments and private files respect each sibling consent",
+          "status": "passed",
+          "assertions": 45
+        },
+        {
+          "file": "tests/integration/p0-identity-family.test.ts",
+          "title": "GT-104 expired and replayed invitations confer no second guardian relationship",
+          "status": "passed",
+          "assertions": 11
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-105",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
+      "status": "passed",
+      "assertion_count": 19,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-family.test.ts",
+          "title": "GT-105 a confirmed group member cannot read a peer receipt, attachment, seat or attendance note",
+          "status": "passed",
+          "assertions": 19
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-106",
+      "test_file": "tests/integration/p0-identity-roles.test.ts",
+      "status": "passed",
+      "assertion_count": 9,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-roles.test.ts",
+          "title": "GT-106 the same signed-in approver loses the pending refund and outstanding export on demotion",
+          "status": "passed",
+          "assertions": 9
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-201",
+      "test_file": "tests/integration/p0-booking.test.ts",
+      "status": "passed",
+      "assertion_count": 11,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-booking.test.ts",
+          "title": "GT-201 two prepaid learners racing one private interval leave one funded booking and one tutor slot",
+          "status": "passed",
+          "assertions": 11
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-202",
+      "test_file": "tests/integration/p0-booking.test.ts",
+      "status": "passed",
+      "assertion_count": 8,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-booking.test.ts",
+          "title": "GT-202 the last group seat counts an unexpired hold through competing admission and funded confirmation",
+          "status": "passed",
+          "assertions": 8
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-203",
+      "test_file": "tests/integration/p0-booking.test.ts",
+      "status": "passed",
+      "assertion_count": 10,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-booking.test.ts",
+          "title": "GT-203 concurrent group booking and consent retries expose one seat, one invoice and one payable request",
+          "status": "passed",
+          "assertions": 10
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-204",
+      "test_file": "tests/integration/p0-booking.test.ts",
+      "status": "passed",
+      "assertion_count": 4,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-booking.test.ts",
+          "title": "GT-204 a private request crossing the final ten minutes of a confirmed group loses while adjacency succeeds",
+          "status": "passed",
+          "assertions": 4
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-303",
+      "test_file": "tests/integration/p0-booking.test.ts",
+      "status": "passed",
+      "assertion_count": 24,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-booking.test.ts",
+          "title": "GT-303 two staff read version one and the loser reloads the winner before a conflicting retry",
+          "status": "passed",
+          "assertions": 11
+        },
+        {
+          "file": "tests/integration/p0-booking.test.ts",
+          "title": "GT-303 two independently approved moves of a funded meeting commit one accepted interval",
+          "status": "passed",
+          "assertions": 13
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-401",
+      "test_file": "tests/integration/p0-delivery.test.ts",
+      "status": "passed",
+      "assertion_count": 21,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-delivery.test.ts",
+          "title": "GT-401 a manual session link set replays idempotently and enqueues no calendar.sync job",
+          "status": "passed",
+          "assertions": 21
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-404",
+      "test_file": "tests/integration/p0-delivery.test.ts",
+      "status": "passed",
+      "assertion_count": 31,
+      "layers": [
+        {
+          "layer": "provider_contract",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-delivery.test.ts",
+          "title": "GT-404 renamed executable, oversized intent and quarantined preparation expose no tutor download",
+          "status": "passed",
+          "assertions": 31
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-405",
+      "test_file": "tests/integration/p0-delivery.test.ts",
+      "status": "passed",
+      "assertion_count": 21,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-delivery.test.ts",
+          "title": "GT-405 reassignment also invalidates a still-unexpired instructor download authorization",
+          "status": "passed",
+          "assertions": 21
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-501",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 14,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-501 GT-1410 both approval roles fail without a receipt and replay leaves one unmatched 50000 cash posting",
+          "status": "passed",
+          "assertions": 14
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-502",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 14,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-502 staff and unrelated guardian proof fail both direct submission and reuse by the student",
+          "status": "passed",
+          "assertions": 14
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-503",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 13,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-503 GT-509 readable evidence cannot settle pending cash or redirect a different receiving account",
+          "status": "passed",
+          "assertions": 13
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-504",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 9,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-504 GT-1408 two bookings race identical 50000 claims; the loser escalates and only one receives credit",
+          "status": "passed",
+          "assertions": 9
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-505",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 10,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-1401 GT-505 only the winning CS agent gets workload and simultaneous approvals produce one audited notification",
+          "status": "passed",
+          "assertions": 10
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-509",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 13,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-503 GT-509 readable evidence cannot settle pending cash or redirect a different receiving account",
+          "status": "passed",
+          "assertions": 13
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-601",
+      "test_file": "tests/integration/p0-payments-ledger.test.ts",
+      "status": "passed",
+      "assertion_count": 9,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-ledger.test.ts",
+          "title": "GT-601 a full wrong-seat correction links the two learners and preserves the original cash posting",
+          "status": "passed",
+          "assertions": 9
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-602",
+      "test_file": "tests/integration/p0-payments-group.test.ts",
+      "status": "passed",
+      "assertion_count": 43,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-group.test.ts",
+          "title": "GT-602 GT-1209 one group refund wins before a separately accepted voluntary price and fee replacement",
+          "status": "passed",
+          "assertions": 43
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-603",
+      "test_file": "tests/integration/p0-payments-ledger.test.ts",
+      "status": "passed",
+      "assertion_count": 7,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-ledger.test.ts",
+          "title": "GT-603 reversing an allocated transfer reopens exactly 50000 of debt and blocks fresh reimbursement",
+          "status": "passed",
+          "assertions": 7
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-604",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
+      "status": "passed",
+      "assertion_count": 6,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-finance-completion.test.ts",
+          "title": "GT-604 two concurrent deliveries of the same group approval commit one 62500 payable",
+          "status": "passed",
+          "assertions": 6
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-607",
+      "test_file": "tests/integration/p0-finance-ledger.test.ts",
+      "status": "passed",
+      "assertion_count": 19,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-finance-ledger.test.ts",
+          "title": "GT-607 only a reviewer-verified wallet version can reserve the tutor payout",
+          "status": "passed",
+          "assertions": 19
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-608",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
+      "status": "passed",
+      "assertion_count": 23,
+      "layers": [
+        {
+          "layer": "recovery",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-finance-completion.test.ts",
+          "title": "GT-608 GT-1503 lost payout acknowledgement blocks redispatch and two settled results post 62500 once",
+          "status": "passed",
+          "assertions": 23
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-702",
+      "test_file": "tests/integration/p0-operations-crm.test.ts",
+      "status": "passed",
+      "assertion_count": 17,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-operations-crm.test.ts",
+          "title": "GT-702 a shared family phone flags a review but preserves both paid attendance histories",
+          "status": "passed",
+          "assertions": 17
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-704",
+      "test_file": "tests/integration/p0-operations-crm.test.ts",
+      "status": "passed",
+      "assertion_count": 24,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-operations-crm.test.ts",
+          "title": "GT-704 a mixed guardian export fails closed and GT-1509 a linked-only CSV excludes unrelated records and compensation",
+          "status": "passed",
+          "assertions": 24
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-705",
+      "test_file": "tests/unit/customer-register-and-exports.test.ts",
+      "status": "passed",
+      "assertion_count": 7,
+      "layers": [
+        {
+          "layer": "unit",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/unit/customer-register-and-exports.test.ts",
+          "title": "GT-705 text formula prefixes are neutralized without mutating stored values or signed numeric columns",
+          "status": "passed",
+          "assertions": 7
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-801",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
+      "status": "passed",
+      "assertion_count": 6,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-finance-completion.test.ts",
+          "title": "GT-801 one unmarked learner blocks submission of a three-person completion",
+          "status": "passed",
+          "assertions": 6
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-802",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
+      "status": "passed",
+      "assertion_count": 10,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-finance-completion.test.ts",
+          "title": "GT-802 a reviewed attendance reason preserves the signed roster and identifies the amendment by completion and version",
+          "status": "passed",
+          "assertions": 10
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-804",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 12,
+      "layers": [
+        {
+          "layer": "recovery",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-804 queued payment evidence survives unavailable verification and recovers exactly once per seat",
+          "status": "passed",
+          "assertions": 12
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-807",
+      "test_file": "tests/integration/finance-report-controls.test.ts",
+      "status": "passed",
+      "assertion_count": 8,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/finance-report-controls.test.ts",
+          "title": "GT-807 cash variance remains owned and open until referenced settled-source postings reconcile its original control",
+          "status": "passed",
+          "assertions": 8
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-902",
+      "test_file": "tests/integration/notifications.test.ts",
+      "status": "passed",
+      "assertion_count": 8,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/notifications.test.ts",
+          "title": "guardian consent revoked after queuing suppresses the real send and removes in-app visibility",
+          "status": "passed",
+          "assertions": 8
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1003",
+      "test_file": "tests/integration/p0-operations-analytics.test.ts",
+      "status": "passed",
+      "assertion_count": 29,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/analytics.test.ts",
+          "title": "GT-1003 ambiguous support contacts require explicit named-learner evidence and retain link corrections",
+          "status": "passed",
+          "assertions": 4
+        },
+        {
+          "file": "tests/integration/p0-operations-analytics.test.ts",
+          "title": "GT-1003 GT-1509 one guardian inquiry converts separately per sibling and exported cohort counts reconcile to 5 of 10",
+          "status": "passed",
+          "assertions": 25
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1102",
+      "test_file": "tests/integration/p0-operations-support.test.ts",
+      "status": "passed",
+      "assertion_count": 28,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-operations-support.test.ts",
+          "title": "GT-1102 a queued WhatsApp bot send racing human claim is suppressed and the owner sees the follow-up",
+          "status": "passed",
+          "assertions": 28
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1103",
+      "test_file": "tests/integration/p0-operations-support.test.ts",
+      "status": "passed",
+      "assertion_count": 50,
+      "layers": [
+        {
+          "layer": "provider_contract",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-operations-support.test.ts",
+          "title": "GT-1103 GT-1104 Cloud policy blocks hour-25 retries, correlates approved sends and suppresses queued promotions after STOP",
+          "status": "passed",
+          "assertions": 50
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1104",
+      "test_file": "tests/integration/p0-operations-support.test.ts",
+      "status": "passed",
+      "assertion_count": 50,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-operations-support.test.ts",
+          "title": "GT-1103 GT-1104 Cloud policy blocks hour-25 retries, correlates approved sends and suppresses queued promotions after STOP",
+          "status": "passed",
+          "assertions": 50
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1105",
+      "test_file": "tests/integration/p0-operations-support.test.ts",
+      "status": "passed",
+      "assertion_count": 38,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-operations-support.test.ts",
+          "title": "GT-1105 possession of a shared WhatsApp number does not authorize sibling receipt or attendance access",
+          "status": "passed",
+          "assertions": 38
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1201",
+      "test_file": "tests/unit/p0-identity-pricing.test.ts",
+      "status": "passed",
+      "assertion_count": 2,
+      "layers": [
+        {
+          "layer": "unit",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/unit/p0-identity-pricing.test.ts",
+          "title": "GT-1201 the pair pays two seats with one occurrence fee",
+          "status": "passed",
+          "assertions": 2
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1202",
+      "test_file": "tests/unit/p0-identity-pricing.test.ts",
+      "status": "passed",
+      "assertion_count": 4,
+      "layers": [
+        {
+          "layer": "unit",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/unit/p0-identity-pricing.test.ts",
+          "title": "GT-1202 three seats preserve the approved fee and both contribution endpoints",
+          "status": "passed",
+          "assertions": 4
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1203",
+      "test_file": "tests/unit/p0-identity-pricing.test.ts",
+      "status": "passed",
+      "assertion_count": 4,
+      "layers": [
+        {
+          "layer": "unit",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/unit/p0-identity-pricing.test.ts",
+          "title": "GT-1203 four seats preserve the approved fee and both contribution endpoints",
+          "status": "passed",
+          "assertions": 4
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1204",
+      "test_file": "tests/unit/p0-identity-pricing.test.ts",
+      "status": "passed",
+      "assertion_count": 8,
+      "layers": [
+        {
+          "layer": "unit",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/unit/p0-identity-pricing.test.ts",
+          "title": "GT-1204 unsupported quotes never return a billable amount",
+          "status": "passed",
+          "assertions": 8
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1205",
+      "test_file": "tests/integration/p0-identity-catalog.test.ts",
+      "status": "passed",
+      "assertion_count": 16,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-catalog.test.ts",
+          "title": "GT-1205 fee approval rejects invalid amounts atomically and commits one exact versioned agreement per occurrence",
+          "status": "passed",
+          "assertions": 16
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1206",
+      "test_file": "tests/integration/p0-booking.test.ts",
+      "status": "passed",
+      "assertion_count": 47,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-booking.test.ts",
+          "title": "GT-1206 forming two to three requires fresh consent and commits version two at 55000 without quote cash",
+          "status": "passed",
+          "assertions": 47
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1207",
+      "test_file": "tests/integration/p0-booking.test.ts",
+      "status": "passed",
+      "assertion_count": 58,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-booking.test.ts",
+          "title": "GT-1207 forming three to four commits version three at 50000 and preserves prior acceptances and allocations",
+          "status": "passed",
+          "assertions": 58
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1208",
+      "test_file": "tests/integration/p0-booking.test.ts",
+      "status": "passed",
+      "assertion_count": 27,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-booking.test.ts",
+          "title": "GT-1208 a guaranteed dropout rejects automatic three-tier repricing and leaves the accepted terms intact",
+          "status": "passed",
+          "assertions": 27
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1209",
+      "test_file": "tests/integration/p0-payments-group.test.ts",
+      "status": "passed",
+      "assertion_count": 43,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-group.test.ts",
+          "title": "GT-602 GT-1209 one group refund wins before a separately accepted voluntary price and fee replacement",
+          "status": "passed",
+          "assertions": 43
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1210",
+      "test_file": "tests/unit/p0-payments.test.ts",
+      "status": "passed",
+      "assertion_count": 9,
+      "layers": [
+        {
+          "layer": "unit",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-group.test.ts",
+          "title": "GT-1210 accepted quotes store the published version and cash eligibility follows its selected threshold",
+          "status": "passed",
+          "assertions": 5
+        },
+        {
+          "file": "tests/unit/p0-payments.test.ts",
+          "title": "GT-1210 a 57500 cash seat crosses the selected half-deposit threshold at exactly 28750",
+          "status": "passed",
+          "assertions": 4
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1211",
+      "test_file": "tests/integration/p0-identity-catalog.test.ts",
+      "status": "passed",
+      "assertion_count": 10,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        },
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-catalog.test.ts",
+          "title": "GT-1211 accepted three-seat quotes and internal fees survive a replacement tariff and policy",
+          "status": "passed",
+          "assertions": 10
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1213",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
+      "status": "passed",
+      "assertion_count": 57,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-family.test.ts",
+          "title": "GT-1213 learner and guardian cannot expand or mutate private financial records or impersonate an administrator",
+          "status": "passed",
+          "assertions": 57
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1214",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
+      "status": "passed",
+      "assertion_count": 8,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-finance-completion.test.ts",
+          "title": "GT-1214 replay posts a single linked 2500 correction without changing charges or cash",
+          "status": "passed",
+          "assertions": 8
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1301",
+      "test_file": "tests/integration/p0-packages.test.ts",
+      "status": "passed",
+      "assertion_count": 7,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages.test.ts",
+          "title": "GT-1301 full allocation grants 3000 against one settled receipt without recognizing any of the 150000",
+          "status": "passed",
+          "assertions": 7
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1302",
+      "test_file": "tests/integration/package-ledger.test.ts",
+      "status": "passed",
+      "assertion_count": 7,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/package-booking-atomicity.test.ts",
+          "title": "GT-CON-004 two enrollment reservations cannot use the same final purchased or granted credit",
+          "status": "passed",
+          "assertions": 4
+        },
+        {
+          "file": "tests/integration/package-ledger.test.ts",
+          "title": "independent reservation connections cannot consume the same final1000 quanta twice",
+          "status": "passed",
+          "assertions": 3
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1303",
+      "test_file": "tests/integration/p0-packages.test.ts",
+      "status": "passed",
+      "assertion_count": 10,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages.test.ts",
+          "title": "GT-1303 reservation replays return the same ID and an equivalent duplicate cannot debit a second unit",
+          "status": "passed",
+          "assertions": 10
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1304",
+      "test_file": "tests/integration/p0-packages.test.ts",
+      "status": "passed",
+      "assertion_count": 13,
+      "layers": [
+        {
+          "layer": "recovery",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        },
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages.test.ts",
+          "title": "GT-1304 hold expiry runs twice and survives event redelivery on a restarted worker connection",
+          "status": "passed",
+          "assertions": 13
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1305",
+      "test_file": "tests/integration/p0-packages.test.ts",
+      "status": "passed",
+      "assertion_count": 15,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages.test.ts",
+          "title": "GT-1305 concurrent authenticated approvals consume one funded unit and recognize 50000 once",
+          "status": "passed",
+          "assertions": 15
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1306",
+      "test_file": "tests/integration/p0-packages.test.ts",
+      "status": "passed",
+      "assertion_count": 13,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages.test.ts",
+          "title": "GT-1306 fully approved pre-delivery cancellation preserves the reserve and releases all 1000 once",
+          "status": "passed",
+          "assertions": 13
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1307",
+      "test_file": "tests/integration/p0-packages.test.ts",
+      "status": "passed",
+      "assertion_count": 20,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages.test.ts",
+          "title": "GT-1307 a reviewed restoration reverses the original consumption once and retains the funded 2000-unit history",
+          "status": "passed",
+          "assertions": 20
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1308",
+      "test_file": "tests/integration/p0-packages.test.ts",
+      "status": "passed",
+      "assertion_count": 31,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages.test.ts",
+          "title": "GT-1308 GT-1309 half delivery remains financially pending until approved, then releases 500 and adjusts 72500 to 36250",
+          "status": "passed",
+          "assertions": 31
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1309",
+      "test_file": "tests/integration/p0-packages.test.ts",
+      "status": "passed",
+      "assertion_count": 31,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages.test.ts",
+          "title": "GT-1308 GT-1309 half delivery remains financially pending until approved, then releases 500 and adjusts 72500 to 36250",
+          "status": "passed",
+          "assertions": 31
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1310",
+      "test_file": "tests/integration/p0-packages-transfers.test.ts",
+      "status": "passed",
+      "assertion_count": 15,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages-transfers.test.ts",
+          "title": "GT-1310 an interrupted transfer rolls back both sides before two independent retries commit one conserved pair",
+          "status": "passed",
+          "assertions": 15
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1311",
+      "test_file": "tests/integration/p0-packages-transfers.test.ts",
+      "status": "passed",
+      "assertion_count": 8,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages-transfers.test.ts",
+          "title": "GT-1311 a 1500 transfer cannot spend 2000 already held quanta while another reservation takes the final 1000",
+          "status": "passed",
+          "assertions": 8
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1312",
+      "test_file": "tests/integration/p0-packages-transfers.test.ts",
+      "status": "passed",
+      "assertion_count": 7,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages-transfers.test.ts",
+          "title": "GT-1312 reverse, self and cross-learner transfers leave every ledger and version unchanged",
+          "status": "passed",
+          "assertions": 7
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1313",
+      "test_file": "tests/integration/p0-packages.test.ts",
+      "status": "passed",
+      "assertion_count": 23,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages.test.ts",
+          "title": "GT-1313 a zero-carry renewal leaves the original obligation visible without any source posting",
+          "status": "passed",
+          "assertions": 23
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1314",
+      "test_file": "tests/integration/p0-payments-atomicity.test.ts",
+      "status": "passed",
+      "assertion_count": 7,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-atomicity.test.ts",
+          "title": "GT-1314 one full cash refund or credit restoration commits and their values sum to 50000",
+          "status": "passed",
+          "assertions": 7
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1315",
+      "test_file": "tests/unit/p0-packages-value.test.ts",
+      "status": "passed",
+      "assertion_count": 8,
+      "layers": [
+        {
+          "layer": "unit",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/unit/p0-packages-value.test.ts",
+          "title": "GT-1315 sequential equal, sequential uneven and stable batch largest remainder conserve 100001 and 100000 exactly",
+          "status": "passed",
+          "assertions": 8
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1316",
+      "test_file": "tests/integration/p0-packages.test.ts",
+      "status": "passed",
+      "assertion_count": 4,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-packages.test.ts",
+          "title": "GT-1316 expiry denies a new hold while protecting a confirmed pre-expiry allocation and auditing only available units",
+          "status": "passed",
+          "assertions": 4
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1317",
+      "test_file": "tests/integration/package-concurrency.test.ts",
+      "status": "passed",
+      "assertion_count": 15,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/package-concurrency.test.ts",
+          "title": "GT-1317 a previously eligible cancellation conflicts with completion of the same package reservation",
+          "status": "passed",
+          "assertions": 15
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1401",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 10,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-1401 GT-505 only the winning CS agent gets workload and simultaneous approvals produce one audited notification",
+          "status": "passed",
+          "assertions": 10
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1402",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 20,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-1402 an expired claim lease returns no allocation and keeps the owner, proof version and balances",
+          "status": "passed",
+          "assertions": 7
+        },
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-1402 admin authority survives CS expiry but never bypasses the expected version",
+          "status": "passed",
+          "assertions": 6
+        },
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-1402 a stale resolver gets HTTP 409 without changing the renewed owner, proof or balances",
+          "status": "passed",
+          "assertions": 7
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1404",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 20,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-1404 a pending or quarantined rescan blocks CS and Admin approval and download of stored proof",
+          "status": "passed",
+          "assertions": 20
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1407",
+      "test_file": "tests/integration/p0-payments-ledger.test.ts",
+      "status": "passed",
+      "assertion_count": 10,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-ledger.test.ts",
+          "title": "GT-1407 the same reference on two receiving accounts settles separately; only exact repeats deduplicate",
+          "status": "passed",
+          "assertions": 10
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1408",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 9,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-504 GT-1408 two bookings race identical 50000 claims; the loser escalates and only one receives credit",
+          "status": "passed",
+          "assertions": 9
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1409",
+      "test_file": "tests/integration/p0-payments-ledger.test.ts",
+      "status": "passed",
+      "assertion_count": 11,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-ledger.test.ts",
+          "title": "GT-1409 one authorized guardian plan settles two 50000 learner debts with one bank posting",
+          "status": "passed",
+          "assertions": 11
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1410",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
+      "status": "passed",
+      "assertion_count": 14,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-review.test.ts",
+          "title": "GT-501 GT-1410 both approval roles fail without a receipt and replay leaves one unmatched 50000 cash posting",
+          "status": "passed",
+          "assertions": 14
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1411",
+      "test_file": "tests/integration/p0-payments-atomicity.test.ts",
+      "status": "passed",
+      "assertion_count": 6,
+      "layers": [
+        {
+          "layer": "recovery",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        },
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-atomicity.test.ts",
+          "title": "GT-1411 a pre-commit outbox failure leaves no balance, resolved flag or confirmation, and the restarted retry commits one",
+          "status": "passed",
+          "assertions": 6
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1412",
+      "test_file": "tests/integration/p0-payments-atomicity.test.ts",
+      "status": "passed",
+      "assertion_count": 19,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-atomicity.test.ts",
+          "title": "GT-1412 allocation order keeps net collections at 0, the 50000 debt open, and links a committed allocation to its reversal",
+          "status": "passed",
+          "assertions": 10
+        },
+        {
+          "file": "tests/integration/p0-payments-atomicity.test.ts",
+          "title": "GT-1412 reversal order keeps net collections at 0, the 50000 debt open, and links a committed allocation to its reversal",
+          "status": "passed",
+          "assertions": 9
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1501",
+      "test_file": "tests/integration/p0-finance-ledger.test.ts",
+      "status": "passed",
+      "assertion_count": 9,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-finance-ledger.test.ts",
+          "title": "GT-1501 cancellation leaves the settled 45000 advance in the gross advance queue with no fee or second payment",
+          "status": "passed",
+          "assertions": 9
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1502",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
+      "status": "passed",
+      "assertion_count": 10,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-finance-completion.test.ts",
+          "title": "GT-1502 a future booking cannot finalize presence, publish completion or qualify a new learner",
+          "status": "passed",
+          "assertions": 10
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1503",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
+      "status": "passed",
+      "assertion_count": 23,
+      "layers": [
+        {
+          "layer": "provider_contract",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        },
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        },
+        {
+          "layer": "recovery",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-finance-completion.test.ts",
+          "title": "GT-608 GT-1503 lost payout acknowledgement blocks redispatch and two settled results post 62500 once",
+          "status": "passed",
+          "assertions": 23
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1504",
+      "test_file": "tests/integration/p0-finance-ledger.test.ts",
+      "status": "passed",
+      "assertion_count": 14,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-finance-ledger.test.ts",
+          "title": "GT-1504 primary entries reconcile 155000 receipts and 25000 disbursements to cash, obligations and earned result",
+          "status": "passed",
+          "assertions": 14
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1505",
+      "test_file": "tests/integration/p0-payments-ledger.test.ts",
+      "status": "passed",
+      "assertion_count": 4,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-payments-ledger.test.ts",
+          "title": "GT-1505 returning the 5000 surplus after delivery preserves the earned 50000 tuition posting",
+          "status": "passed",
+          "assertions": 4
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1506",
+      "test_file": "tests/integration/finance-report-controls.test.ts",
+      "status": "passed",
+      "assertion_count": 6,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/finance-report-controls.test.ts",
+          "title": "GT-1506 tutor advance10000 and another tutor payable45000 remain gross with exact ledger reconciliation",
+          "status": "passed",
+          "assertions": 6
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1507",
+      "test_file": "tests/integration/p0-operations-analytics.test.ts",
+      "status": "passed",
+      "assertion_count": 8,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-operations-analytics.test.ts",
+          "title": "GT-1507 January first touch and prior attendance survive a repeat inquiry, contact update and later campaign booking",
+          "status": "passed",
+          "assertions": 8
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1509",
+      "test_file": "tests/integration/p0-operations-analytics.test.ts",
+      "status": "passed",
+      "assertion_count": 66,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/crm-exports.test.ts",
+          "title": "shared observed contacts produce reviewed candidates without merging learner authority; exports freeze their declared grain",
+          "status": "passed",
+          "assertions": 17
+        },
+        {
+          "file": "tests/integration/p0-operations-analytics.test.ts",
+          "title": "GT-1003 GT-1509 one guardian inquiry converts separately per sibling and exported cohort counts reconcile to 5 of 10",
+          "status": "passed",
+          "assertions": 25
+        },
+        {
+          "file": "tests/integration/p0-operations-crm.test.ts",
+          "title": "GT-704 a mixed guardian export fails closed and GT-1509 a linked-only CSV excludes unrelated records and compensation",
+          "status": "passed",
+          "assertions": 24
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1602",
+      "test_file": "tests/integration/p0-identity-catalog.test.ts",
+      "status": "passed",
+      "assertion_count": 13,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-catalog.test.ts",
+          "title": "GT-1602 only the complete published offer in a mixed subject is discoverable after sign-in",
+          "status": "passed",
+          "assertions": 13
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1603",
+      "test_file": "tests/unit/p0-core.test.ts",
+      "status": "passed",
+      "assertion_count": 1558,
+      "layers": [
+        {
+          "layer": "unit",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/unit/evidence.test.ts",
+          "title": "rejects a passed declaration with no execution evidence",
+          "status": "passed",
+          "assertions": 1
+        },
+        {
+          "file": "tests/unit/evidence.test.ts",
+          "title": "rejects absent, modified, or non-JSON artifacts",
+          "status": "passed",
+          "assertions": 3
+        },
+        {
+          "file": "tests/unit/evidence.test.ts",
+          "title": "rejects wrong case, skipped results and empty assertion counts",
+          "status": "passed",
+          "assertions": 3
+        },
+        {
+          "file": "tests/unit/evidence.test.ts",
+          "title": "requires every primary and supporting layer, without duplicate substitutes",
+          "status": "passed",
+          "assertions": 1
+        },
+        {
+          "file": "tests/unit/p0-core.test.ts",
+          "title": "GT-1603 preserves the operational cases, synthetic domains, references and monetary oracles",
+          "status": "passed",
+          "assertions": 1550
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1605",
+      "test_file": "tests/integration/migration-security.test.ts",
+      "status": "passed",
+      "assertion_count": 782,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/identity.test.ts",
+          "title": "GT-1213 grants retain private RLS ownership and Auth bridges cannot be called by user roles",
+          "status": "passed",
+          "assertions": 647
+        },
+        {
+          "file": "tests/integration/migration-security.test.ts",
+          "title": "GT-1605 clean migrations and reapply reproduce the private database boundary",
+          "status": "passed",
+          "assertions": 135
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1607",
+      "test_file": "tests/integration/p0-identity-roles.test.ts",
+      "status": "passed",
+      "assertion_count": 37,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-roles.test.ts",
+          "title": "GT-1607 GT-1608 only administrators grant a tutor role and publish each reviewed biography",
+          "status": "passed",
+          "assertions": 37
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1608",
+      "test_file": "tests/integration/p0-identity-roles.test.ts",
+      "status": "passed",
+      "assertion_count": 37,
+      "layers": [
+        {
+          "layer": "http_authorization",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/p0-identity-roles.test.ts",
+          "title": "GT-1607 GT-1608 only administrators grant a tutor role and publish each reviewed biography",
+          "status": "passed",
+          "assertions": 37
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1609",
+      "test_file": "tests/integration/p0-booking.test.ts",
+      "status": "passed",
+      "assertion_count": 16,
+      "layers": [
+        {
+          "layer": "sql_concurrency",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261221000200"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tests/integration/booking-concurrency.test.ts",
+          "title": "GT-1609 foundation a date exception races occurrence creation on a fresh scheduling resource",
+          "status": "passed",
+          "assertions": 3
+        },
+        {
+          "file": "tests/integration/p0-booking.test.ts",
+          "title": "GT-1609 excluding a funded interval races real confirmation on the tutor schedule lock",
+          "status": "passed",
+          "assertions": 13
+        }
+      ],
+      "reasons": []
+    }
+  ]
+}

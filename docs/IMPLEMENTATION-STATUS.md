@@ -1,5 +1,13 @@
 # Implementation status
 
+## P0 evidence closed — 21 December 2026
+
+A fresh isolated synthetic stack (migrations, seed, `db:verify`, recovery, domain and browser P0 groups, full integration suite, production build, full Playwright suite, guided demo) finished with 13 of 13 steps at exit 0. The recorded runs passed 101 cases with no blocked rows, including GT-401, GT-403, GT-1309, GT-1313, GT-1317, GT-1402 and GT-1606, which were previously blocked or unrun. Two immutable artifacts (`4c9e0999-e725-4923-9ed5-004e98761ba5.json`, `7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json`) now back those seven catalogue passes. `tools/validate-evidence.ts` reports valid with 104 passed and 0 errors; the P0 catalogue is 104 of 104. The 43 remaining `not_run` cases are outside P0.
+
+The ARM worker rehearsal had begun failing because the worker now enforces the signed production release gate. `deploy/arm-worker/synthetic-approval.mjs` signs a throwaway approval that the real verifier accepts (tampered commits, missing approvals and bad signatures are rejected), so the rehearsal exercises the gate instead of bypassing it. The rehearsal passes on commit `495d757`.
+
+Not done and not claimed: the signed production approval itself (it needs the release authority private key), the 5 pending production migrations, hosted email and worker smoke checks, and any real tutor invitation. Runs record commits `65e7762` and `495d757`, which differ only in `deploy/arm-worker`. The release authority should decide whether to require one run on the final commit.
+
 ## T02 — Tutor usernames (local candidate, 21 December 2026, Cairo)
 
 Owner chose admin-issued usernames and a single-use code, with the tutor supplying their private email for verification and recovery. No shared workbook Google addresses or admin passwords. A separate private roster matched all 13 instructor names and source rows to 13 distinct candidate usernames; no credentials, roles, email invitations or production records were issued. See the identity contract in `06-security-integrations.md`. The admin checks, issues and cancels unaccepted codes at `/admin/access`. Activation reuses the existing verified staff invitation and explicit acceptance, never an automatic staff grant. The named login resolves the current account rather than trusting a historical address.

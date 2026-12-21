@@ -1039,11 +1039,23 @@
           "The version advances once. Learner and tutor retrieve the same exact link through current authorization. No provider connection, event or sync job is created."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Meeting access, materials and recovery",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-21T02:17:37.254Z",
+        "finished_at": "2026-12-21T02:19:56.907Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json",
+        "artifact_sha256": "d9824e98ae4886ac4bb8f391e86c92dfcb2538af48647926df02e8f3ec536ab3"
+      }
     },
     {
       "id": "GT-402",
@@ -1113,11 +1125,23 @@
           "The removed learner receives no URL from the portal, while the assigned tutor and remaining confirmed learners retain access. External admission for a previously copied URL is controlled outside Git Tutor."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Meeting access, materials and recovery",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "4c9e0999-e725-4923-9ed5-004e98761ba5",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts browser",
+        "git_commit": "495d757aaa6ad42c4f13b875ae060ba29a4588e2",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-21T02:32:28.342Z",
+        "finished_at": "2026-12-21T02:34:34.175Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/4c9e0999-e725-4923-9ed5-004e98761ba5.json",
+        "artifact_sha256": "e248cda042bf41b2ed9f178fe65ae6efd0cfb75b2d2dd1358e3470e47f7dd628"
+      }
     },
     {
       "id": "GT-404",
@@ -5005,21 +5029,21 @@
           "new_refund_entries": 0
         }
       },
-      "implementation_status": "in_progress",
-      "execution_status": "blocked",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
       "execution_evidence": {
-        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
         "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
-        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
         "environment": "isolated-local-supabase",
-        "started_at": "2026-12-20T13:16:01.375Z",
-        "finished_at": "2026-12-20T13:18:47.436Z",
+        "started_at": "2026-12-21T02:17:37.254Z",
+        "finished_at": "2026-12-21T02:19:56.907Z",
         "exit_code": 0,
         "provider_mode": "fake",
-        "database_migration_version": "20261212001500",
-        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
-        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json",
+        "artifact_sha256": "d9824e98ae4886ac4bb8f391e86c92dfcb2538af48647926df02e8f3ec536ab3"
       }
     },
     {
@@ -5241,21 +5265,21 @@
           "earned_revenue_effect_minor": 0
         }
       },
-      "implementation_status": "in_progress",
-      "execution_status": "blocked",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
       "execution_evidence": {
-        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
         "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
-        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
         "environment": "isolated-local-supabase",
-        "started_at": "2026-12-20T13:16:01.375Z",
-        "finished_at": "2026-12-20T13:18:47.436Z",
+        "started_at": "2026-12-21T02:17:37.254Z",
+        "finished_at": "2026-12-21T02:19:56.907Z",
         "exit_code": 0,
         "provider_mode": "fake",
-        "database_migration_version": "20261212001500",
-        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
-        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json",
+        "artifact_sha256": "d9824e98ae4886ac4bb8f391e86c92dfcb2538af48647926df02e8f3ec536ab3"
       }
     },
     {
@@ -5510,21 +5534,21 @@
           "terminal_reservation_movements": 1
         }
       },
-      "implementation_status": "in_progress",
-      "execution_status": "blocked",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
       "execution_evidence": {
-        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
         "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
-        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
         "environment": "isolated-local-supabase",
-        "started_at": "2026-12-20T13:16:01.375Z",
-        "finished_at": "2026-12-20T13:18:47.436Z",
+        "started_at": "2026-12-21T02:17:37.254Z",
+        "finished_at": "2026-12-21T02:19:56.907Z",
         "exit_code": 0,
         "provider_mode": "fake",
-        "database_migration_version": "20261212001500",
-        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
-        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json",
+        "artifact_sha256": "d9824e98ae4886ac4bb8f391e86c92dfcb2538af48647926df02e8f3ec536ab3"
       }
     },
     {
@@ -5614,21 +5638,21 @@
           "new_allocations": 0
         }
       },
-      "implementation_status": "in_progress",
-      "execution_status": "blocked",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
       "execution_evidence": {
-        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
         "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
-        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
         "environment": "isolated-local-supabase",
-        "started_at": "2026-12-20T13:16:01.375Z",
-        "finished_at": "2026-12-20T13:18:47.436Z",
+        "started_at": "2026-12-21T02:17:37.254Z",
+        "finished_at": "2026-12-21T02:19:56.907Z",
         "exit_code": 0,
         "provider_mode": "fake",
-        "database_migration_version": "20261212001500",
-        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
-        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json",
+        "artifact_sha256": "d9824e98ae4886ac4bb8f391e86c92dfcb2538af48647926df02e8f3ec536ab3"
       }
     },
     {
@@ -6996,21 +7020,21 @@
           "fake_provider_live_dispatches": 0
         }
       },
-      "implementation_status": "in_progress",
-      "execution_status": "blocked",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
       "execution_evidence": {
-        "run_id": "d59d3e15-f56c-4625-9e5b-2c96fdc8a436",
+        "run_id": "4c9e0999-e725-4923-9ed5-004e98761ba5",
         "test_command": "pnpm exec tsx tools/evidence/record-p0.ts browser",
-        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "git_commit": "495d757aaa6ad42c4f13b875ae060ba29a4588e2",
         "environment": "isolated-local-supabase",
-        "started_at": "2026-12-20T13:26:03.848Z",
-        "finished_at": "2026-12-20T13:28:31.343Z",
+        "started_at": "2026-12-21T02:32:28.342Z",
+        "finished_at": "2026-12-21T02:34:34.175Z",
         "exit_code": 0,
         "provider_mode": "fake",
-        "database_migration_version": "20261212001500",
-        "artifact_path": "docs/evidence/acceptance/d59d3e15-f56c-4625-9e5b-2c96fdc8a436.json",
-        "artifact_sha256": "6ee654fa048fc81dc437ae10c63155cbeacc7d872941f1c8e264b8f555738d0b"
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/4c9e0999-e725-4923-9ed5-004e98761ba5.json",
+        "artifact_sha256": "e248cda042bf41b2ed9f178fe65ae6efd0cfb75b2d2dd1358e3470e47f7dd628"
       }
     },
     {
