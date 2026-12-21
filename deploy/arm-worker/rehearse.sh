@@ -49,6 +49,9 @@ GOOGLE_OAUTH_CLIENT_SECRET=synthetic
 WHATSAPP_ADAPTER=manual
 PAYMENT_RECONCILIATION_ADAPTER=manual
 ENV
+# The worker enforces the production release gate. Present a throwaway-key approval that
+# the real verifier accepts, so this rehearsal exercises the gate rather than bypassing it.
+node deploy/arm-worker/synthetic-approval.mjs "$GITHUB_SHA" https://app.example.invalid https://storage.example.invalid >> "$GIT_TUTOR_ENV_FILE"
 "${compose[@]}" up -d --wait --wait-timeout 320 || { "${compose[@]}" logs --tail 30 worker; exit 1; }
 id=$("${compose[@]}" ps -q worker)
 test "$(docker inspect -f '{{len .HostConfig.PortBindings}} {{.HostConfig.ReadonlyRootfs}}' "$id")" = '0 true'
