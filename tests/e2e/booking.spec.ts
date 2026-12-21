@@ -322,7 +322,8 @@ test('an accepted schedule-only proposal is reviewed and applied without changin
 
 test('learner period uses Cairo dates, includes the through date and clears reservations outside the selected period', async ({ page }) => {
   test.setTimeout(120000);
-  const f = await bookingFixture();
+  // Keep exactly two reservations on this date, independent of earlier desktop/mobile runs.
+  const f = await bookingFixture({ isolatedLearners: true });
   try {
     await f.availability();
     const time = f.interval(391);
@@ -331,7 +332,7 @@ test('learner period uses Cairo dates, includes the through date and clears rese
     const earlierHold = await f.reserve(String(earlierOccurrence.occurrence_id));
     const occurrence = await f.occurrence('private', time);
     const hold = await f.reserve(String(occurrence.occurrence_id));
-    await login(page, 'learner_a');
+    await login(page, f.learnerActors[0]);
     await page.goto('/learn/bookings');
     // Request a one-record page through the genuine endpoint to exercise the cursor without adding 26 seats.
     await page.route('**/api/v1/me/enrollments?**', async route => {
@@ -353,12 +354,13 @@ test('learner period uses Cairo dates, includes the through date and clears rese
     for (const item of data.items) expect(new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(item.occurrence.start_at))).toBe(date);
     const bookings = page.getByRole('heading', { name: 'Your reservations' }).locator('..');
     const own = bookings.locator(`a[href="/learn/bookings/${hold.enrollment_id}"]`);
-    await expect(bookings.getByRole('button', { name: 'Load more results' })).toBeVisible();
-    while (await own.count() === 0 && await bookings.getByRole('button', { name: 'Load more results' }).isVisible()) {
-      const next = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/me/enrollments' && new URL(r.url()).searchParams.has('cursor'));
-      await bookings.getByRole('button', { name: 'Load more results' }).click();
-      expect((await next).status()).toBe(200);
-    }
+    const next = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/me/enrollments' && new URL(r.url()).searchParams.get('cursor') === data.next_cursor);
+    await bookings.getByRole('button', { name: 'Load more results' }).click();
+    const second = await next;
+    expect(second.status()).toBe(200);
+    const lastPage = (await second.json()).data;
+    expect(lastPage.items).toHaveLength(1);
+    expect(lastPage.next_cursor).toBeNull();
     await expect(own).toBeVisible();
     await expect(bookings.locator(`a[href="/learn/bookings/${earlierHold.enrollment_id}"]`)).toBeVisible();
     await form.getByLabel('From date').fill('2001-01-01');

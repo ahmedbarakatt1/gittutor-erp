@@ -39,7 +39,7 @@ function navigationFor(kind: PortalKind, learnerWorkspace: boolean, otherWorkspa
       { label: n.workspace, links: [local('', n.dashboard), requests, local('/schedule', bookingStaffCopy.adminNav), customers, inbox] },
       { label: n.sessions, links: [local('/sessions', n.history), teaching, packages, local('/catalog', catalogCopy.admin.nav)] },
       { label: n.money, links: [payments, refunds, local('/finance', financeCopy.nav), pay] },
-      { label: n.records, links: [local('/students', n.students), local('/team', n.team), local('/campaigns', n.campaigns), local('/workflow', n.archive), exports] },
+      { label: n.records, links: [local('/students', n.students), local('/team', n.team), local('/workflow', n.archive), exports] },
       { label: n.manage, links: [local('/access', n.staff), local('/integrations', meetingCopy.integrations), updates, local('/notifications-operations', n.notifications)] }
     );
   } else if (kind === 'learn') {
@@ -77,25 +77,51 @@ export function PortalShell({ kind, account, children, title, description, activ
     <header className={styles.portalHeader}>
       <div className={styles.portalIdentity}>
         <PortalHomeLink className={styles.brand} href={kind === 'learn' && !learnerWorkspace ? '/learn/payments' : '/' + kind} label={workspaceName} />
-        <span className={styles.workspaceName}><StaffMessage text={workspaceName} /></span>
+        <span className={styles.workspaceName}>
+          <bdi lang="en">{copy.brand}</bdi>
+          <StaffMessage text={workspaceName} />
+        </span>
       </div>
       <SignOutButton />
     </header>
     <div className={styles.portalLayout}>
-      <PortalNavigation key={activePath || kind} workspace={workspaceName} groups={groups} activePath={activePath || `/${kind}`} />
+      <PortalNavigation key={activePath || kind} workspace={workspaceName} groups={groups} activePath={activePath || `/${kind}`} searchable={kind === 'admin'} />
       <main id="account" data-account-scope={accountScope(account)} className={styles.portalMain}>
         <header className={styles.portalIntro}>
-          <h1><StaffMessage text={title || text.title} /></h1>
-          <p className={styles.description}><StaffMessage text={description || text.description} /></p>
+          <div>
+            <h1><StaffMessage text={title || text.title} /></h1>
+            <p className={styles.description}><StaffMessage text={description || text.description} /></p>
+          </div>
+          <svg className={styles.notebook} viewBox="0 0 144 88" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+            <g transform="rotate(-6 68 44)">
+              <path fill="var(--brand)" d="M15 21H118V75H15z" />
+              <path fill="var(--surface)" d="M19 14Q43 9 67 19Q90 9 114 14V69Q89 65 67 74Q43 65 19 69Z" />
+              <path d="M67 19v55" />
+              <path stroke="var(--border)" d="M29 29q14-2 28 3M29 39q14-2 24 2M29 49q14-2 28 3M29 59q14-2 19 0M77 32q13-5 26-3M77 42q13-5 24-3M77 52l10-3" />
+              <path fill="var(--accent)" d="M36 13h10v18l-5-4-5 4z" />
+            </g>
+            <g transform="translate(91 59) rotate(-51)">
+              <path fill="var(--accent)" d="M0 0l13-6h51v12H13z" />
+              <path fill="var(--canvas)" d="M0 0l13-6v12z" />
+              <path fill="currentColor" d="M0 0l5-2v4z" />
+              <path fill="var(--brand)" d="M55-6h7q4 0 4 4v4q0 4-4 4h-7z" />
+              <path d="M50-6V6" />
+            </g>
+          </svg>
         </header>
         {primaryAction}
         {showAccount && <section className={styles.accountGrid} aria-labelledby="account-heading">
-          <h2 id="account-heading"><StaffMessage text={copy.portal.account} /></h2>
+          <div className={styles.accountTitle}>
+            <h2 id="account-heading"><StaffMessage text={copy.portal.account} /></h2>
+            <span className={styles.status}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="m7.5 12 3 3 6-6" /></svg>
+              <StaffMessage text={copy.portal.verified} />
+            </span>
+          </div>
           <dl>
             <div><dt><StaffMessage text={copy.portal.accountId} /></dt><dd className={styles.accountReference} data-testid="account-id" dir="ltr">{account.account_id}</dd></div>
             <div><dt><StaffMessage text={copy.portal.access} /></dt><dd>{account.roles.map((role, index) => <span key={role}>{index > 0 && ', '}<StaffMessage text={copy.portal.roleLabels[role] || role} /></span>)}</dd></div>
             <div><dt><StaffMessage text={copy.portal.locale} /></dt><dd><SiteLanguageName /></dd></div>
-            <div><dt><StaffMessage text={copy.portal.verified} /></dt><dd className={styles.status}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="m7.5 12 3 3 6-6" /></svg><StaffMessage text={copy.portal.verified} /></dd></div>
           </dl>
         </section>}
         {kind === 'learn' && learnerWorkspace && showAccount && <section id="learners" className={styles.section} aria-labelledby="learners-heading">

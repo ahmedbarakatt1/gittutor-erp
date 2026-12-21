@@ -219,8 +219,7 @@ export async function importOperationalWorkflow(preparePractice = true, hostedPr
     await step('private-publish', 'publish_offer', { p_offer_id: offer.resource_id, p_effective_at: manifest.effectiveAt, p_expected_version: 1 });
     manifest.privateOfferId = offer.resource_id as string; manifest.pricingId = privateCatalog.pricingId;
     await step('practice-availability', 'set_availability', { p_tutor_id: manifest.tutorId, p_weekly_intervals: Array.from({ length: 7 }, (_, index) => ({ weekday: index + 1, start_local: '06:00', end_local: '23:00' })), p_dated_exceptions: [], p_reason: 'Explicit preview practice availability only; not imported real commitments', p_expected_version: 0 });
-    await step('fake-calendar', 'connect_fake_calendar', {});
-    const server = parseServerConfig({ APP_ENV: 'development', NEXT_PUBLIC_SUPABASE_URL: config.url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: config.publishable_key, SUPABASE_SECRET_KEY: config.secret_key, WORKER_DATABASE_URL: config.worker_database_url, SECRET_ENCRYPTION_KEY: config.secret_encryption_key, EMAIL_ADAPTER: 'fake', CALENDAR_ADAPTER: 'fake', WHATSAPP_ADAPTER: 'fake', FILE_SCAN_ADAPTER: 'fake', PAYMENT_RECONCILIATION_ADAPTER: 'manual' });
+    const server = parseServerConfig({ APP_ENV: 'development', NEXT_PUBLIC_SUPABASE_URL: config.url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: config.publishable_key, SUPABASE_SECRET_KEY: config.secret_key, WORKER_DATABASE_URL: config.worker_database_url, SECRET_ENCRYPTION_KEY: config.secret_encryption_key, EMAIL_ADAPTER: 'fake', WHATSAPP_ADAPTER: 'fake', FILE_SCAN_ADAPTER: 'fake', PAYMENT_RECONCILIATION_ADAPTER: 'manual' });
     const files = createFileContentService(worker, server);
     async function upload(label: string, client: ApiClient, purpose: string, parent: string | null, action: string, lines: string[]) {
       const bytes = previewPdf(lines), actualChecksum = createHash('sha256').update(bytes).digest('hex');

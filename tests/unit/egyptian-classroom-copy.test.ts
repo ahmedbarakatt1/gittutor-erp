@@ -10,21 +10,24 @@ import { arabicStaffPack, staffText } from '../../src/locales/ar-staff';
 import { meetingCopy as englishRoom } from '../../src/locales/meetings';
 import { quizCopy as englishQuiz } from '../../src/locales/quizzes';
 
-test('a learner sees a preview rather than an invitation to a simulated class', () => {
-  expect(room.title).toBe('غرفة الحصة');
-  expect(room.preview).toContain('معاينة');
-  expect(room.previewDescription).toContain('مش اجتماع مباشر');
-  expect(room.live).toBe('Google Meet');
+test('a learner sees a session meeting and joins from a saved session link', () => {
+  expect(englishRoom.title).toBe('Session meeting');
+  expect(englishRoom.linkLabel).toBe('Session link');
+  expect(englishRoom.saveLink).toBe('Save session link');
+  expect(englishRoom.linkSaved).toBe('Session link saved.');
+  expect(englishRoom.join).toBe('Join session');
+  expect(room.title).toBe('اجتماع الحصة');
+  expect(room.linkLabel).toBe('لينك الحصة');
+  expect(room.saveLink).toBe('احفظ لينك الحصة');
+  expect(room.linkSaved).toBe('لينك الحصة اتحفظ.');
+  expect(room.join).toBe('ادخل الحصة');
   expect(room.reasons.NOT_CONFIRMED).toContain('حالة الحجز');
-});
-
-test('tutor calendar headings and staff recovery steps use the same labels as their destinations', () => {
-  expect(staffText('ar', englishRoom.tutorCalendarDescription)).toBe(room.tutorCalendarDescription);
-  expect(staffText('ar', englishRoom.dashboardOpen)).toBe(room.dashboardOpen);
-  expect(room.attentionNext).toContain(room.integrations);
-  expect(room.reasons.CALENDAR_ORGANIZER_CAPACITY).toContain('الفريق');
-  expect(room.states.preview_connected).toContain('للاختبار فقط');
-  expect(staffText('en', englishRoom.dashboardOpen)).toBe(englishRoom.dashboardOpen);
+  expect(Object.keys(room.status).sort()).toEqual(['not_requested', 'ready', 'revoked']);
+  expect(Object.keys(room.reasons).sort()).toEqual(['ACCESS_REVOKED', 'INSTRUCTOR_LINK_REQUIRED', 'NOT_CONFIRMED', 'SESSION_ENDED']);
+  expect(Object.keys(englishRoom.status).sort()).toEqual(Object.keys(room.status).sort());
+  expect(Object.keys(englishRoom.reasons).sort()).toEqual(Object.keys(room.reasons).sort());
+  expect(`${room.title} ${room.linkLabel} ${room.linkHint} ${room.linkSaved} ${room.join}`).not.toContain('Google');
+  expect(`${englishRoom.title} ${englishRoom.linkLabel} ${englishRoom.linkHint} ${englishRoom.linkSaved} ${englishRoom.join}`).not.toContain('Google');
 });
 
 test('lesson selection and teaching schedules use the same classroom vocabulary as packages and terms', () => {

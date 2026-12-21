@@ -1,11 +1,11 @@
+import { captureSessionAccess } from '../helpers/session-access';
 import { expectSignedInAccount } from '../helpers/browser-auth';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { readDemo, saveDemo, writeDemoHandoff } from '../../tools/prepare-demo';
-import { adminDatabase, authClient } from '../helpers/supabase';
+import { adminDatabase } from '../helpers/supabase';
 import { runFileScan } from '../helpers/files';
-import { provisionFakeMeeting } from '../helpers/calendar';
 import { formatCairoInstant } from '../../src/modules/booking/scheduling';
 
 test.use({ trace: 'off', screenshot: 'off' });
@@ -25,6 +25,23 @@ async function submit(page: Page, form: Locator, path: string, expected = 200) {
   await form.getByRole('button', { name: await form.getAttribute('aria-label') || '', exact: true }).click();
   const received = await response, body = await received.json();
   expect(received.status(), body.message).toBe(expected); return body.data;
+}
+const sessionLink = 'https://session.example.test/demo/AbC?Room=KeepCase#Live';
+async function joinSession(page: Page, occurrenceId: string) {
+  await page.route(/https:\/\/[^/]*example\.test\//, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Session meeting</title><p>Synthetic destination</p>' }));
+  await page.route(/meet\.google\.com|googleapis\.com|calendar\.google\.com/, route => route.abort('blockedbyclient'));
+  const room = page.getByRole('region', { name: 'Session meeting', exact: true });
+  let opened = false;
+  page.on('popup', () => { opened = true; });
+  const access = await captureSessionAccess(page, occurrenceId);
+  await room.getByRole('button', { name: 'Join session', exact: true }).click();
+  const accessResponse = await access();
+  expect(accessResponse.status()).toBe(200);
+  const body = await accessResponse.json();
+  expect(body.data).toMatchObject({ join_url: sessionLink, integration_state: 'manual', meeting_generation: body.data.occurrence_version });
+  expect(JSON.stringify(body)).not.toMatch(/fee_minor|compensation|provider_token|refresh_token|internal_notes|authorization_url/);
+  await expect(page).toHaveURL(sessionLink);
+  expect(opened).toBe(false);
 }
 async function upload(page: Page, region: Locator, path: string) {
   const disclosure = region.locator('details').filter({ has: page.locator('summary').filter({ hasText: /^Upload supporting evidence$/ }) });
@@ -47,7 +64,7 @@ test('guided synthetic booking, real receipt review, confirmation, files and fiv
   const demo = await readDemo(), slot = demo.verified!;
   expect(demo.state).toBe('ready'); expect(demo.browser).toBeUndefined();
   const contexts = await Promise.all(Array.from({ length: 5 }, () => browser.newContext({ baseURL: 'http://127.0.0.1:3000', viewport: { width: 1440, height: 1000 } })));
-  const database = await adminDatabase(), adminClient = await authClient('admin_a');
+  const database = await adminDatabase();
   try {
     const [learner, service, tutor, admin, guardian] = await Promise.all(contexts.map(context => context.newPage()));
     for (const page of [learner, service, tutor, admin, guardian]) page.setDefaultTimeout(15000);
@@ -141,9 +158,16 @@ test('guided synthetic booking, real receipt review, confirmation, files and fiv
     const funded = (await (await learner.request.get(`/api/v1/enrollments/${slot.enrollmentId}`)).json()).data;
     expect(funded.state).toBe('confirmed'); expect(funded.occurrence.state).toBe('confirmed');
     expect(JSON.stringify(funded)).not.toMatch(/fee_minor|compensation_policy_version|internal_notes|payout_destination|provider_token/);
-    const meeting = await provisionFakeMeeting({ database, admin: adminClient }, slot.occurrenceId);
-    expect(meeting.meeting_status).toBe('ready');
     await login(tutor, demo.actors.tutor); await tutor.goto(`/tutor/schedule?occurrence=${slot.occurrenceId}`);
+    const tutorRoom = tutor.getByRole('region', { name: 'Session meeting', exact: true });
+    const pending = await tutor.request.get(`/api/v1/occurrences/${slot.occurrenceId}/meeting?view=tutor`);
+    expect(pending.status()).toBe(200);
+    const pendingMeeting = (await pending.json()).data;
+    expect(pendingMeeting).toMatchObject({ reason: 'INSTRUCTOR_LINK_REQUIRED', integration_state: 'manual', meeting_status: 'not_requested', can_join: false, meeting_generation: pendingMeeting.occurrence_version });
+    await tutorRoom.getByLabel('Session link', { exact: true }).fill(sessionLink);
+    await tutorRoom.getByRole('button', { name: 'Save session link', exact: true }).click();
+    await expect(tutorRoom.getByText('Session link saved.', { exact: true })).toBeVisible();
+    expect((await database.query("select count(*)::int n from app_private.domain_events e join app_private.outbox_jobs j on j.event_id=e.id where e.aggregate_id=$1 and j.purpose='calendar.sync'", [slot.occurrenceId])).rows[0].n).toBe(0);
     if (!slot.materialFileId) {
       const resources = tutor.locator('section').filter({ has: tutor.getByRole('heading', { level: 2, name: 'Class resources', exact: true }) }).last();
       slot.materialFileId = await upload(tutor, resources, '.local/demo/demo-material.pdf');
@@ -156,8 +180,13 @@ test('guided synthetic booking, real receipt review, confirmation, files and fiv
     await expect(learner.getByRole('heading', { name: 'demo-material.pdf', exact: true })).toBeVisible();
     const download = await learner.request.get(`/api/v1/files/${slot.materialFileId}/content`); expect(download.status()).toBe(200);
     expect(createHash('sha256').update(await download.body()).digest('hex')).toBe(createHash('sha256').update(await readFile('.local/demo/demo-material.pdf')).digest('hex'));
+    await joinSession(learner, slot.occurrenceId);
+    await learner.goto(`/learn/bookings/${slot.enrollmentId}`);
     await login(guardian, demo.actors.guardian); await guardian.goto(`/learn/bookings/${slot.enrollmentId}`);
     expect((await guardian.request.get(`/api/v1/enrollments/${slot.enrollmentId}`)).status()).toBe(200);
+    const guardianAccess = await guardian.request.get(`/api/v1/occurrences/${slot.occurrenceId}/meeting/access`);
+    expect(guardianAccess.ok()).toBe(false);
+    expect(await guardianAccess.text()).not.toContain('session.example.test');
     await login(admin, demo.actors.admin); await admin.goto(`/admin/schedule?occurrence=${demo.historical.occurrenceId}`);
     await expect(admin.getByRole('region', { name: 'Session delivery', exact: true }).getByRole('heading', { name: 'Approved', exact: true })).toBeVisible();
     await tutor.goto('/tutor/pay'); await expect(tutor.getByText('EGP 100.00', { exact: true }).first()).toBeVisible();
@@ -167,7 +196,7 @@ test('guided synthetic booking, real receipt review, confirmation, files and fiv
     await learner.screenshot({ path: '.local/demo/screenshots/confirmed-session.png', fullPage: true });
     await admin.screenshot({ path: '.local/demo/screenshots/approved-delivery.png', fullPage: true });
     await tutor.screenshot({ path: '.local/demo/screenshots/tutor-pay.png', fullPage: true });
-    demo.browser = { verifiedAt: new Date().toISOString(), result: 'Passed actual browser booking, receipt upload, independent settlement/ownership review, funding confirmation, simulated meeting, exact private-file bytes, guardian access and approved delivery/pay visibility' };
+    demo.browser = { verifiedAt: new Date().toISOString(), result: 'Passed actual browser booking, receipt upload, independent settlement/ownership review, funding confirmation, instructor session link, exact private-file bytes, guardian access and approved delivery/pay visibility' };
     await saveDemo(demo); await writeDemoHandoff(demo);
-  } finally { await Promise.all(contexts.map(context => context.close())); await adminClient.auth.signOut({ scope: 'local' }); await database.end(); }
+  } finally { await Promise.all(contexts.map(context => context.close())); await database.end(); }
 });

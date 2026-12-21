@@ -1,9 +1,25 @@
+import { captureSessionAccess } from '../helpers/session-access';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { fixtureId } from '../../tools/db-seed';
 import { catalogFixtureIds } from '../../tools/catalog-seed';
+import { calendarFixture } from '../helpers/calendar';
 import { adminDatabase, anonymousClient, authClient, loadLocalSupabase } from '../helpers/supabase';
+
+async function joinSavedLink(page: Page, occurrenceId: string, roomUrl: string) {
+  await page.route(/https:\/\/[^/]*example\.test\//, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Session meeting</title>' }));
+  await page.route(/meet\.google\.com|googleapis\.com|calendar\.google\.com/, route => route.abort('blockedbyclient'));
+  let opened = false;
+  page.on('popup', () => { opened = true; });
+  const access = await captureSessionAccess(page, occurrenceId);
+  await page.getByRole('region', { name: 'Session meeting', exact: true }).getByRole('button', { name: 'Join session', exact: true }).click();
+  const accessResponse = await access();
+  expect(accessResponse.status()).toBe(200);
+  expect((await accessResponse.json()).data).toMatchObject({ join_url: roomUrl, integration_state: 'manual' });
+  await expect(page).toHaveURL(roomUrl);
+  expect(opened).toBe(false);
+}
 
 async function login(page: Page, actor: { email: string; password: string }, path: string) {
   await page.goto('/login');
@@ -13,30 +29,43 @@ async function login(page: Page, actor: { email: string; password: string }, pat
   await expect(page).toHaveURL(new RegExp(path + '$'), { timeout: 45000 });
 }
 
-test('GT-ADM-120 rechecks an isolated organizer and dates only the simulated proof', async ({ page }) => {
+test('assigned instructor saves a session link and the confirmed learner joins in this tab', async ({ browser }) => {
   test.setTimeout(120000);
-  const guard = await adminDatabase();
-  await guard.end();
-  const admin = await authClient('admin_a');
+  const f = await calendarFixture({ isolatedLearners: true });
+  const roomUrl = 'https://session.example.test/Room/AbC?Code=KeepCase#Section';
+  const tutorContext = await browser.newContext({ baseURL: 'http://127.0.0.1:3000' });
+  const learnerContext = await browser.newContext({ baseURL: 'http://127.0.0.1:3000' });
+  const otherContext = await browser.newContext({ baseURL: 'http://127.0.0.1:3000' });
   try {
-    const added = await admin.rpc('add_fake_calendar_organizer', { p_idempotency_key: randomUUID() });
-    expect(added.error).toBeNull();
-    const id = added.data.connection_id as string;
-    await login(page, loadLocalSupabase().actors.admin_a, '/admin');
-    await page.goto('/admin/integrations');
-    const organizer = page.locator('#organizer-' + id);
-    await expect(organizer).toContainText('No check recorded', { timeout: 30000 });
-    await organizer.locator('summary').click();
-    const response = page.waitForResponse(res => new URL(res.url()).pathname === '/api/calendar/connect');
-    await organizer.getByRole('button', { name: 'Recheck room provisioning' }).click();
-    expect((await response).status()).toBe(200);
-    await expect(organizer.locator('time')).toBeVisible({ timeout: 30000 });
-    const timestamp = await organizer.locator('time').getAttribute('datetime');
-    expect(Date.now() - Date.parse(timestamp!)).toBeLessThan(120000);
-    await page.reload();
-    await expect(organizer.locator('time')).toHaveAttribute('datetime', timestamp!, { timeout: 30000 });
-    await expect(organizer).toContainText('Simulated rooms');
-  } finally { await admin.auth.signOut({scope:'local'}); }
+    const tutor = await tutorContext.newPage();
+    const learner = await learnerContext.newPage();
+    const other = await otherContext.newPage();
+    await login(tutor, f.actor, '/tutor');
+    await tutor.goto('/tutor/schedule?occurrence=' + f.occurrenceId);
+    const tutorRoom = tutor.getByRole('region', { name: 'Session meeting', exact: true });
+    await expect(tutorRoom.getByRole('heading', { name: 'Session meeting', exact: true })).toBeVisible({ timeout: 30000 });
+    await expect(tutorRoom.getByRole('button', { name: 'Join session', exact: true })).toHaveCount(0);
+    const pending = await tutor.request.get(`/api/v1/occurrences/${f.occurrenceId}/meeting?view=tutor`);
+    expect(pending.status()).toBe(200);
+    const pendingMeeting = (await pending.json()).data;
+    expect(pendingMeeting).toMatchObject({ reason: 'INSTRUCTOR_LINK_REQUIRED', integration_state: 'manual', meeting_status: 'not_requested', can_join: false, meeting_generation: pendingMeeting.occurrence_version });
+    await tutorRoom.getByLabel('Session link', { exact: true }).fill(roomUrl);
+    await tutorRoom.getByRole('button', { name: 'Save session link', exact: true }).click();
+    await expect(tutorRoom.getByText('Session link saved.', { exact: true })).toBeVisible();
+    await joinSavedLink(tutor, f.occurrenceId, roomUrl);
+    await login(learner, f.learnerActors[0], '/learn');
+    await learner.goto('/learn/bookings/' + f.enrollmentId);
+    await joinSavedLink(learner, f.occurrenceId, roomUrl);
+    await login(other, f.learnerActors[1], '/learn');
+    const stranger = await other.request.get(`/api/v1/occurrences/${f.occurrenceId}/meeting/access`);
+    expect(stranger.ok()).toBe(false);
+    expect(await stranger.text()).not.toContain(roomUrl);
+  } finally {
+    await tutorContext.close();
+    await learnerContext.close();
+    await otherContext.close();
+    await f.close();
+  }
 });
 
 test('J6 one applicant becomes a published tutor and sees the scheduled lesson', async ({ page }) => {
@@ -83,7 +112,7 @@ test('J6 one applicant becomes a published tutor and sees the scheduled lesson',
     const assigned = await page.request.get('/api/v1/tutor/occurrences?occurrence_id='+scheduled.data.occurrence_id);
     expect(assigned.status()).toBe(200);
     expect((await assigned.json()).data.items[0].occurrence).toMatchObject({occurrence_id:scheduled.data.occurrence_id,tutor:{tutor_id:tutorId}});
-    await expect(page.getByRole('region',{name:'Session room',exact:true})).toBeVisible({timeout:30000});
+    await expect(page.getByRole('region',{name:'Session meeting',exact:true})).toBeVisible({timeout:30000});
   } finally {
     await Promise.all([admin.auth.signOut({scope:'local'}),applicant.auth.signOut({scope:'local'}),db.end()]);
   }

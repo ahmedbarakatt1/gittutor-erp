@@ -5,7 +5,6 @@ import { paymentFixture } from '../helpers/payments';
 import { eligibleRequestOccurrence } from '../helpers/requests';
 import { loadLocalSupabase } from '../helpers/supabase';
 import { syntheticPdf, runFileScan } from '../helpers/files';
-import { provisionFakeMeeting } from '../helpers/calendar';
 import { settleTutorPayout } from '../helpers/payroll';
 import { createFileContentService } from '../../src/server/files';
 import { parseServerConfig } from '../../src/server/config';
@@ -31,7 +30,6 @@ test('J1 individual PDF request through tuition, lesson delivery and settled tut
     expect(await runFileScan(done.data.scan_job_id)).toBe('completed');
     return id;
   }
-  let organizer: string | undefined;
   try {
     const question = {p_topic:'Synthetic mechanics',p_course:'Independent study',p_description:'Explain the slide.',
       p_preferred_times:'Morning in Cairo',p_format:'individual'};
@@ -61,8 +59,6 @@ test('J1 individual PDF request through tuition, lesson delivery and settled tut
       p_reference:'Synthetic transfer reference',p_transferred_at:null,...key()},f.learner);
     const transfer = await f.transfer(receiving.id,65000);
     const claim = await f.rpc('claim_review_case',{p_case_id:receipt.case_id,p_expected_version:1,...key()},f.reviewer);
-    const added = await f.rpc('mutate_tutor_calendar',{p_action:'connect',p_connection_id:null,p_expected_version:null,...key()},f.tutor);
-    organizer = added.connection_id as string;
     await f.rpc('allocate_transfer',{p_case_id:receipt.case_id,p_transfer_id:transfer.id,p_evidence_version:1,p_payment_plan_id:null,
       p_allocations:[{charge_id:charge,amount_minor:65000}],p_expected_version:claim.version,...key()},f.reviewer);
     const funded = await state();
@@ -71,7 +67,9 @@ test('J1 individual PDF request through tuition, lesson delivery and settled tut
     expect(Buffer.from((await files.download(f.tutor,slide)).bytes)).toEqual(syntheticPdf);
     await expect(files.download(f.students[1],slide)).rejects.toThrow('NOT_FOUND');
     expect((await f.students[1].rpc('get_enrollment',{p_enrollment_id:held.enrollment_id})).error?.message).toBe('NOT_FOUND');
-    await provisionFakeMeeting(f,lesson.p_occurrence_id as string);
+    const session = (await f.database.query('select version from app_private.occurrences where id=$1',[lesson.p_occurrence_id])).rows[0];
+    const sessionUrl = 'https://class.example.test/Workbook?Subject=Mechanics';
+    await f.rpc('set_instructor_meet_link', { ...lesson, p_meet_url: sessionUrl, p_expected_version: session.version, ...key() }, f.tutor);
     await expect(getMeetingAccess(f.students[1],lesson.p_occurrence_id as string,{view:'customer',learner_id:f.learners[1]})).rejects.toThrow();
     // Move only the dedicated test occurrence's schedule to exercise the provider and delivery windows.
     async function shiftStart(minutesAgo:number) {
@@ -80,7 +78,7 @@ test('J1 individual PDF request through tuition, lesson delivery and settled tut
     }
     await shiftStart(1);
     const room = await getMeetingAccess(f.tutor,lesson.p_occurrence_id as string,{view:'tutor'});
-    expect(new URL(room.join_url).hostname).toBe('meet.example.test');
+    expect(room.join_url).toBe(sessionUrl);
     const elapsed = await shiftStart(95);
     const actual = {p_actual_start_at:elapsed.start_at.toISOString(),p_actual_end_at:elapsed.end_at.toISOString()};
     const started = await f.rpc('start_occurrence',{...lesson,p_actual_start_at:actual.p_actual_start_at,p_expected_version:elapsed.version,...key()},f.tutor);
@@ -95,12 +93,5 @@ test('J1 individual PDF request through tuition, lesson delivery and settled tut
     expect(await getTutorStatement(f.tutor)).toMatchObject({earned_minor:25000,settled_minor:0});
     await settleTutorPayout({...f,receivingAccount:receiving},approved.base_earning_id as string,25000);
     expect(await getTutorStatement(f.tutor)).toMatchObject({earned_minor:25000,settled_minor:25000,owed_minor:0});
-  } finally {
-    try {
-      if (organizer) {
-        const {rows:[connection]} = await f.database.query('select state,version from app_private.provider_connections where id=$1',[organizer]);
-        if (connection?.state==='connected') await f.rpc('mutate_tutor_calendar',{p_action:'disconnect',p_connection_id:organizer,p_expected_version:connection.version,...key()},f.tutor);
-      }
-    } finally { await worker.end(); await f.close(); }
-  }
+  } finally { await worker.end(); await f.close(); }
 },120000);

@@ -1,3 +1,4 @@
+// Acceptance mapping: GT-902 is covered by the executed assertions in this file.
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { expect,test,vi } from 'vitest';

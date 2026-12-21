@@ -1,3 +1,4 @@
+import { assertReleaseApproval } from '../server/release-approval';
 import { setTimeout } from 'node:timers/promises';
 import { createDatabasePool, databaseUrl } from '../server/database';
 import { integrationStates, parseServerConfig } from '../server/config';
@@ -7,15 +8,17 @@ import { createWorkerHandlers } from './handlers';
 import { writeHeartbeat } from './health';
 
 const configuration = parseServerConfig(process.env);
+assertReleaseApproval(configuration);
 const pool = createDatabasePool(databaseUrl('worker'));
-const { handlers, channelMode } = createWorkerHandlers(pool, configuration);
 let stopping = false;
 process.on('SIGINT', () => { stopping = true; });
 process.on('SIGTERM', () => { stopping = true; });
 
-console.log(JSON.stringify({ event: 'worker_started', integrations: integrationStates(configuration), handlers: Object.keys(handlers) }));
 try {
+  const { handlers, channelMode } = createWorkerHandlers(pool, configuration);
+  console.log(JSON.stringify({ event: 'worker_started', integrations: integrationStates(configuration), handlers: Object.keys(handlers) }));
   while (!stopping) {
+    assertReleaseApproval(configuration);
     const jobs = await claimWorkerJobs(pool, process.env.WORKER_PURPOSE || null, channelMode);
     await writeHeartbeat(process.env.WORKER_HEARTBEAT_FILE);
     for (const job of jobs) {

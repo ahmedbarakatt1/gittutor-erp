@@ -217,13 +217,20 @@ test('GT-ADM-001/002/111 workbook overview, source filters and audited mapping r
     courses: ['Synthetic algebra','Synthetic geometry'], tables: { sessions,
       students: { columns: [{ key: 'col_a', label: 'Name', type: 'text' }], rows: [{ source_row: 2, issues: [], values: { col_a: 'Synthetic learner' } }] },
       tutors: { columns: [{ key: 'col_a', label: 'Name', type: 'text' }], rows: [{ source_row: 2, issues: [], values: { col_a: 'Synthetic tutor' } }] },
-      packages: empty, balances: empty, distributions: empty, marketing: empty } };
+      packages: empty, balances: { columns: [
+        {key:'source_cell',label:'Cell',type:'text'},{key:'source_sheet',label:'Sheet',type:'text'},{key:'label',label:'Label',type:'text'},{key:'reported_amount_minor',label:'Amount',type:'money'},
+      ], rows:[{source_row:10,issues:[],values:{source_sheet:'Dashboard',source_cell:'B10',label:'Synthetic bank total',reported_amount_minor:18765}}]}, distributions: empty, marketing: {
+        columns:[{key:'col_b',label:'Category',type:'text'},{key:'col_d',label:'Amount',type:'money'},{key:'col_e',label:'Status',type:'text'}],
+        rows:['Ads','Graphic Designer','Collab','UGC'].flatMap((category,i)=>['Paid','Pending'].map((status,j)=>({source_row:2+i*2+j,issues:[],values:{col_b:category,col_d:1000*(1+j),col_e:status}}))),
+      } } };
   try {
     await db.query("insert into app_private.account_roles(account_id,role,reason) values($1,'admin','Synthetic dashboard reviewer')", [owner.id]);
     const learner = (await db.query('select id from app_private.learners where account_id=$1',[owner.id])).rows[0].id;
     const tutor = (await db.query('select id from app_private.tutors where account_id=$1',[loadLocalSupabase().actors.tutor_a.id])).rows[0].id;
     await db.query("insert into app_private.workflow_import_batches(id,owner_account_id,source_sha256,content_sha256,source_kind,snapshot) values($1,$2,$3,$3,'synthetic',$4)",[batch,owner.id,hash,JSON.stringify(snapshot)]);
     await db.query("insert into app_private.operational_workbook_links(id,batch_id,source_table,source_row) values($1,$2,'sessions',2)", [target,batch]);
+    await db.query("insert into app_private.operational_workbook_links(batch_id,source_table,source_row) values($1,'balances',10)", [batch]);
+    await db.query("insert into app_private.operational_workbook_links(batch_id,source_table,source_row) select $1,'marketing',i from generate_series(2,9) i",[batch]);
     await db.query("insert into app_private.operational_workbook_links(batch_id,source_table,source_row,learner_id,review_state) values($1,'sessions',3,$2,'linked')", [batch,learner]);
     await db.query("insert into app_private.operational_workbook_links(batch_id,source_table,source_row,learner_id,review_state) values($1,'students',2,$2,'linked')", [batch,learner]);
     await db.query("insert into app_private.operational_workbook_links(batch_id,source_table,source_row,tutor_id,review_state) values($1,'tutors',2,$2,'linked')", [batch,tutor]);
@@ -234,6 +241,63 @@ test('GT-ADM-001/002/111 workbook overview, source filters and audited mapping r
     await expect(page.getByRole('row')).toHaveCount(2);
     await page.getByRole('button',{name:'Row 2',exact:true}).click();
     await expect(page.getByRole('heading',{name:'Source row 2'})).toBeVisible();
+    await page.goto('/admin/catalog');
+    await page.getByText('Course names from the workbook',{exact:true}).click();
+    await expect(page.locator('#workbook-courses')).toContainText('Synthetic geometry');
+    await page.goto('/admin');
+    await page.getByText('Bank account',{exact:true}).click();
+    await expect(page.getByText('Synthetic bank total',{exact:true})).toBeVisible();
+    await expect(page.getByText(/187\.65/)).toBeVisible();
+    await page.getByRole('link',{name:'Marketing budget',exact:true}).click();
+    await expect(page).toHaveURL(/\/admin\/finance#marketing-budget$/);
+    await page.getByText('Workbook expense records',{exact:true}).click();
+    await expect(page.locator('#marketing-budget li')).toHaveCount(8);
+    const ads = page.getByRole('group',{name:'Ads',exact:true});
+    for (const category of ['Ads','Graphic Designer','Collab','UGC']) {
+      const group = page.getByRole('group',{name:category,exact:true});
+      for (const value of ['10.00','20.00','30.00']) await expect(group.getByText(new RegExp(value.replace('.','\\.')))).toBeVisible();
+    }
+    await expect(ads.getByLabel('Limit (EGP)')).toHaveValue('');
+    await ads.getByLabel('Limit (EGP)').fill('120.50');
+    await ads.getByRole('button',{name:'Save limit'}).click();
+    await expect(ads.getByText(/90\.50/)).toBeVisible();
+    await page.reload();
+    await expect(ads.getByLabel('Limit (EGP)')).toHaveValue('120.5'); // canonical decimal input; database readback below checks exact minor units
+    await expect(ads.getByText('24.89%',{exact:true})).toBeVisible();
+    expect((await db.query('select limit_minor::text,version from app_private.marketing_budget_revisions where owner_id=$1 and category=$2',[owner.id,'Ads'])).rows).toEqual([{limit_minor:'12050',version:1}]);
+    await ads.getByLabel('Limit (EGP)').fill('0');
+    await ads.getByRole('button',{name:'Save limit'}).click();
+    await expect(ads.getByText('Over budget',{exact:true})).toBeVisible();
+    await ads.getByLabel('Limit (EGP)').fill('');
+    await ads.getByRole('button',{name:'Save limit'}).click();
+    await expect(ads.getByText('Over budget')).toHaveCount(0);
+    await page.reload();
+    await expect(ads.getByLabel('Limit (EGP)')).toHaveValue('');
+    const config = loadLocalSupabase();
+    const clientFor = async (actor: {email:string;password:string}) => {
+      const client = createClient(config.url,config.publishable_key,{db:{schema:'api'},auth:{persistSession:false,autoRefreshToken:false}});
+      expect((await client.auth.signInWithPassword({email:actor.email,password:actor.password})).error).toBeNull();
+      return client;
+    };
+    const [a,b,learnerClient] = await Promise.all([clientFor(owner),clientFor(owner),clientFor(config.actors.learner_a)]);
+    const params = {p_category:'UGC',p_limit_minor:12345,p_version:0,p_key:randomUUID()};
+    const [left,right] = await Promise.all([a.rpc('set_marketing_limit',params),b.rpc('set_marketing_limit',{...params,p_key:randomUUID()})]);
+    expect([left,right].filter(r=>!r.error)).toHaveLength(1);
+    expect((left.error??right.error)?.message).toBe('VERSION_CONFLICT');
+    const retry = {...params,p_category:'Collab',p_key:randomUUID()};
+    expect((await a.rpc('set_marketing_limit',retry)).data).toBe(1);
+    expect((await b.rpc('set_marketing_limit',retry)).data).toBe(1);
+    expect((await b.rpc('set_marketing_limit',{...retry,p_limit_minor:1})).error?.message).toBe('IDEMPOTENCY_CONFLICT');
+    expect((await learnerClient.rpc('set_marketing_limit',retry)).error).not.toBeNull();
+    expect((await learnerClient.rpc('get_marketing_limits')).error).not.toBeNull();
+    await page.goto('/admin');
+    await page.getByRole('link',{name:'Weekly schedule',exact:true}).click();
+    await page.getByLabel('Week containing').fill('2026-10-20');
+    await page.getByRole('button',{name:'Show week'}).click();
+    const weekly = page.getByRole('region',{name:'Staff weekly schedule'});
+    await expect(weekly.getByText('Synthetic geometry',{exact:true})).toBeVisible();
+    await weekly.getByRole('link',{name:'Next week'}).click();
+    await expect(weekly.getByText('Synthetic geometry',{exact:true})).toHaveCount(0);
     await page.goto('/admin');
     const overview = page.locator('[data-workflow-view="overview"]');
     await expect(overview.getByRole('link',{name:/Open request queue/})).toHaveAttribute('href','/admin/requests');

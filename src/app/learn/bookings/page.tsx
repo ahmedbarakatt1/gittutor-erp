@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { pageMetadata } from '@/server/page-metadata';
 import { requireAccount } from '@/server/auth';
 import { PortalShell } from '@/components/portal-shell';
@@ -19,9 +20,9 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   const { copy } = textByLanguage[uiLanguage];
 
   const query = await searchParams;
-  const valid = (value: unknown) => typeof value === 'string' && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
-  const offer = valid(query.offer); const occurrence = offer ? valid(query.occurrence) : undefined;
+  const offer = z.uuid().safeParse(query.offer).data;
+  const occurrence = offer ? z.uuid().safeParse(query.occurrence).data : undefined;
   const selection = new URLSearchParams(); if (offer) selection.set('offer', offer); if (occurrence) selection.set('occurrence', occurrence);
   const account = await requireAccount('student', `/learn/bookings${selection.size ? `?${selection}` : ''}`);
-  return <PortalShell kind="learn" account={account} title={copy.title} description={copy.description} activePath="/learn/bookings" showAccount={false}><WorkflowOperationsWorkspace workspace="learn" view="sessions" collapsed={Boolean(offer || occurrence)}><CustomerBookings offerId={valid(query.offer)} initialOccurrence={valid(query.occurrence)} /></WorkflowOperationsWorkspace></PortalShell>;
+  return <PortalShell kind="learn" account={account} title={copy.title} description={copy.description} activePath="/learn/bookings" showAccount={false}><WorkflowOperationsWorkspace workspace="learn" view="sessions" collapsed={Boolean(offer || occurrence)}><CustomerBookings offerId={offer} initialOccurrence={occurrence} /></WorkflowOperationsWorkspace></PortalShell>;
 }

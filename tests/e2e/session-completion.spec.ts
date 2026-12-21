@@ -60,9 +60,9 @@ test('assigned tutor records actual delivery and admin approval posts one confid
     expect(JSON.stringify(await customerBooking.json())).not.toMatch(/fee_minor|base_earning_id|compensation|tutor_earnings|internal_notes/);
     await customer.goto('/learn/bookings/' + f.enrollmentId);
     await customer.locator('summary').filter({ hasText: /^Meeting access$/ }).click();
-    const room = customer.getByRole('region', { name: 'Session room', exact: true });
+    const room = customer.getByRole('region', { name: 'Session meeting', exact: true });
     await expect(room.getByText('This session is no longer open for joining.', { exact: true })).toBeVisible({timeout:30000});
-    await expect(room.getByRole('button', { name: /Join session|Preview simulated meeting/ })).toHaveCount(0);
+    await expect(room.getByRole('button', { name: 'Join session', exact: true })).toHaveCount(0);
     await mkdir('.local/screenshots', { recursive: true }); await mkdir('.local/ui-review', { recursive: true });
     await review.screenshot({ path: `.local/screenshots/t08-approved-delivery-${info.project.name}.png` });
     expect(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

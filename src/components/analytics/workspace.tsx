@@ -17,8 +17,8 @@ import forms from '../auth.module.css';
 import ui from './workspace.module.css';
 
 type Range = { from: string; to: string; as_of: string; observation_days: string; campaign_id: string; source: string; format: string };
-type View = 'campaigns' | 'students' | 'team';
-const views = { campaigns: 'Campaigns', students: 'Student progression', team: 'Team workload' } as const;
+type View = 'students' | 'team';
+const views = { students: 'Student progression', team: 'Team workload' } as const;
 function Select({ name, label, options }: { name: string; label: string; options: { value: string; label: string }[] }) { const id = useId(); return <div className={forms.field}><label htmlFor={id}>{label}</label><select id={id} name={name}>{options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>; }
 const label = (value: string) => value.replaceAll('_', ' ');
 const field = (form: FormData, name: string) => String(form.get(name) || '').trim();
@@ -80,8 +80,7 @@ export function AnalyticsWorkspace({ view, asOf }: { view: View; asOf: string })
       </form>
     </details>
     {view === 'team' ? <Workload key={range.as_of} range={range} refresh={refresh} /> : <Cohorts key={range.as_of} range={range} refresh={refresh} />}
-    {view === 'campaigns' && <>
-      <CampaignManagement campaigns={campaigns.items || []} reload={campaigns.reload} />
+    {view === 'students' && <>
       <Disclosure title={t("Source observations")}><InquiryManagement campaigns={campaigns.items || []} /></Disclosure>
     </>}
   </div>;
@@ -156,14 +155,7 @@ function Cohorts({ range, refresh }: { range: Range; refresh: () => void }) {
       {exportError && <p role="alert">{exportError}</p>}</div>}
   </section>;
 }
-function CampaignManagement({ campaigns, reload }: { campaigns: Campaign[]; reload: () => void }) {
-  const t = useStaffText();
 
-  const [evidence, setEvidence] = useState('');
-  return <><Disclosure title={t("Create campaign")}><IdentityForm action="analytics/create_campaign" submitLabel={t("Create campaign")} successMessage={t("Campaign identity saved.")} onSaved={reload} payload={form => ({ source: field(form, 'source'), external_campaign_id: field(form, 'external_campaign_id'), name: field(form, 'name'), active_from: field(form, 'active_from'), active_to: field(form, 'active_to') })}><TextField name="name" label={t("Campaign name")} maxLength={200} /><TextField name="source" label={t("Source platform")} maxLength={100} /><TextField name="external_campaign_id" label={t("External campaign identifier")} maxLength={200} /><TextField name="active_from" label={t("Active from")} type="date" /><TextField name="active_to" label={t("Active through")} type="date" /></IdentityForm></Disclosure>
-    <Disclosure title={t("Record campaign spend")}><IdentityForm action="analytics/record_campaign_spend" submitLabel={t("Record evidenced spend")} successMessage={t("Dated spend saved without an additional expense posting.")} disabled={!evidence || !campaigns.length} payload={form => ({ campaign_id: field(form, 'campaign_id'), from: field(form, 'from'), to: field(form, 'to'), amount_minor: Number(field(form, 'amount_minor')), currency: 'EGP', evidence_file_id: evidence, expense_id: field(form, 'expense_id') || null })}><Select name="campaign_id" label={t("Campaign")} options={campaigns.map(row => ({ value: row.campaign_id, label: row.name }))} /><TextField name="from" label={t("Spend period from")} type="date" /><TextField name="to" label={t("Spend period through")} type="date" /><TextField name="amount_minor" label={t("Spend (EGP piastres)")} type="number" min={0} hint={t("100 piastres = EGP 1. Record an evidenced zero when spend is confirmed zero.")} /><TextField name="expense_id" label={t("Existing marketing expense ID (optional)")} required={false} pattern={uuidPattern} /><EvidenceSelect action="analytics_evidence" value={evidence} onChange={setEvidence} label={t("Spend evidence")} /><p>{t("Upload the approved source report. Periods for one campaign cannot overlap; correct an existing entry from its report instead.")}</p></IdentityForm></Disclosure>
-  </>;
-}
 function SpendCorrection({ entry, reload }: { entry: CohortReport['spend']['entries'][number]; reload: () => void }) {
   const t = useStaffText();
 

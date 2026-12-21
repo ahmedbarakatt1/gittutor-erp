@@ -1,10 +1,10 @@
 import { bookingRpc, BookingRpcError, type BookingRpcClient } from '../booking/commands';
-import { workflowOperationsSchema, workflowReviewInputSchema, workflowReviewResultSchema, type WorkbookWorkspace } from './operational-model';
+import { workspaceRoles, workflowOperationsSchema, workflowReviewInputSchema, workflowReviewResultSchema, type WorkbookWorkspace } from './operational-model';
 
 export async function getWorkflowOperations(client: BookingRpcClient, workspace: WorkbookWorkspace) {
   const result = workflowOperationsSchema.safeParse((await bookingRpc(client, 'get_workspace_operations', { p_workspace: workspace })).data);
   if (!result.success) throw new BookingRpcError('DEPENDENCY_UNAVAILABLE');
-  const expectedRole = { learn: 'customer', tutor: 'tutor', service: 'service', admin: 'owner' }[workspace];
+  const expectedRole = workspaceRoles[workspace];
   if (result.data.enabled && result.data.role !== expectedRole) throw new BookingRpcError('DEPENDENCY_UNAVAILABLE');
   return result.data;
 }

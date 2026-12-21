@@ -1,12 +1,16 @@
 .comparison { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.75rem, 5vw, 4rem); align-items: start; }
 .context h1 { font-size: clamp(2.6rem, 5vw, 4.25rem); line-height: 1.06; letter-spacing: -.05em; max-inline-size: 16ch; }
+:global([lang=ar]) .context h1 { max-inline-size: none; }
 .context p { margin-block-start: var(--heading-gap); color: var(--muted); max-inline-size: 46ch; font-size: clamp(1.0625rem, 1.6vw, 1.25rem); line-height: 1.6; }
 .table { inline-size: 100%; border-collapse: collapse; }
 .table th { text-align: start; }
 :global([dir=rtl]) .action svg { transform: scaleX(-1); }
-.table thead th { padding-block: .75rem; border-block-end: 2px solid var(--ink); font-weight: 650; }
-.table tbody :is(th, td) { padding-block: var(--row-space); border-block-end: 1px solid var(--border); }
-.table th:first-child { padding-inline-end: 1rem; }
+.table thead th { background: var(--ink); color: var(--surface); padding: .75rem 1rem; border-block-end: 2px solid var(--ink); font-weight: 650; }
+.table tbody :is(th, td) { padding: var(--row-space) 1rem; border-block-end: 1px solid var(--border); }
+.table tbody tr:nth-child(even) { background: var(--tint); }
+@media (max-width: 26rem) {
+  .table tbody :is(th, td), .table thead th { padding-inline: .375rem; }
+}
 .table tr > :last-child { text-align: end; }
 .table th[scope=row] { font-weight: 400; }
 .table th strong { font-size: 1.15rem; }

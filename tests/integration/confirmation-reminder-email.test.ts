@@ -7,7 +7,7 @@ import { calendarFixture } from '../helpers/calendar';
 import { loadLocalSupabase } from '../helpers/supabase';
 import { claimJobs } from '../../src/worker/claims';
 import { executeLeasedJob } from '../../src/worker/execute';
-import { notificationSendHandler } from '../../src/worker/notifications';
+import { notificationRouteHandler, notificationSendHandler } from '../../src/worker/notifications';
 import { createLocalEmailAdapter } from '../../src/server/providers/email';
 
 test('confirmation and both rescheduled reminders reach the isolated learner email inbox', async () => {
@@ -16,12 +16,22 @@ test('confirmation and both rescheduled reminders reach the isolated learner ema
   const worker = new Pool({connectionString: config.worker_database_url});
   const directory = await mkdtemp(join(tmpdir(),'git-tutor-confirm-remind-'));
   const handler = notificationSendHandler(worker, () => createLocalEmailAdapter(directory,true), 'http://localhost:3000');
-  // Move only this fixture's job to the front, leaving all other schedules and leases untouched.
-  const claim = async (jobId:string, purpose:string) => {
-    await f.database.query("update app_private.outbox_jobs set available_at='1970-01-01' where id=$1 and state='pending'",[jobId]);
-    const jobs = await claimJobs(worker,purpose,1,60);
-    expect(jobs[0]?.id).toBe(jobId);
-    return jobs[0];
+  // A previous run may have due or expired leases with the same priority.
+  // The real worker skips rows locked by the fixture connection. Roll back
+  // those locks without rewriting another job's schedule or retry history.
+  const claim = async (jobId: string, purpose: string) => {
+    const moved = await f.database.query(`update app_private.outbox_jobs set available_at=now()
+      where id=$1 and purpose=$2 and state='pending'`, [jobId, purpose]);
+    expect(moved.rowCount).toBe(1);
+    await f.database.query('begin');
+    try {
+      await f.database.query(`select id from app_private.outbox_jobs where purpose=$1 and id<>$2
+        and available_at<=now() and (state='pending' or (state='leased' and lease_expires_at<=now()))
+        and attempt_count<max_attempts for update skip locked`, [purpose, jobId]);
+      const jobs = await claimJobs(worker, purpose, 1, 60);
+      expect(jobs.map(job => job.id)).toEqual([jobId]);
+      return jobs[0];
+    } finally { await f.database.query('rollback'); }
   };
   try {
     const confirmation = (await f.database.query(`select e.id from app_private.domain_events e join app_private.outbox_jobs j on j.event_id=e.id
@@ -35,7 +45,7 @@ test('confirmation and both rescheduled reminders reach the isolated learner ema
     async function deliver(eventId:string) {
       const routeId=(await f.database.query("select id from app_private.outbox_jobs where event_id=$1 and purpose='notifications.route'",[eventId])).rows[0].id;
       const route=await claim(routeId,'notifications.route');
-      await worker.query('select app_private.route_notification_event($1,$2)',[route.id,route.lease_token]);
+      expect(await executeLeasedJob(worker, route, notificationRouteHandler(worker))).toBe('completed');
       const delivery=(await f.database.query(`select j.id job_id,a.id attempt_id from app_private.notification_deliveries d join app_private.notification_attempts a on a.delivery_id=d.id
         join app_private.domain_events e on e.aggregate_id=d.id and e.event_type='notification_dispatch' join app_private.outbox_jobs j on j.event_id=e.id
         where d.event_id=$1 and d.recipient_account_id=$2 and d.channel='email'`,[eventId,config.actors.learner_a.id])).rows[0];

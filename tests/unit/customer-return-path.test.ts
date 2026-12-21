@@ -4,6 +4,19 @@ import { customerReturnPath } from '../../src/modules/identity/return-path';
 const learner = 'c66002a8-1587-467f-b705-d7bf65294970';
 const contract = 'ab915e6c-c35f-4b42-9242-14d71f386cfb';
 
+test('learner links resume only the selected read view after login', () => {
+  for (const path of [`/learn/bookings/${contract}`, '/learn/files', `/learn/files?enrollment=${contract}`,
+    '/learn/support', '/learn/notifications', '/learn/exports']) {
+    expect(customerReturnPath(path)).toBe(path);
+  }
+  for (const path of ['/learn/bookings/not-a-uuid', `/learn/bookings/${contract}/cancel`,
+    `/learn/bookings/${contract}?action=cancel`, '/learn/files?enrollment=invalid',
+    `/learn/files?enrollment=${contract}&enrollment=${learner}`, '/learn/files?next=/admin',
+    '/learn/support#other', '/learn/notifications?read=all', '/learn/exports/download']) {
+    expect(customerReturnPath(path)).toBeUndefined();
+  }
+});
+
 test('sign-in returns to a published catalog detail by ID', () => {
   for (const category of ['offers', 'tutors']) {
     expect(customerReturnPath(`/${category}/${contract}`)).toBe(`/${category}/${contract}`);

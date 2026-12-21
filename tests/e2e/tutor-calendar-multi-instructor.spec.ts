@@ -1,6 +1,6 @@
+import { captureSessionAccess } from '../helpers/session-access';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { tutorCalendarFixture } from '../helpers/tutor-calendar';
 
@@ -28,16 +28,20 @@ async function setSiteLanguage(page: Page, language: 'en' | 'ar') {
   await page.context().addCookies([{ name: languageCookieName, value: language, url: baseURL }]);
 }
 
-async function calendarRequest(page: Page, method: 'GET' | 'POST', body?: unknown) {
-  const headers: Record<string, string> = { Origin: baseURL };
-  if (method === 'POST') {
-    headers['Content-Type'] = 'application/json';
-    headers['Idempotency-Key'] = randomUUID();
-  }
-  return page.request[method === 'GET' ? 'get' : 'post']('/api/tutor/calendar', {
-    headers,
-    ...(body ? { data: body } : {}),
-  });
+async function joinSavedLink(page: Page, occurrenceId: string, roomUrl: string) {
+  await page.route(/https:\/\/[^/]*example\.test\//, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Session meeting</title><p>Synthetic destination</p>' }));
+  await page.route(/meet\.google\.com|googleapis\.com|calendar\.google\.com/, route => route.abort('blockedbyclient'));
+  let opened = false;
+  page.on('popup', () => { opened = true; });
+  const access = await captureSessionAccess(page, occurrenceId);
+  await page.getByRole('region', { name: 'Session meeting', exact: true }).getByRole('button', { name: 'Join session', exact: true }).click();
+  const accessResponse = await access();
+  expect(accessResponse.status()).toBe(200);
+  const body = await accessResponse.json();
+  expect(body.data).toMatchObject({ join_url: roomUrl, integration_state: 'manual', meeting_generation: body.data.occurrence_version });
+  expect(JSON.stringify(body)).not.toMatch(/provider_token|refresh_token|authorization_url|fee_minor/);
+  await expect(page).toHaveURL(roomUrl);
+  expect(opened).toBe(false);
 }
 
 test.use({trace:'off'});
@@ -71,46 +75,88 @@ test('a tutor opens a lesson from the Cairo calendar and both participants join 
     await setSiteLanguage(t, 'en');
     await t.reload();
     await lesson.click();
-    const roomUrl = 'https://meet.google.com/abc-defg-hij';
-    await t.getByLabel('Google Meet link', { exact: true }).fill(roomUrl);
-    await t.getByRole('button', { name: 'Save session link' }).click();
+    const roomUrl = 'https://session.example.test/Room/AbC?Code=KeepCase#Section';
+    const room = t.getByRole('region', { name: 'Session meeting', exact: true });
+    await expect(room.getByRole('heading', { name: 'Session meeting', exact: true })).toBeVisible();
+    await room.getByLabel('Session link', { exact: true }).fill(roomUrl);
+    await room.getByRole('button', { name: 'Save session link', exact: true }).click();
+    await expect(room.getByText('Session link saved.', { exact: true })).toBeVisible();
     await signIn(l, seat.learner);
     await l.goto(`/learn/bookings/${seat.enrollmentId}`);
-    for (const p of [t,l]) {
-      await p.route(roomUrl, route => route.fulfill({ status: 200, contentType: 'text/plain', body: 'Synthetic destination' }));
-      await p.getByRole('button', { name: 'Join session', exact: true }).click();
-      await expect(p).toHaveURL(roomUrl);
-    }
+    for (const p of [t, l]) await joinSavedLink(p, seat.occurrenceId, roomUrl);
   } finally { await tutor.close(); await learner.close(); await f.close(); }
 });
 
-test('independent tutor calendars and learner joins across reassignment', async ({browser},info)=>{
+test('independent tutor timetables and learner joins across reassignment', async ({ browser }, info) => {
   test.setTimeout(180000);
-  const f=await tutorCalendarFixture(), contexts:BrowserContext[]=[], tutors:Page[]=[], learners:Page[]=[];
-  const own=async(p:Page)=>(await (await calendarRequest(p,'GET')).json()).data;
-  const access=(p:Page,id:string)=>p.request.get(`/api/v1/occurrences/${id}/meeting/access`);
+  const f = await tutorCalendarFixture(), contexts: BrowserContext[] = [], tutors: Page[] = [], learners: Page[] = [];
+  const urls = [
+    'https://session.example.test/tutor-a/Room/AbC?Code=KeepCase#Seat',
+    'https://session.example.test/tutor-b/Room/ZyX?Code=KeepCase#Seat',
+  ];
+  const replacementUrl = 'https://session.example.test/cover/ZyX?Code=KeepCase#Moved';
+  const access = (p: Page, id: string) => p.request.get(`/api/v1/occurrences/${id}/meeting/access`);
   try {
-    for(const s of f.tutors){
-      for(const [actor,pages] of [[s.actor,tutors],[s.learner,learners]] as const){const c=await browser.newContext({baseURL});contexts.push(c);const p=await c.newPage();await signIn(p,actor);pages.push(p);}
-      const p=tutors.at(-1)!;await p.goto('/tutor/calendar');
-      const connected=p.waitForResponse(r=>r.url().endsWith('/api/tutor/calendar')&&r.request().method()==='POST');
-      await p.getByRole('button',{name:/connect google account|connect calendar/i}).first().click();expect((await connected).status()).toBe(200);
-      await expect(p.getByText(s.actor.email,{exact:true}).last()).toBeVisible();expect((await own(p)).organizer_email).toBe(s.actor.email);
-      expect((await p.request.get('/api/v1/calendar/connections')).status()).toBe(403);
+    for (const s of f.tutors) {
+      for (const [actor, pages] of [[s.actor, tutors], [s.learner, learners]] as const) {
+        const c = await browser.newContext({ baseURL }); contexts.push(c); const p = await c.newPage(); await signIn(p, actor); pages.push(p);
+      }
     }
-    const [a,b]=f.tutors, ca=await own(tutors[0]),cb=await own(tutors[1]);expect(ca.connection_id).not.toBe(cb.connection_id);
-    const action=(p:Page,verb:string,c:{connection_id:string;version:number})=>calendarRequest(p,'POST',{action:verb,connection_id:c.connection_id,expected_version:c.version});
-    expect((await action(tutors[0],'disconnect',cb)).status()).toBe(403);
-    await f.drainCalendarJobs();const rooms=await f.rooms();expect(new Set(rooms.map(r=>r.providerEventId)).size).toBe(2);expect(new Set(rooms.map(r=>r.joinUrl)).size).toBe(2);
-    for(const [i,s] of f.tutors.entries()){const r=rooms.find(r=>r.occurrenceId===s.occurrenceId)!;expect(r.ownerTutorId).toBe(s.tutorId);expect(r.organizerEmail).toBe(s.actor.email);expect(r.joinUrl).toContain('https://meet.example.test/');
-      expect((await (await access(learners[i],s.occurrenceId)).json()).data.join_url).toBe(r.joinUrl);expect([403,404]).toContain((await access(learners[1-i],s.occurrenceId)).status());}
-    const p=tutors[0];for(const width of [1280,360,390])for(const lang of ['en','ar'] as const){await p.setViewportSize({width,height:800});await setSiteLanguage(p,lang);await p.goto('/tutor/calendar');
-      await expect(p.getByText(a.actor.email,{exact:true}).last()).toBeVisible();expect(await p.locator('html').getAttribute('dir')).toBe(lang==='ar'?'rtl':'ltr');expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-      await p.screenshot({path:info.outputPath(`calendar-${width}-${lang}.png`)});}
-    expect((await action(p,'disconnect',ca)).status()).toBe(200);expect((await access(learners[0],a.occurrenceId)).ok()).toBe(false);
-    expect((await action(p,'reconnect',await own(p))).status()).toBe(200);await f.drainCalendarJobs();await f.rescheduleFirstAwayFromOverlap();await f.drainCalendarJobs();
-    const old=rooms.find(r=>r.occurrenceId===a.occurrenceId)!;expect((await f.rooms()).find(r=>r.occurrenceId===a.occurrenceId)?.providerEventId).toBe(old.providerEventId);
-    await f.reassignFirstToSecond();expect((await access(learners[0],a.occurrenceId)).ok()).toBe(false);await f.drainCalendarJobs();const replacement=(await f.rooms()).find(r=>r.occurrenceId===a.occurrenceId)!;
-    expect(replacement.ownerTutorId).toBe(b.tutorId);expect(replacement.joinUrl).not.toBe(old.joinUrl);expect(replacement.joinUrl).toBeTruthy();expect((await f.retiredRooms()).find(r=>r.providerEventId===old.providerEventId)?.status).toBe('deleted');
-  }finally{await Promise.all(contexts.map(c=>c.close()));await f.close();}
+    for (const [i, s] of f.tutors.entries()) {
+      const p = tutors[i];
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(s.startAt));
+      await p.goto(`/tutor/schedule?week=${day}`);
+      const calendar = p.getByRole('region', { name: 'Teaching calendar' });
+      await expect(calendar.locator(`a[href*="${s.occurrenceId}"]`)).toBeVisible();
+      await expect(calendar.locator(`a[href*="${f.tutors[1 - i].occurrenceId}"]`)).toHaveCount(0);
+      await expect(p.getByRole('button', { name: /connect google account|connect calendar|reconnect google/i })).toHaveCount(0);
+      // Manual links retired the route entirely; it is no longer an admin-only endpoint.
+      expect((await p.request.get('/api/v1/calendar/connections')).status()).toBe(404);
+      await p.goto(`/tutor/schedule?occurrence=${s.occurrenceId}`);
+      const room = p.getByRole('region', { name: 'Session meeting', exact: true });
+      const pending = await p.request.get(`/api/v1/occurrences/${s.occurrenceId}/meeting?view=tutor`);
+      expect(pending.status()).toBe(200);
+      const pendingMeeting = (await pending.json()).data;
+      expect(pendingMeeting).toMatchObject({ reason: 'INSTRUCTOR_LINK_REQUIRED', integration_state: 'manual', can_join: false, meeting_generation: pendingMeeting.occurrence_version });
+      await room.getByLabel('Session link', { exact: true }).fill(urls[i]);
+      await room.getByRole('button', { name: 'Save session link', exact: true }).click();
+      await expect(room.getByText('Session link saved.', { exact: true })).toBeVisible();
+    }
+    for (const [i, s] of f.tutors.entries()) {
+      const own = await access(learners[i], s.occurrenceId);
+      expect(own.status()).toBe(200);
+      expect((await own.json()).data).toMatchObject({ join_url: urls[i], integration_state: 'manual' });
+      const other = await access(learners[1 - i], s.occurrenceId);
+      expect([403, 404]).toContain(other.status());
+      expect(await other.text()).not.toContain('session.example.test');
+    }
+    await learners[0].goto(`/learn/bookings/${f.tutors[0].enrollmentId}`);
+    await joinSavedLink(learners[0], f.tutors[0].occurrenceId, urls[0]);
+    const p = tutors[0], [a, b] = f.tutors;
+    for (const width of [1280, 360, 390]) for (const lang of ['en', 'ar'] as const) {
+      await p.setViewportSize({ width, height: 800 });
+      await setSiteLanguage(p, lang);
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(a.startAt));
+      await p.goto(`/tutor/schedule?week=${day}`);
+      await expect(p.getByRole('region', { name: lang === 'ar' ? 'تقويم الحصص' : 'Teaching calendar' })).toBeVisible();
+      expect(await p.locator('html').getAttribute('dir')).toBe(lang === 'ar' ? 'rtl' : 'ltr');
+      expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await p.screenshot({ path: info.outputPath(`calendar-${width}-${lang}.png`) });
+    }
+    await f.rescheduleFirstAwayFromOverlap();
+    await f.reassignFirstToSecond();
+    const revoked = await access(learners[0], a.occurrenceId);
+    expect(revoked.ok()).toBe(false);
+    expect(await revoked.text()).not.toContain(urls[0]);
+    await tutors[1].goto(`/tutor/schedule?occurrence=${a.occurrenceId}`);
+    const cover = tutors[1].getByRole('region', { name: 'Session meeting', exact: true });
+    await cover.getByLabel('Session link', { exact: true }).fill(replacementUrl);
+    await cover.getByRole('button', { name: 'Save session link', exact: true }).click();
+    await expect(cover.getByText('Session link saved.', { exact: true })).toBeVisible();
+    const replaced = await access(learners[0], a.occurrenceId);
+    expect((await replaced.json()).data).toMatchObject({ join_url: replacementUrl, integration_state: 'manual' });
+    const untouched = await access(learners[1], b.occurrenceId);
+    expect((await untouched.json()).data.join_url).toBe(urls[1]);
+    expect((await f.database.query("select count(*)::int n from app_private.domain_events e join app_private.outbox_jobs j on j.event_id=e.id where e.aggregate_id = any($1::uuid[]) and j.purpose='calendar.sync'", [f.tutors.map(seat => seat.occurrenceId)])).rows[0].n).toBe(0);
+  } finally { await Promise.all(contexts.map(c => c.close())); await f.close(); }
 });

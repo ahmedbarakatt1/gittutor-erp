@@ -1,8 +1,8 @@
 'use client';
 import { sessionFetch } from '@/components/session-fetch';
+import { isSessionLink } from '@/modules/teaching/session-link';
 
 import { useEffect, useState } from 'react';
-import type { MeetingView, MeetingAccess } from '@/modules/teaching/meetings';
 import { meetingCopy as copy } from '@/locales/meetings';
 import { IdentityForm, TextField } from '../identity-form';
 import { SessionTime } from '../booking/shared';
@@ -16,47 +16,67 @@ const textByLanguage = {
   ar: { copy: arabicMeetingCopy },
 };
 
-const STAFF_ATTENTION_REASONS = new Set([
-  'PROVIDER_FAILED',
-  'LIVE_VERIFICATION_REQUIRED',
-  'CALENDAR_ORGANIZER_CAPACITY',
-]);
+export type SessionMeetingStatus = 'not_requested' | 'ready' | 'revoked';
+export type SessionMeetingReason = 'NOT_CONFIRMED' | 'SESSION_ENDED' | 'ACCESS_REVOKED' | 'INSTRUCTOR_LINK_REQUIRED';
 
-export function needsStaffAttention(
-  view: 'customer' | 'tutor' | 'admin',
-  data: Pick<MeetingView, 'meeting_status' | 'reason'> | undefined,
-): boolean {
-  if (view !== 'admin' || !data) return false;
-  return (
-    data.meeting_status === 'failed' ||
-    data.meeting_status === 'revoked' ||
-    (data.reason !== null && STAFF_ATTENTION_REASONS.has(data.reason))
-  );
+export type SessionMeetingView = {
+  occurrence_id: string;
+  occurrence_version: number;
+  meeting_generation: number;
+  start_at: string;
+  end_at: string;
+  server_now: string;
+  meeting_status: SessionMeetingStatus;
+  integration_state: 'manual';
+  can_join: boolean;
+  join_path: string | null;
+  reason: SessionMeetingReason | null;
+};
+
+type SessionAccess = {
+  occurrence_id?: string;
+  integration_state?: string;
+  join_url?: string;
+};
+
+export function sessionLinkPayload(raw: string, expectedVersion: number) {
+  const meet_url = raw.trim();
+  if (!isSessionLink(meet_url)) throw new Error('INVALID_SESSION_LINK');
+  return { meet_url, expected_version: expectedVersion };
 }
 
-export function integrationStateLabel(
-  integrationState: MeetingView['integration_state'],
-  labels: Pick<typeof copy, 'simulated' | 'live' | 'verification'>,
-): string {
-  if (integrationState === 'simulated') return labels.simulated;
-  if (integrationState === 'verified') return labels.live;
-  return labels.verification;
+export function clearSessionLinkPayload(expectedVersion: number) {
+  return { meet_url: '', expected_version: expectedVersion };
 }
 
+export function openSessionLink(joinUrl: string, targetDocument: Document = document) {
+  if (!isSessionLink(joinUrl)) throw new Error('INVALID_SESSION_LINK');
+  const anchor = targetDocument.createElement('a');
+  anchor.href = joinUrl;
+  anchor.rel = 'noreferrer';
+  anchor.referrerPolicy = 'no-referrer';
+  anchor.target = '_self';
+  targetDocument.body.appendChild(anchor);
+  try {
+    anchor.click();
+  } finally {
+    anchor.remove();
+  }
+}
 
-export function MeetingPanel({ occurrenceId, learnerId, view = 'customer', displayedSchedule, initialData }: { occurrenceId: string; learnerId?: string; view?: 'customer' | 'tutor' | 'admin'; displayedSchedule?: { start: string; end: string }; initialData?: MeetingView }) {
+export function MeetingPanel({ occurrenceId, learnerId, view = 'customer', displayedSchedule, initialData }: { occurrenceId: string; learnerId?: string; view?: 'customer' | 'tutor' | 'admin'; displayedSchedule?: { start: string; end: string }; initialData?: SessionMeetingView }) {
   const uiLanguage = useSiteLanguage();
   const { copy } = textByLanguage[uiLanguage];
 
   const query = `view=${view}${learnerId ? `&learner_id=${learnerId}` : ''}`, path = `occurrences/${occurrenceId}/meeting?${query}`;
-  const [record, setRecord] = useState<{ path: string; data: MeetingView; received: number } | null>(() => initialData ? { path, data: initialData, received: 0 } : null), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0), [clock, setClock] = useState(0), [joining, setJoining] = useState(false), [joinError, setJoinError] = useState(''), [preview, setPreview] = useState(false);
+  const [record, setRecord] = useState<{ path: string; data: SessionMeetingView; received: number } | null>(() => initialData ? { path, data: initialData, received: 0 } : null), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0), [clock, setClock] = useState(0), [joining, setJoining] = useState(false), [joinError, setJoinError] = useState('');
   const data = record?.path === path ? record.data : undefined;
   useEffect(() => { const timer = setInterval(() => setClock(performance.now()), 1000); return () => clearInterval(timer); }, []);
   useEffect(() => {
     if (initialData && attempt === 0) return;
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined;
     async function load() {
-      try { const response = await sessionFetch(`/api/v1/${path}`, { cache: 'no-store', credentials: 'same-origin', signal: controller.signal }); const body = await response.json(); if (!response.ok || body.data?.occurrence_id !== occurrenceId) throw new Error('MEETING_UNAVAILABLE'); if (!controller.signal.aborted) { const received = performance.now(); setRecord({ path, data: body.data, received }); setClock(received); setFailed(false); timer = setTimeout(load, 15000); } }
+      try { const response = await sessionFetch(`/api/v1/${path}`, { cache: 'no-store', credentials: 'same-origin', signal: controller.signal }); const body = await response.json(); if (!response.ok || body.data?.occurrence_id !== occurrenceId) throw new Error('MEETING_UNAVAILABLE'); if (!controller.signal.aborted) { const received = performance.now(); setRecord({ path, data: body.data as SessionMeetingView, received }); setClock(received); setFailed(false); timer = setTimeout(load, 15000); } }
       catch { if (!controller.signal.aborted) { setFailed(true); setRecord(null); } }
     }
     void load(); return () => { controller.abort(); if (timer) clearTimeout(timer); };
@@ -64,21 +84,20 @@ export function MeetingPanel({ occurrenceId, learnerId, view = 'customer', displ
   const now = data && record ? Date.parse(data.server_now) + Math.max(0, clock - record.received) : 0;
   const remaining = data ? Math.max(0, Math.ceil((Date.parse(data.start_at) - now) / 60000)) : 0;
   const ended = Boolean(data && (data.reason === 'SESSION_ENDED' || now >= Date.parse(data.end_at)));
-  function refresh() { setPreview(false); setJoinError(''); setAttempt(value => value + 1); }
+  function refresh() { setJoinError(''); setAttempt(value => value + 1); }
   async function join() {
     if (!data?.can_join || ended || joining) return;
-    setJoining(true); setJoinError(''); setPreview(false);
+    setJoining(true); setJoinError('');
     try {
-      const response = await sessionFetch(`/api/v1/occurrences/${occurrenceId}/meeting/access?${query}`, { cache: 'no-store', credentials: 'same-origin' }); const body = await response.json();
-      if (!response.ok) throw new Error(body.message || copy.failed);
-      const access = body.data as MeetingAccess; if (access.occurrence_id !== occurrenceId) throw new Error(copy.failed);
-      if (access.integration_state === 'simulated') { setPreview(true); return; }
-      const url = new URL(access.join_url); if (access.integration_state !== 'verified' || url.protocol !== 'https:' || url.hostname !== 'meet.google.com' || url.username || url.password || url.port) throw new Error(copy.verification);
-      const opened = window.open(url.href, '_blank', 'noopener,noreferrer');
-      if (!opened) window.location.assign(url.href);
+      const response = await sessionFetch(`/api/v1/occurrences/${occurrenceId}/meeting/access?${query}`, { cache: 'no-store', credentials: 'same-origin' });
+      const body = await response.json();
+      const access = body.data as SessionAccess;
+      if (!response.ok || access?.occurrence_id !== occurrenceId || access.integration_state !== 'manual' || !isSessionLink(access.join_url ?? '')) throw new Error(copy.failed);
+      openSessionLink(access.join_url ?? '');
     } catch (error) { setJoinError(error instanceof Error ? error.message : copy.failed); setAttempt(value => value + 1); }
     finally { setJoining(false); }
   }
+  const reasonText = data?.reason ? copy.reasons[data.reason] : '';
   return <section className={styles.room} aria-label={copy.title} data-integration={data?.integration_state}>
     <div className={styles.heading}>
       <h2><svg className={styles.camera} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
@@ -95,40 +114,24 @@ export function MeetingPanel({ occurrenceId, learnerId, view = 'customer', displ
           {(!displayedSchedule || displayedSchedule.start !== data.start_at || displayedSchedule.end !== data.end_at) && <SessionTime start={data.start_at} end={data.end_at} />}
           <p role="timer" aria-live="off">{ended ? copy.ended : remaining > 0
             ? `${copy.starts} ${copy.countdown(Math.floor(remaining / 1440), Math.floor(remaining % 1440 / 60), remaining % 60)}` : copy.scheduledNow}</p>
-          {ended ? <p>{copy.reasons.SESSION_ENDED}</p> : data.reason && <p>{copy.reasons[data.reason]}</p>}
+          {ended ? <p>{copy.reasons.SESSION_ENDED}</p> : reasonText ? <p>{reasonText}</p> : null}
         </div>
         <div className={styles.action}>
-          {!ended && <button type="button" className={formStyles.primary} onClick={() => void join()} disabled={!data.can_join || joining || failed}>
-            {joining ? copy.joining : data.integration_state === 'simulated' ? copy.preview : copy.join}
+          {!ended && data.can_join && <button type="button" className={formStyles.primary} onClick={() => void join()} disabled={joining || failed}>
+            {joining ? copy.joining : copy.join}
           </button>}
-          <p className={styles.integrationLabel}>{integrationStateLabel(data.integration_state, copy)}</p>
         </div>
       </div>
       {joinError && <p role="alert" className={formStyles.error}>{joinError}</p>}
-      {needsStaffAttention(view, data) && <section className={styles.attention} aria-label={copy.attentionTitle}>
-        <h3>{copy.attentionTitle}</h3>
-        {data.reason ? <p>{copy.reasons[data.reason]}</p> : <p>{copy.status[data.meeting_status]}</p>}
-        <p>{copy.attentionNext}</p>
-      </section>}
-      {preview && !ended && <section className={styles.preview} aria-label={copy.previewTitle}>
-        <h3>{copy.previewTitle}</h3><p role="status">{copy.previewDescription}</p>
-        <button type="button" className={formStyles.signout} onClick={() => setPreview(false)}>{copy.close}</button>
-      </section>}
-      {view === 'tutor' && !ended && <IdentityForm action={`occurrences/${occurrenceId}/meeting/link`} submitLabel={copy.saveLink} successMessage={copy.linkSaved} resettable={false} payload={form => ({ meet_url: String(form.get('meet_url') ?? '').trim(), expected_version: data.occurrence_version })} onSaved={refresh}>
-        <p>{copy.linkHint}</p>
-        <TextField name="meet_url" label={copy.linkLabel} type="url" maxLength={500} />
-      </IdentityForm>}
-      {view === 'admin' && data.meeting_status === 'ready' && !data.can_join && !data.reason && <p>{copy.adminHasLink}</p>}
-      {view === 'admin' && <details className={styles.manage}><summary>{copy.manage}</summary>
-        <IdentityForm action={`occurrences/${occurrenceId}/meeting/retry`} submitLabel={copy.retry} successMessage={copy.retried}
-          resettable={false} payload={() => ({ expected_version: data.occurrence_version })} onSaved={refresh}><p>{copy.reasons.PROVISIONING}</p></IdentityForm>
-        <details><summary>{copy.replace}</summary>
-          <IdentityForm action={`occurrences/${occurrenceId}/meeting/replace`} submitLabel={copy.replace} successMessage={copy.replaced}
-            resettable={false} payload={form => ({ reason: String(form.get('reason')).trim(), expected_version: data.occurrence_version })} onSaved={refresh}>
-            <p>{copy.replaceDescription}</p><TextField name="reason" label={copy.replaceReason} maxLength={2000} />
-          </IdentityForm>
-        </details>
-      </details>}
+      {view === 'tutor' && !ended && <>
+        <IdentityForm action={`occurrences/${occurrenceId}/meeting/link`} submitLabel={copy.saveLink} successMessage={copy.linkSaved} resettable={false} payload={form => sessionLinkPayload(String(form.get('meet_url') ?? ''), data.occurrence_version)} onSaved={refresh}>
+          <p>{copy.linkHint}</p>
+          <TextField name="meet_url" label={copy.linkLabel} type="url" maxLength={2048} />
+        </IdentityForm>
+        <IdentityForm action={`occurrences/${occurrenceId}/meeting/link`} submitLabel={copy.clearLink} successMessage={copy.linkCleared} resettable={false} payload={() => clearSessionLinkPayload(data.occurrence_version)} onSaved={refresh}>
+          {null}
+        </IdentityForm>
+      </>}
     </>}
   </section>;
 }

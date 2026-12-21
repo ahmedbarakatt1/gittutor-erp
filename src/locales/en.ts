@@ -36,7 +36,7 @@ export const en = {
     question: 'How do we find 23 without checking every number?',
     valuesLabel: 'Sorted numbers, searching for 23',
     steps: [
-      'Start in the middle: 16. Our target, 23, is larger, so look in the right half.',
+      'Start in the middle: 16. Our target, 23, is larger, so keep only numbers above 16.',
       'Now check 56. Our target is smaller, so narrow the search to the numbers before it.',
       'Found 23. Each comparison removed half of the remaining possibilities.',
     ],
@@ -50,10 +50,10 @@ export const en = {
     title: 'Find your subject.',
     lead: 'Start with the course you are taking. Bring the question you want to understand.',
     items: [
-      { name: 'Computer Science', description: 'Algorithms, programming and the logic behind them.', symbol: '{ }' },
-      { name: 'Engineering', description: 'Work through the method, then put it into practice.', symbol: 'x²' },
-      { name: 'Business', description: 'Connect the concepts to the decisions they explain.', symbol: '%' },
-      { name: 'Business Intelligence', description: 'Make sense of data, analysis and clear reporting.', symbol: 'Σ' },
+      { slug: 'computer-science', name: 'Computer Science', description: 'Algorithms, programming and the logic behind them.', symbol: '{ }' },
+      { slug: 'engineering', name: 'Engineering', description: 'Work through the method, then put it into practice.', symbol: 'x²' },
+      { slug: 'business', name: 'Business', description: 'Connect the concepts to the decisions they explain.', symbol: '%' },
+      { slug: 'business-intelligence', name: 'Business Intelligence', description: 'Make sense of data, analysis and clear reporting.', symbol: 'Σ' },
     ],
   },
   formats: {

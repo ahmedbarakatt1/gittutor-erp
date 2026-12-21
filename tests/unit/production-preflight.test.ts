@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
+import { assertReleaseApproval } from '../../src/server/release-approval';
+import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { parseEnv } from 'node:util';
 import { integrationStates, parseServerConfig } from '../../src/server/config';
@@ -10,10 +13,9 @@ const configured = () => ({
   APP_ENV: 'production', APP_BASE_URL: 'https://learn.gittutor.com',
   PRODUCTION_PROJECT_REF: ref, NEXT_PUBLIC_SUPABASE_URL: `https://${ref}.supabase.co`, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_configured',
   WORKER_DATABASE_URL: `postgresql://git_tutor_worker:private-password@db.${ref}.supabase.co:5432/postgres?sslmode=verify-full`,
-  PRODUCTION_DATABASE_URL: `postgresql://postgres:operator-secret@db.${ref}.supabase.co:5432/postgres?sslmode=verify-full`,
+  PRODUCTION_DATABASE_URL: `postgresql://postgres:***@db.${ref}.supabase.co:5432/postgres?sslmode=verify-full`,
   SUPABASE_SECRET_KEY: 'sb_secret_private', SECRET_ENCRYPTION_KEY: 'a'.repeat(64),
   EMAIL_ADAPTER: 'ses', AWS_REGION: 'eu-west-1', EMAIL_FROM: 'lessons@gittutor.com', EMAIL_SNS_TOPIC_ARN: 'arn:aws:sns:eu-west-1:123456789012:delivery', EMAIL_CONFIGURATION_SET: 'delivery',
-  CALENDAR_ADAPTER: 'google', GOOGLE_OAUTH_CLIENT_ID: 'client', GOOGLE_OAUTH_CLIENT_SECRET: 'private-google', GOOGLE_OAUTH_REDIRECT_URI: 'https://learn.gittutor.com/api/calendar/google/callback', GOOGLE_CALENDAR_ID: 'organizer',
   WHATSAPP_ADAPTER: 'cloud', WHATSAPP_BUSINESS_ACCOUNT_ID: '123456', WHATSAPP_PHONE_NUMBER_ID: '234567', WHATSAPP_ACCESS_TOKEN: 'private-whatsapp', WHATSAPP_APP_SECRET: 'private-app', WHATSAPP_VERIFY_TOKEN: 'private-verify', WHATSAPP_GRAPH_VERSION: 'v25.0',
   FILE_SCAN_ADAPTER: 'clamav', FILE_SCAN_URL: 'tcp://scanner.internal:3310',
 });
@@ -22,6 +24,16 @@ const clean = () => ({ environment: 'production', fixture_marker: null, fixture_
 });
 
 describe('production activation preflight', () => {
+  it('GT-1606 production startup denies missing release approval before enabling providers', async () => {
+    try {
+      for (const [key, value] of Object.entries(configured())) vi.stubEnv(key, value);
+      vi.stubEnv('NEXT_RUNTIME', 'nodejs');
+      vi.stubEnv('RELEASE_APPROVAL', undefined);
+      const { register } = await import('../../src/instrumentation');
+      await expect(register()).rejects.toThrow('Production release approval required');
+    } finally { vi.unstubAllEnvs(); }
+  });
+
   it('boots the manual WhatsApp launch without any Meta account, credentials, or Graph version', async () => {
     const template = parseEnv(await readFile('deploy/production.env.example', 'utf8'));
     expect(template.WHATSAPP_ADAPTER).toBe('manual');
@@ -40,10 +52,72 @@ describe('production activation preflight', () => {
       from: secrets.EMAIL_FROM, api_key: secrets.MAILJET_API_KEY, secret_key: secrets.MAILJET_SECRET_KEY,
     });
   });
+  it('GT-1606 binds signed release evidence and controlled provider checks to this deployment', async () => {
+    const catalog = JSON.parse(await readFile('fixtures/acceptance-cases.json', 'utf8')) as { cases: { id: string; priority: string }[] };
+    const ids = catalog.cases.filter(c => c.priority === 'P0').map(c => c.id).sort();
+    const config = parseServerConfig(configured());
+    const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+    const now = Date.now();
+    const release = {
+      version: 1, environment: 'production', commit: 'a'.repeat(40), issued_at_ms: now - 1000, expires_at_ms: now + 60000,
+      app: config.app_base_url, database: config.supabase_url,
+      adapters: { ...config.providers, request_drive: 'disabled' },
+      release: { status: 'passed', sha256: 'b'.repeat(64), required: ids.length, passed: ids.length,
+        p0_sha256: createHash('sha256').update(ids.join('\n')).digest('hex') },
+      pilots: { email: '1'.repeat(64), whatsapp: '3'.repeat(64), file_scan: '4'.repeat(64) },
+    };
+    const signed = (change: object = {}) => {
+      const payload = Buffer.from(JSON.stringify({ ...release, ...change }));
+      return { RELEASE_COMMIT: release.commit, RELEASE_APPROVAL_PUBLIC_KEY: publicKey.export({ format: 'der', type: 'spki' }).toString('base64'),
+        RELEASE_APPROVAL: payload.toString('base64'), RELEASE_APPROVAL_SIGNATURE: sign(null, payload, privateKey).toString('base64') };
+    };
+    expect(() => assertReleaseApproval(config, signed(), now)).not.toThrow();
+    const manual = parseServerConfig({ ...configured(), WHATSAPP_ADAPTER: 'manual' });
+    expect(() => assertReleaseApproval(manual, signed({ adapters: { ...release.adapters, whatsapp: 'manual' },
+      pilots: { ...release.pilots, whatsapp: undefined } }), now)).not.toThrow();
+    const drive = parseServerConfig({ ...configured(), REQUEST_DRIVE_ADAPTER: 'google', GOOGLE_OAUTH_CLIENT_ID: 'client', GOOGLE_OAUTH_CLIENT_SECRET: 'private-google' });
+    expect(() => assertReleaseApproval(drive, signed({ adapters: { ...release.adapters, request_drive: 'google' } }), now)).toThrow('Production release approval required');
+    expect(() => assertReleaseApproval(drive, signed({ adapters: { ...release.adapters, request_drive: 'google' },
+      pilots: { ...release.pilots, request_drive: '8'.repeat(64) } }), now)).not.toThrow();
+    expect(() => assertReleaseApproval(parseServerConfig({ APP_ENV: 'test' }), {}, now)).not.toThrow();
+    for (const invalid of [
+      {}, { ...signed(), RELEASE_APPROVAL_SIGNATURE: 'not-signed' },
+      { ...signed(), RELEASE_APPROVAL: signed({ issued_at_ms: now }).RELEASE_APPROVAL },
+      { ...signed(), VERCEL_GIT_COMMIT_SHA: 'c'.repeat(40) },
+      signed({ app: 'https://wrong.example' }), signed({ database: 'https://wrong.example' }),
+      signed({ calendar_id: 'another-organizer' }), signed({ pilots: { ...release.pilots, calendar: '2'.repeat(64) } }),
+      signed({ pilots: { ...release.pilots, meet_current_admitted: '7'.repeat(64) } }),
+      signed({ expires_at_ms: now }), signed({ issued_at_ms: now + 1 }),
+      signed({ release: { ...release.release, required: 1, passed: 1 } }),
+      signed({ release: { ...release.release, p0_sha256: '0'.repeat(64) } }),
+      signed({ release: { ...release.release, passed: ids.length - 1 } }), signed({ release: { ...release.release, status: 'blocked' } }),
+      signed({ adapters: { ...release.adapters, email: 'fake' } }), signed({ pilots: {} }),
+      ...Object.keys(release.pilots).map(key => signed({ pilots: { ...release.pilots, [key]: undefined } })),
+    ]) expect(() => assertReleaseApproval(config, invalid, now)).toThrow('Production release approval required');
+  });
+
+  it('GT-1606 refuses fake outbound adapters and does not approve activation on configuration alone', () => {
+    const run = (patch: Record<string, string>) => spawnSync(process.execPath,
+      ['--import', 'tsx', 'tools/production-preflight.ts', '--config-only'], {
+        env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, NODE_ENV: 'production', ...configured(), ...patch } as NodeJS.ProcessEnv, encoding: 'utf8',
+      });
+    const complete = run({});
+    expect(complete.status).toBe(0);
+    const result = JSON.parse(complete.stdout);
+    expect(result.status).toBe('configuration_valid_target_unverified');
+    expect(result.outstanding).toContain('controlled_live_provider_pilots');
+    for (const key of ['EMAIL_ADAPTER', 'WHATSAPP_ADAPTER', 'FILE_SCAN_ADAPTER']) {
+      const invalid = run({ [key]: 'fake' });
+      expect(invalid.status, key).toBe(1);
+      expect(JSON.parse(invalid.stdout)).toMatchObject({ status: 'blocked', checks: expect.arrayContaining([
+        { name: 'selected_production_adapters_configured', passed: false },
+      ]) });
+    }
+  }, 30_000);
   it('separates valid configuration from actual target/provider verification', () => {
     const report = inspectProductionConfiguration(configured());
     expect(report.every(check => check.passed)).toBe(true);
-    expect(JSON.stringify(report)).not.toMatch(/private-password|operator-secret|private-google|private-whatsapp|sb_secret_private/);
+    expect(JSON.stringify(report)).not.toMatch(/private-password|operator-secret|private-whatsapp|sb_secret_private/);
   });
   it('rejects preview origins, paths, mismatched projects and unsafe worker connections', () => {
     for (const patch of [

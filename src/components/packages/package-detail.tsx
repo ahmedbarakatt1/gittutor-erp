@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { packageWorkflowLabel } from '@/modules/packages/workflow-label';
 import { useState, type ReactNode } from 'react';
 import type { PackageSummary, PackageDetail, PackageLot, PackageMovement, PackageCoverage, PackageTransfer } from '@/modules/packages/queries';
 import { packageCopy as copy } from '@/locales/packages';
@@ -37,7 +38,7 @@ export function CustomerPackageDetail({ id }: { id: string }) {
   const { copy, paymentCopy } = textByLanguage[uiLanguage];
 
   const record = usePackageRecord<PackageDetail>(`packages/${id}`); const item = record.data;
-  return <><Link className={styles.link} href="/learn/packages">{copy.back}</Link><PackageReadState pending={!item} {...record} />{item && <div key={`${id}-${item.package.version}`}><PackageBalances item={item.package} />{item.package.charge.funding_integration_state === 'ready' && <p><Link className={styles.link} href={`/learn/payments/charges/${item.package.charge.charge_id}`}>{paymentCopy.openInstructions}</Link></p>}<PackageTerms contract={item.contract} offers={item.eligible_offers} /><PackageHistory packageId={id} /><section className={styles.section}><h2>{copy.proposals}</h2>{item.package.pending_proposals.length ? item.package.pending_proposals.map(ref => <PackageProposalReview key={ref.proposal_id} id={ref.proposal_id} learnerId={item.package.learner.learner_id} view="customer" />) : <p>{copy.noProposals}</p>}</section><CustomerCreditConversion item={item.package} /><PackageRenewal item={item.package} /><PackageTransferForm item={item.package} onSaved={record.reload} /></div>}</>;
+  return <><Link className={styles.link} href="/learn/packages">{copy.back}</Link><PackageReadState pending={!item} {...record} />{item && <div key={`${id}-${item.package.version}`}><PackageBalances item={item.package} />{packageWorkflowLabel(item) === 'renewed' && <p className={styles.notice}>{copy.renewedLabel}</p>}{item.package.charge.funding_integration_state === 'ready' && <p><Link className={styles.link} href={`/learn/payments/charges/${item.package.charge.charge_id}`}>{paymentCopy.openInstructions}</Link></p>}<PackageTerms contract={item.contract} offers={item.eligible_offers} /><PackageHistory packageId={id} /><section className={styles.section}><h2>{copy.proposals}</h2>{item.package.pending_proposals.length ? item.package.pending_proposals.map(ref => <PackageProposalReview key={ref.proposal_id} id={ref.proposal_id} learnerId={item.package.learner.learner_id} view="customer" />) : <p>{copy.noProposals}</p>}</section><CustomerCreditConversion item={item.package} /><PackageRenewal item={item.package} /><PackageTransferForm item={item.package} onSaved={record.reload} /></div>}</>;
 }
 
 function HistorySection({ title, description, children, initial = false }: { title: string; description?: string; children: ReactNode; initial?: boolean }) {

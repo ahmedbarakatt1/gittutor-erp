@@ -1,6 +1,8 @@
 {
   "Administration | Git Tutor": "الإدارة | Git Tutor",
   "Schedule lessons": "جدولة الحصص",
+  "Weekly schedule": "جدول الأسبوع",
+  "Marketing budget": "ميزانية التسويق",
   "Your students": "طلابك",
   "Review payments": "مراجعة المدفوعات",
   "Financial overview": "الملخص المالي",
@@ -1029,8 +1031,6 @@
   "This file is waiting for its safety check.": "ينتظر الملف فحص الأمان.",
   "Upload the file content before continuing.": "ارفع محتوى الملف قبل المتابعة.",
   "This operation has changed. Refresh and try again.": "تغيّرت العملية. حدّث الصفحة وأعد المحاولة.",
-  "Connect the approved calendar account again.": "أعد ربط حساب التقويم المعتمد.",
-  "Connect a calendar before provisioning meetings.": "اربط حساب تقويم قبل إنشاء غرف الاجتماعات.",
   "The time window for this action has closed. Refresh to see the available actions.": "انتهت المهلة المحددة لهذا الإجراء. حدّث الصفحة للاطلاع على الإجراءات المتاحة.",
   "Choose an eligible approved message template.": "اختر قالب رسالة معتمدًا ومناسبًا.",
   "Another change is in progress. Retry this action shortly.": "يجري تنفيذ تغيير آخر. أعد المحاولة بعد قليل.",
@@ -1149,10 +1149,5 @@
   "conversation": "محادثة",
   "whatsapp": "واتساب",
   "website": "الموقع",
-  "sms": "رسالة نصية",
-  "Meet calendar": "تقويم الحصص",
-  "Connect the calendar that hosts your session rooms. Practice rooms stay marked as simulated until a live check is recorded.": "اربط التقويم اللي هتستضيف منه حصصك. فحص غرفة التدريب بيختبر المعاينة بس؛ استضافة حصة على Google Meet محتاجة فحص فعلي.",
-  "Your meeting calendar needs attention.": "افتح تقويم الحصص وراجع حالة الربط قبل حصتك الجاية.",
-  "Meeting calendar status is unavailable.": "حالة التقويم مش ظاهرة دلوقتي.",
-  "Open meeting calendar": "افتح تقويم الحصص"
+  "sms": "رسالة نصية"
 }

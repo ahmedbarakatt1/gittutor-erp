@@ -34,7 +34,8 @@ test('Arabic sign-in opens the same authorized learner workspace with Arabic nav
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await page.locator('input[type=email]').fill(actor.email);
   await page.locator('input[type=password]').fill(actor.password);
-  await page.locator('form').filter({ has: page.locator('input[type=password]') }).getByRole('button', { name: /دخول/ }).click();
+  // The form also has a username-login switch; click only the submit action.
+  await page.locator('form').filter({ has: page.locator('input[type=password]') }).locator('button[type=submit]').click();
   await expect(page).toHaveURL(/\/learn$/);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('main h1')).toContainText(/[\u0600-\u06ff]/);

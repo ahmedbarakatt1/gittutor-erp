@@ -34,46 +34,12 @@
 .indicator[data-ready=true] { color: var(--accent); background: var(--accent); }
 .action { display: grid; gap: .35rem; justify-items: end; min-inline-size: 0; }
 .action p { color: var(--surface); text-align: end; }
-.integrationLabel {
-  display: inline-flex;
-  align-items: center;
-  padding-block: .2rem;
-  padding-inline: .55rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  font-size: .875rem;
-  font-weight: 600;
-  max-inline-size: 100%;
-}
-.room[data-integration="verified"] .integrationLabel {
-  border-color: var(--accent);
-}
 .room .action button { min-block-size: 44px; min-inline-size: 8rem; max-inline-size: 100%; }
 .room .action button:disabled { background: var(--ink); color: var(--surface); border: 1px solid var(--border); opacity: .7; cursor: default; }
-.preview, .manage, .attention {
-  background: var(--canvas);
-  color: var(--ink);
-  border-radius: var(--radius-control);
-  margin-block-start: 1rem;
-  padding-block: .85rem;
-  padding-inline: 1rem;
-}
-.attention {
-  border-inline-start: 4px solid var(--brand);
-  display: grid;
-  gap: .35rem;
-}
-.attention h3, .attention p { margin-block: 0; }
-.preview { display: grid; gap: .5rem; justify-items: start; }
-.preview h3, .preview p { margin-block: 0; }
-.preview button { min-block-size: 44px; }
-.manage summary { cursor: pointer; font-weight: 650; }
 .room form { margin-block-start: 1rem; padding: 1rem; border-radius: 12px; background: var(--surface); color: var(--ink); }
 .room form p { margin-block: 0 0.75rem; }
-.manage button:focus-visible, .manage summary:focus-visible, .preview button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @container (max-width: 32rem) {
   .body { flex-direction: column; align-items: stretch; }
   .action { justify-items: stretch; }
   .action p { text-align: start; }
-  .integrationLabel { justify-content: flex-start; }
 }

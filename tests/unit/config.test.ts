@@ -4,7 +4,7 @@ import { parseServerConfig, publicConfig } from "../../src/server/config";
 describe("configuration boundary", () => {
   it("allows isolated fake development without credentials", () => {
     const config = parseServerConfig({ APP_ENV: "development" });
-    expect(config.providers).toEqual({ email: "fake", calendar: "fake", whatsapp: "fake", file_scan: "fake", payments: "manual" });
+    expect(config.providers).toEqual({ email: "fake", whatsapp: "fake", file_scan: "fake", payments: "manual" });
   });
   it("public projection contains only browser identity configuration", () => {
     const config = parseServerConfig({ APP_ENV: "test", SUPABASE_SECRET_KEY: "secret-do-not-serialize", WORKER_DATABASE_URL: "postgres://private", SECRET_ENCRYPTION_KEY: "a".repeat(64) });
@@ -42,16 +42,20 @@ describe("configuration boundary", () => {
     expect(() => parseServerConfig({ NODE_ENV: "production" })).toThrow(/APP_ENV/);
   });
   it("validates complete live configuration without exposing secrets", () => {
-    expect(() => parseServerConfig({ APP_ENV: "production", EMAIL_ADAPTER: "ses", CALENDAR_ADAPTER: "google", WHATSAPP_ADAPTER: "cloud", FILE_SCAN_ADAPTER: "clamav" })).toThrow();
+    expect(() => parseServerConfig({ APP_ENV: "production", EMAIL_ADAPTER: "ses", WHATSAPP_ADAPTER: "cloud", FILE_SCAN_ADAPTER: "clamav" })).toThrow();
   });
-  it('allows Google organizers to use their account-specific primary calendars without a shared calendar ID', () => {
+  it('configures request Drive OAuth from the app origin without a calendar provider', () => {
     const settings = {
-      APP_ENV: 'test', CALENDAR_ADAPTER: 'google', SECRET_ENCRYPTION_KEY: 'a'.repeat(64),
+      APP_ENV: 'test', REQUEST_DRIVE_ADAPTER: 'google', SECRET_ENCRYPTION_KEY: 'a'.repeat(64),
+      APP_BASE_URL: 'http://localhost:3000',
       GOOGLE_OAUTH_CLIENT_ID: 'synthetic', GOOGLE_OAUTH_CLIENT_SECRET: 'synthetic',
-      GOOGLE_OAUTH_REDIRECT_URI: 'http://localhost:3000/api/calendar/google/callback',
     };
-    expect(parseServerConfig(settings).google?.calendar_id).toBe('primary');
-    expect(parseServerConfig({ ...settings, GOOGLE_CALENDAR_ID: 'legacy@example.test' }).google?.calendar_id).toBe('legacy@example.test');
+    const config = parseServerConfig(settings);
+    expect(config.providers).toEqual({ email: 'fake', whatsapp: 'fake', file_scan: 'fake', payments: 'manual' });
+    expect(config.google).toBeNull();
+    expect(config.request_drive).toEqual({
+      client_id: 'synthetic', client_secret: 'synthetic', redirect_uri: 'http://localhost:3000/api/drive/google/callback',
+    });
   });
   it('requires complete server-only settings for Resend and leaves fake and SES settings independent', () => {
     const resend = {
@@ -91,11 +95,6 @@ describe("configuration boundary", () => {
       EMAIL_FROM: 'lessons@example.test',
       RESEND_API_KEY: 're_synthetic_send_only_key',
       RESEND_WEBHOOK_SECRET: `whsec_${Buffer.alloc(32, 1).toString('base64')}`,
-      CALENDAR_ADAPTER: 'google',
-      GOOGLE_OAUTH_CLIENT_ID: 'synthetic',
-      GOOGLE_OAUTH_CLIENT_SECRET: 'synthetic',
-      GOOGLE_OAUTH_REDIRECT_URI: 'https://tutor.example.test/api/calendar/google/callback',
-      GOOGLE_CALENDAR_ID: 'synthetic',
       WHATSAPP_ADAPTER: 'cloud',
       WHATSAPP_BUSINESS_ACCOUNT_ID: 'synthetic',
       WHATSAPP_PHONE_NUMBER_ID: 'synthetic',

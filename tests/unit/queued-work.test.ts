@@ -7,7 +7,7 @@ vi.mock('../../src/server/database', () => ({ createDatabasePool: () => ({query:
 vi.mock('../../src/server/config', () => ({ parseServerConfig: () => ({providers:{file_scan:'clamav'}}) }));
 vi.mock('../../src/server/providers/sandbox-clamav', () => ({ createSandboxClamavScanAdapter: () => ({}) }));
 vi.mock('../../src/worker/handlers', () => ({ createWorkerHandlers: () => ({
-  channelMode: 'manual', handlers: { 'files.scan': jobs.handler, 'calendar.sync': jobs.handler },
+  channelMode: 'manual', handlers: { 'files.scan': jobs.handler, 'notifications.send': jobs.handler },
 }) }));
 vi.mock('../../src/worker/claims', () => ({ claimWorkerJobs: jobs.claim }));
 vi.mock('../../src/worker/execute', () => ({ executeLeasedJob: jobs.run }));
@@ -22,9 +22,9 @@ it('claims one scan with time for an isolated sandbox and retains the failed out
 });
 
 it('stops a backlog at the invocation budget without preclaiming more work', async () => {
-  jobs.claim.mockResolvedValue([{id:'calendar'}]);
+  jobs.claim.mockResolvedValue([{id:'notice'}]);
   jobs.run.mockResolvedValue('completed');
-  expect(await drainQueuedWork('calendar.sync')).toEqual({processed:16,completed:16});
+  expect(await drainQueuedWork('notifications.send')).toEqual({processed:16,completed:16});
   expect(jobs.claim).toHaveBeenCalledTimes(16);
 });
 

@@ -100,7 +100,6 @@ export function parseServerConfig(raw: Env) {
   const isolated = environment === "development" || environment === "test";
   const providers = {
     email: choice(raw.EMAIL_ADAPTER, ["fake", "ses", "resend", "gmail", "mailjet"], "fake", "EMAIL_ADAPTER"),
-    calendar: choice(raw.CALENDAR_ADAPTER, ["fake", "google"], "fake", "CALENDAR_ADAPTER"),
     whatsapp: whatsAppMode(raw.WHATSAPP_ADAPTER),
     file_scan: choice(raw.FILE_SCAN_ADAPTER, ["fake", "clamav"], "fake", "FILE_SCAN_ADAPTER"),
     payments: choice(raw.PAYMENT_RECONCILIATION_ADAPTER, ["manual"], "manual", "PAYMENT_RECONCILIATION_ADAPTER"),
@@ -117,8 +116,7 @@ export function parseServerConfig(raw: Env) {
   if (providers.email === "resend") required.push("EMAIL_FROM", "RESEND_API_KEY", "RESEND_WEBHOOK_SECRET");
   if (providers.email === "gmail") required.push("GMAIL_SMTP_USER", "GMAIL_APP_PASSWORD");
   if (providers.email === "mailjet") required.push("EMAIL_FROM", "MAILJET_API_KEY", "MAILJET_SECRET_KEY");
-  if (providers.calendar === "google" || requestDriveMode === 'google') required.push("GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "SECRET_ENCRYPTION_KEY");
-  if (providers.calendar === "google") required.push("GOOGLE_OAUTH_REDIRECT_URI");
+  if (requestDriveMode === 'google') required.push("GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "SECRET_ENCRYPTION_KEY");
   if (providers.whatsapp === "cloud") required.push("WHATSAPP_BUSINESS_ACCOUNT_ID", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN");
   if (providers.file_scan === "clamav") required.push("FILE_SCAN_URL");
   const missing = required.filter(key => !raw[key]?.trim());
@@ -129,13 +127,8 @@ export function parseServerConfig(raw: Env) {
     client_id: raw.GOOGLE_OAUTH_CLIENT_ID!.trim(), client_secret: raw.GOOGLE_OAUTH_CLIENT_SECRET!.trim(),
     redirect_uri: new URL('/api/drive/google/callback', appBaseUrl).href,
   } : null;
-  const google = providers.calendar === 'google' ? {
-    client_id: raw.GOOGLE_OAUTH_CLIENT_ID!.trim(), client_secret: raw.GOOGLE_OAUTH_CLIENT_SECRET!.trim(),
-    redirect_uri: absoluteUrl(raw.GOOGLE_OAUTH_REDIRECT_URI!.trim(), 'GOOGLE_OAUTH_REDIRECT_URI', !isolated), calendar_id: raw.GOOGLE_CALENDAR_ID?.trim() || 'primary',
-  } : null;
   const email = providers.email === 'ses' ? { region: raw.AWS_REGION!.trim(), from: raw.EMAIL_FROM!.trim(), topic_arn: raw.EMAIL_SNS_TOPIC_ARN!.trim(), configuration_set: raw.EMAIL_CONFIGURATION_SET!.trim() } : null;
   if (email && (!/^[a-z]{2}(?:-[a-z]+)+-\d$/.test(email.region) || !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(email.from) || !new RegExp(`^arn:aws:sns:${email.region}:\\d{12}:[A-Za-z0-9_-]{1,256}$`).test(email.topic_arn) || !/^[A-Za-z0-9_-]{1,64}$/.test(email.configuration_set))) throw new Error('Invalid email configuration');
-  if (google && (new URL(google.redirect_uri).origin !== new URL(appBaseUrl).origin || new URL(google.redirect_uri).pathname !== '/api/calendar/google/callback' || new URL(google.redirect_uri).search || new URL(google.redirect_uri).hash)) throw new Error('Invalid configuration: GOOGLE_OAUTH_REDIRECT_URI');
   return {
     environment, isolated, providers,
     app_base_url: appBaseUrl,
@@ -146,7 +139,8 @@ export function parseServerConfig(raw: Env) {
     secret_encryption_key: encryption.key,
     secret_encryption_key_id: encryption.keyId,
     secret_encryption_previous_keys: encryption.previous,
-    google, email,
+    // Calendar OAuth is retired. This stays null so Drive configuration cannot revive it.
+    google: null, email,
     request_drive: requestDrive,
     resend: providers.email === 'resend' ? resendConfig(raw, environment) : null,
     gmail: providers.email === 'gmail' ? gmailConfig(raw) : null,

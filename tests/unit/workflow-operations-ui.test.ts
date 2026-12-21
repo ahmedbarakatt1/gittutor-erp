@@ -120,6 +120,23 @@ test('admin overview renders its scoped figures on first paint and opens records
   expect(html).not.toContain('Search records');
   expect(html).not.toContain('Loading your records');
   expect(html).not.toContain('Finance-only value');
+  expect(html).not.toContain('href="/admin/campaigns"');
+  expect(html).toContain('href="/admin/finance#marketing-budget"');
+  const balance = { ...sourceRow(10, null, 'Synthetic bank total'), source_table: 'balances' as const,
+    source_row: 10, subtitle: 'Dashboard · B10', fields: [{ key: 'amount_minor', label: 'Reported amount', value: 12345, type: 'money' as const }] };
+  response.sections[1].records.push(balance);
+  const withBalances = renderToStaticMarkup(createElement('main', null, (await AdminPage()).props.children));
+  expect(withBalances).toContain('Bank account');
+  expect(withBalances).toContain('Synthetic bank total');
+  expect(withBalances).toContain('123.45');
+  expect(withBalances).not.toContain('Finance-only value');
+  const fee = (key: string, value: number) => ({key,label:key,value,type:'money' as const});
+  response.sections.push({key:'team',title:'Team',description:'',metrics:[],records:[{...sourceRow(30,null,'Synthetic instructor 13'),source_table:'tutors',fields:[fee('tutor_rate_minor',19500)]}]});
+  response.sections.push({key:'sessions',title:'Sessions',description:'',metrics:[],records:[{...sourceRow(32,null,'Geometry'),fields:[{key:'tutor',label:'Tutor',value:'Synthetic instructor 13',type:'text'},{key:'billing',label:'Billing',value:'Package',type:'text'},fee('tutor_fee_due_minor',18000),fee('tutor_fee_paid_minor',21000),fee('tutor_fee_balance_minor',-3000)]}]});
+  const withTeam = renderToStaticMarkup(createElement('main',null,(await AdminPage()).props.children));
+  expect(withTeam).toContain('Synthetic instructor 13');
+  expect(withTeam).toContain('195.00');
+  expect(withTeam).toContain('30.00');
   expect(html.indexOf('Session activity')).toBeLessThan(html.indexOf('Daily operations'));
 
   response.sections[0].records[0].review.can_review = true;
@@ -177,13 +194,20 @@ test('a selected canonical workflow keeps workbook history closed and its contro
   expect(html).toContain('Continue current workflow');
 });
 
+test('the learner workspace refuses an owner response even when it passes owner validation', () => {
+  state.data = data('sessions', [sourceRow(1, null, 'Wrong workspace')]);
+  const html = renderToStaticMarkup(createElement(WorkflowOperationsWorkspace, { workspace: 'learn', view: 'sessions' }));
+  expect(html).toContain('Workbook records could not be loaded.');
+  expect(html).not.toContain('Wrong workspace');
+});
+
 test('customer rendering fails closed when the response contains private compensation', () => {
   const row = sourceRow(1, null, 'Restricted record');
   row.fields = [{ key: 'tutor_fee_due_minor', label: 'Private compensation must stay hidden', value: 9999, type: 'money' }];
   const response = data('sessions', [row]);
   if (response.enabled) response.role = 'customer';
   state.data = response;
-  const html = render('sessions');
+  const html = renderToStaticMarkup(createElement(WorkflowOperationsWorkspace, { workspace: 'learn', view: 'sessions' }));
   expect(html).toContain('Workbook records could not be loaded.');
   expect(html).not.toContain('Private compensation must stay hidden');
   expect(html).not.toContain('Restricted record');

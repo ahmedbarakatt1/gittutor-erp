@@ -44,7 +44,9 @@ export function StudyExample({ copy, language = 'en' }: { language?: SiteLanguag
       <button className="example-button" type="button" onClick={() => setStep(found ? 0 : step + 1)}>
         {found ? copy.reset : copy.next}
       </button>
-      <p className="example-caption">{copy.sample}</p>
+      <div className="example-progress" aria-hidden="true">
+        {frames.map((item, index) => <span key={item.middle} data-complete={index <= step} />)}
+      </div>
     </section>
   );
 }

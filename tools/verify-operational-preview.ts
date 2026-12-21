@@ -1,6 +1,6 @@
 /** Opt-in actual browser verification. Private data/artifacts stay in ignored .local. */
 import assert from 'node:assert/strict';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium, expect, type Locator, type Page } from '@playwright/test';
@@ -14,9 +14,7 @@ import { fileScanHandler } from '../src/worker/file-scan';
 import { createFakeScanAdapter } from '../src/server/providers/file-scan';
 import { claimJobs } from '../src/worker/claims';
 import { executeLeasedJob } from '../src/worker/execute';
-import { calendarHandler } from '../src/worker/calendar';
-import { createFakeCalendarAdapter } from '../src/server/providers/calendar';
-import { getOccurrenceMeeting, invokeMeetingCommandWithStatus } from '../src/modules/teaching/meetings';
+import { getOccurrenceMeeting } from '../src/modules/teaching/meetings';
 import { assertHostedOperationalTarget, type HostedOperationalTarget } from './hosted-operational-target';
 
 const hostedPreview = process.argv.includes('--hosted-preview');
@@ -160,16 +158,16 @@ try {
     assert.equal(funded.state, 'confirmed'); assert.equal(funded.occurrence.state, 'confirmed'); customerSafe(funded); progress.confirmed = true; await save();
     checks.push('browser booking, exact quote consent, private receipt upload and scan, independent fake settlement/owner review, allocation and confirmation');
     assert.equal((await adminClient.auth.signInWithPassword(manifest.actors.owner)).error, null);
-    assert.equal((await adminClient.rpc('connect_fake_calendar', { p_idempotency_key: 'operational-verification-calendar-v1' })).error, null);
     const meeting = await getOccurrenceMeeting(adminClient, slot.occurrenceId, { view: 'admin' });
-    if (hostedPreview) {
-      await expect.poll(async () => (await getOccurrenceMeeting(adminClient, slot.occurrenceId, {view:'admin'})).meeting_status, {timeout:60000}).toBe('ready');
-    } else if (meeting.meeting_status !== 'ready') {
-      const existing = (await database.query("select j.id from app_private.outbox_jobs j join app_private.domain_events e on e.id=j.event_id where j.purpose='calendar.sync' and e.aggregate_id=$1 and j.state='pending' and j.available_at<=now() order by j.created_at desc limit 1", [slot.occurrenceId])).rows[0];
-      const jobId = existing?.id || ((await invokeMeetingCommandWithStatus(adminClient, 'retry_meeting_provisioning', { p_occurrence_id: slot.occurrenceId, p_expected_version: meeting.occurrence_version, p_idempotency_key: randomUUID() })).data as { job_id: string }).job_id;
-      assert.equal(await executeLeasedJob(worker, await claim('calendar.sync', jobId), calendarHandler(worker, () => createFakeCalendarAdapter(resolve(directory, 'fake-calendar')))), 'completed');
-    }
     await tutor.goto(`/tutor/schedule?occurrence=${slot.occurrenceId}`);
+    if (meeting.meeting_status !== 'ready') {
+      await tutor.getByLabel('Session link', { exact: true }).fill('https://class.example.test/Practice');
+      await tutor.getByRole('button', { name: 'Save session link', exact: true }).click();
+      await expect(tutor.getByText('Session link saved.', { exact: true })).toBeVisible();
+    }
+    const status = await getOccurrenceMeeting(adminClient, slot.occurrenceId, { view: 'admin' });
+    assert.equal(status.meeting_status, 'ready');
+    assert.equal(status.can_join, false);
     const material = previewPdf(['Practice study material', 'This file contains no tutor compensation.']); await writeFile(resolve(directory, 'practice-material.pdf'), material);
     if (!progress.materialFileId) {
       const resources = tutor.locator('section').filter({ has: tutor.getByRole('heading', { level: 2, name: 'Class resources', exact: true }) }).last();
@@ -179,7 +177,7 @@ try {
     }
     const downloaded = await learner.request.get(`/api/v1/files/${progress.materialFileId}/content`); assert.equal(downloaded.status(), 200);
     assert.equal(createHash('sha256').update(await downloaded.body()).digest('hex'), createHash('sha256').update(material).digest('hex'));
-    checks.push('fake meeting provisioning and exact authorized study-file download');
+    checks.push('instructor-supplied session link and exact authorized study-file download');
   }
   if (!mutate && progress.confirmed) {
     const response = await learner.request.get(`/api/v1/enrollments/${progress.enrollmentId}`); assert.equal(response.status(), 200);

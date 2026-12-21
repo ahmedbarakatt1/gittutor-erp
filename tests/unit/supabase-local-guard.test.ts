@@ -1,6 +1,15 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { assertLocalSupabase, type LocalSupabase } from '../helpers/supabase';
-import { assertAllowedDefiner, assertEnvironmentFileWritable, assertMigrationMarker, assertPackageWorkerBoundary, assertPaymentWorkerBoundary, withLocalEncryptionKey } from '../../tools/supabase-local';
+import { assertAllowedDefiner, assertEnvironmentFileWritable, assertIntegrationWorkerBoundary, assertMigrationMarker, assertPackageWorkerBoundary, assertPaymentWorkerBoundary, withLocalEncryptionKey } from '../../tools/supabase-local';
+
+test('retired simulated-room checks must not be executable by the worker', () => {
+  const fn = { nspname: 'app_private', proname: 'record_simulated_room_check',
+    signature: 'app_private.record_simulated_room_check(uuid,uuid,uuid,integer,text)',
+    rolname: 'git_tutor_commands', prosecdef: true, worker: false, executors: ['git_tutor_commands'] };
+  expect(() => assertIntegrationWorkerBoundary(fn)).not.toThrow();
+  expect(() => assertIntegrationWorkerBoundary({ ...fn, worker: true, executors: [...fn.executors, 'git_tutor_worker'] }))
+    .toThrow('SUPABASE_INTEGRATION_WORKER_BOUNDARY_INVALID');
+});
 
 const config: LocalSupabase = {
   marker: 'git-tutor-supabase-local-v1', url: 'http://127.0.0.1:54321',

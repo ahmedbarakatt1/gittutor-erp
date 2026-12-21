@@ -1,4 +1,5 @@
 import { pageMetadata } from '@/server/page-metadata';
+import { z } from 'zod';
 import { requireAccount } from '@/server/auth';
 import { PortalShell } from '@/components/portal-shell';
 import { CustomerStudyFiles } from '@/components/files/materials';
@@ -17,7 +18,8 @@ export default async function StudyFilesPage({ searchParams }: { searchParams: P
   const uiLanguage = await getSiteLanguage();
   const { copy } = textByLanguage[uiLanguage];
 
-  const account = await requireAccount('student'); const { enrollment } = await searchParams;
-  const id = typeof enrollment === 'string' && /^[0-9a-f-]{36}$/i.test(enrollment) ? enrollment : undefined;
+  const { enrollment } = await searchParams;
+  const id = z.uuid().safeParse(enrollment).data;
+  const account = await requireAccount('student', id ? `/learn/files?enrollment=${id}` : '/learn/files');
   return <PortalShell kind="learn" account={account} title={copy.title} description={copy.description} activePath="/learn/files" showAccount={false}><CustomerStudyFiles initialEnrollment={id} /></PortalShell>;
 }

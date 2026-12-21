@@ -1,5 +1,6 @@
 import { pageMetadata } from '@/server/page-metadata';
 import { notFound } from 'next/navigation';
+import { z } from 'zod';
 import { requireAccount } from '@/server/auth';
 import { PortalShell } from '@/components/portal-shell';
 import { CustomerBookingDetail } from '@/components/booking/customer-bookings';
@@ -18,6 +19,8 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   const uiLanguage = await getSiteLanguage();
   const { copy } = textByLanguage[uiLanguage];
 
-  const account = await requireAccount('student'); const { id } = await params; if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const { id } = await params;
+  const account = await requireAccount('student', `/learn/bookings/${id}`);
+  if (!z.uuid().safeParse(id).success) notFound();
   return <PortalShell kind="learn" account={account} title={copy.detail} description={copy.allTimes} activePath="/learn/bookings" showAccount={false}><CustomerBookingDetail enrollmentId={id} /></PortalShell>;
 }

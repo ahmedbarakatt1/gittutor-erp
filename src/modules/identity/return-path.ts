@@ -39,13 +39,16 @@ export function customerReturnPath(value: unknown): string | undefined {
     }
     return `/learn/requests${result.size ? `?${result}` : ''}`;
   }
-  if (value === '/learn/payments' || value === '/learn/refunds' || value === '/learn/grades') return value;
+  if (['/learn/payments', '/learn/refunds', '/learn/grades', '/learn/support', '/learn/notifications', '/learn/exports'].includes(value)) return value;
+  if (value === '/learn/files') return value;
+  const files = /^\/learn\/files\?enrollment=([^&#?]+)$/.exec(value);
+  if (files) return z.uuid().safeParse(files[1]).success ? value : undefined;
   const payment = /^(\/learn\/(?:refunds|payments(?:\/(?:charges|transfers|plans|enrollment-transfer-consents))?))\/([^/?#]+)$/.exec(value);
   if (payment) return z.uuid().safeParse(payment[2]).success ? value : undefined;
-  const detail = /^\/learn\/packages\/([^/?#]+)$/.exec(value);
+  const detail = /^\/learn\/(bookings|packages)\/([^/?#]+)$/.exec(value);
   if (detail) {
-    const id = z.uuid().safeParse(detail[1]);
-    return id.success ? `/learn/packages/${id.data}` : undefined;
+    const id = z.uuid().safeParse(detail[2]);
+    return id.success ? `/learn/${detail[1]}/${id.data}` : undefined;
   }
   if (!/^\/learn\/packages(?:\?[^?#]*)?$/.test(value)) return undefined;
   const params = new URLSearchParams(value.split('?')[1] || '');

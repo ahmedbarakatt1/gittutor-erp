@@ -1,12 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 import { parseServerConfig } from "./server/config";
+import { assertReleaseApproval } from "./server/release-approval";
 import { sessionView } from "./server/session-view";
 
 export async function proxy(request: NextRequest) {
+  const settings = parseServerConfig(process.env);
+  try {
+    assertReleaseApproval(settings);
+  } catch {
+    return new NextResponse(null, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
   // The callback owns its session change. Preview reads must never refresh one.
   if (request.nextUrl.pathname === "/auth/callback") return NextResponse.next();
-  const settings = parseServerConfig(process.env);
   let response = NextResponse.next({ request });
   response.headers.set("Cache-Control", "private, no-store");
   if (!settings.supabase_url || !settings.supabase_publishable_key) return response;

@@ -10,13 +10,15 @@ test('GT-1317 a previously eligible cancellation conflicts with completion of th
   const f = await completionFixture({ packageValue: value, startsInSeconds: 20 });
   const [cancel, complete] = await Promise.all([adminDatabase(), adminDatabase()]);
   try {
-    const initial = (await f.database.query(`select o.version, e.version as seat_version, r.version as reservation_version,
+    const readReservation = async (db: typeof cancel) => (await db.query(`select o.version, o.start_at, o.end_at,
+      e.version as seat_version, r.version as reservation_version, r.expires_at as reservation_expiry,
       a.id as allocation, m.id as reserve, l.original_lot_id, l.expires_at
       from app_private.occurrences o join app_private.enrollments e on e.occurrence_id=o.id
       join app_private.package_reservations r on r.enrollment_id=e.id
       join app_private.package_reservation_allocations a on a.reservation_id=r.id
       join app_private.entitlement_movements m on m.allocation_id=a.id and m.kind='reserve'
       join app_private.package_lots l on l.id=a.lot_id where o.id=$1 and r.id=$2`, [f.occurrenceId, f.reservationId])).rows[0];
+    const initial = await readReservation(cancel);
     const original = await f.rpc('create_operation_proposal', {
       p_kind: 'cancellation_remedy', p_target_id: f.occurrenceId, p_expected_version: initial.version,
       p_requested_terms: { target_type: 'occurrence', remedy: 'package_entitlement_restoration', expires_at: f.actualStart },
@@ -77,8 +79,12 @@ test('GT-1317 a previously eligible cancellation conflicts with completion of th
     expect(beforeApproval).toMatchObject({ seat_version: initial.seat_version, reservation_version: initial.reservation_version, state: 'reserved',
       balances: { reserved_credit_quanta: 1000, reserved_value_minor: value, consumed_value_minor: 0 } });
 
+    const [releaseRead, consumeRead] = await Promise.all([readReservation(cancel), readReservation(complete)]);
+    expect(releaseRead).toEqual(consumeRead);
+    expect(releaseRead).toEqual({ ...initial, version: submitted.version });
     const completePid = await beginAuthenticatedReview(complete, token);
-    await beginAuthenticatedReview(cancel, token);
+    expect(await beginAuthenticatedReview(cancel, token)).toBe(cancelPid);
+    expect(completePid).not.toBe(cancelPid);
     const completionKey = randomUUID();
     const approved = (await complete.query('select api.approve_completion($1,$2,$3,$4,$5) as result',
       [f.occurrenceId, 1, remedies, submitted.version, completionKey])).rows[0].result;

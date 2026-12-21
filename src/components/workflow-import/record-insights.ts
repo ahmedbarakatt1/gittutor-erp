@@ -80,7 +80,7 @@ function packageProgress(rows: Row[]): WorkbookChart {
   return { key: 'progress', title: 'Package progress', caption: 'Packages grouped by reported completed and total sessions. Unknown includes missing or inconsistent counts.', total: rows.length, groups };
 }
 
-function buildCharts(view: WorkflowOperationsSection['key'], records: Row[], language: SiteLanguage): WorkbookChart[] {
+function buildCharts(view: WorkflowOperationsSection['key'], records: Row[], language: SiteLanguage, balanceKey?: string): WorkbookChart[] {
   if (view === 'overview' || view === 'sessions') {
     const sessions = records.filter(row => row.source_table === 'sessions');
     if (sessions.length) return [outcomes(sessions), activity(sessions, language)];
@@ -90,7 +90,8 @@ function buildCharts(view: WorkflowOperationsSection['key'], records: Row[], lan
     if (packages.length) return [packageProgress(packages)];
   }
   if (view === 'payments' || view === 'tutor_pay') {
-    const key = view === 'payments' ? 'student_balance_minor' : 'tutor_fee_balance_minor';
+    const key = view === 'payments' ? 'student_balance_minor' : balanceKey;
+    if (!key) return [];
     if (!records.some(row => row.fields.some(field => field.key === key && field.type === 'money'))) return [];
     const groups = groupRecords(records, { positive: 'Above zero', zero: 'Zero balance', negative: 'Below zero', missing: 'No reported value' }, row => {
       const value = sourceNumber(row, key, 'money');
@@ -104,8 +105,8 @@ function buildCharts(view: WorkflowOperationsSection['key'], records: Row[], lan
   return [];
 }
 
-export function workbookCharts(view: WorkflowOperationsSection['key'], records: Row[], language: SiteLanguage = 'en'): WorkbookChart[] {
-  const charts = buildCharts(view, records, language);
+export function workbookCharts(view: WorkflowOperationsSection['key'], records: Row[], language: SiteLanguage = 'en', balanceKey?: string): WorkbookChart[] {
+  const charts = buildCharts(view, records, language, balanceKey);
   if (language === 'en') return charts;
   return charts.map(chart => ({
     ...chart, title: staffText(language, chart.title), caption: staffText(language, chart.caption),

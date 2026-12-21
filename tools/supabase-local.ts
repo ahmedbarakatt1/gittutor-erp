@@ -104,10 +104,6 @@ const integrationWorkerSignatures: Record<string, string> = {
   ...requestDriveWorkerSignatures,
   prepare_file_content: 'uuid,uuid', record_file_object: 'uuid,uuid,uuid,jsonb', prepare_file_download: 'uuid,uuid',
   prepare_file_scan: 'uuid,uuid,uuid', finalize_file_scan: 'uuid,integer,uuid,uuid,jsonb',
-  record_simulated_room_check: 'uuid,uuid,uuid,integer,text',
-  verify_calendar_organizer: 'uuid,uuid,integer,uuid', record_calendar_organizer: 'uuid,uuid,uuid,text,text,jsonb,text,text', record_calendar_connection: 'uuid,uuid,uuid,text,text,jsonb,text', prepare_calendar_sync: 'uuid,uuid,uuid',
-  get_calendar_credentials: 'uuid,integer,uuid,uuid', finalize_calendar_sync: 'uuid,integer,uuid,integer,integer,uuid,uuid,jsonb',
-  rotate_calendar_credentials: 'uuid,integer,uuid,uuid,jsonb,text,uuid,uuid',
   route_notification_event: 'uuid,uuid', prepare_notification_delivery: 'uuid,uuid,uuid',
   finalize_notification_delivery: 'uuid,uuid,uuid,uuid,jsonb', record_email_callback: 'uuid,text,uuid,text,timestamp with time zone',
   prepare_export_render: 'uuid,uuid,uuid', finalize_export_render: 'uuid,uuid,uuid,integer,text', prepare_export_download: 'uuid,uuid,text',
@@ -117,7 +113,7 @@ export function assertIntegrationWorkerBoundary(fn: Pick<DefinerBoundary, 'prona
   const signature = integrationWorkerSignatures[fn.proname];
   if (signature !== undefined) {
     if (fn.nspname !== 'app_private' || !fn.worker || !fn.prosecdef || fn.signature !== `app_private.${fn.proname}(${signature})` || fn.rolname !== 'git_tutor_commands' || [...fn.executors].sort().join(',') !== 'git_tutor_commands,git_tutor_worker') throw new Error('SUPABASE_INTEGRATION_WORKER_BOUNDARY_INVALID');
-  } else if (fn.worker && (/^(file_|calendar_|notification_|drive_)/.test(fn.proname) || fn.proname.includes('request_drive'))) throw new Error('SUPABASE_INTEGRATION_WORKER_BOUNDARY_INVALID');
+  } else if (fn.worker && (fn.proname === 'record_simulated_room_check' || /^(file_|calendar_|notification_|drive_)/.test(fn.proname) || fn.proname.includes('request_drive'))) throw new Error('SUPABASE_INTEGRATION_WORKER_BOUNDARY_INVALID');
 }
 
 async function verifyProjectContainer() {

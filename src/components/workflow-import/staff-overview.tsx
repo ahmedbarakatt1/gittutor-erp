@@ -7,6 +7,8 @@ import { listRequestQueue } from '@/modules/requests/queries';
 import { getWorkflowOperations } from '@/modules/workflow-import/operational-queries';
 import { serverSupabase } from '@/server/supabase';
 import { OperationalWorkspace } from './operational-workspaces';
+import { ReportedDashboard } from './reported-dashboard';
+import { instructorBreakdown } from '@/modules/workflow-import/instructor-breakdown';
 import styles from './operational-workspaces.module.css';
 
 export async function loadStaffOverview(portal: 'admin' | 'service') {
@@ -21,7 +23,15 @@ export async function loadStaffOverview(portal: 'admin' | 'service') {
   const queueAction = <Link className={styles.queueAction} href={`/${portal}/requests`}>
     <span><StaffMessage text="Open request queue" /></span><small>{hint}</small>
   </Link>;
-  return { queueAction, overview: renderDashboardOverview(portal, operations, queueAction) };
+  const finance = portal === 'admin' && operations.enabled && operations.role === 'owner'
+    ? operations.sections.find(section => section.key === 'finance') : undefined;
+  const lines = finance?.records.flatMap(row => {
+    if (row.source_table !== 'balances' || row.subtitle !== `Dashboard · B${row.source_row}`) return [];
+    const field = row.fields.find(f => row.source_row >= 30 ? f.key === 'count' && f.type === 'number' : f.key === 'amount_minor' && f.type === 'money');
+    return [{ row: row.source_row, label: row.title, value: typeof field?.value === 'number' && Number.isSafeInteger(field.value) ? field.value : null }];
+  }).sort((a, b) => a.row - b.row);
+  const tutors = finance && operations.enabled ? instructorBreakdown(operations.sections) : null;
+  return { queueAction, overview: renderDashboardOverview(portal, operations, queueAction), financialDashboard: lines?.length || tutors?.rows.length ? <ReportedDashboard lines={lines ?? []} tutors={tutors} /> : null };
 }
 
 export function renderDashboardOverview(workspace: WorkbookWorkspace, operations: WorkflowOperationsData, action: ReactNode) {

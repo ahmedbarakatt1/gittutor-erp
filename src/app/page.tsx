@@ -2,9 +2,11 @@ import { LanguageSwitch } from '@/components/site-language';
 import { groupTuition, individualTuition } from '@/modules/catalog/public-tuition';
 import { formatMinorUnits } from '@/modules/shared/format';
 import { StudyExample } from '@/components/study-example';
+import { HomeNavigation } from '@/components/home-navigation';
 import { GizaAccent } from '@/components/giza-accent';
 import { getSiteLanguage } from '@/server/site-language';
 import { dashboardLabel, homeMessages } from '@/locales/ar-public';
+import { catalogCopy } from '@/locales/catalog';
 import Link from 'next/link';
 import { PublicContactLinks } from '@/components/public-contact';
 import { BrandLogo } from '@/components/brand-logo';
@@ -22,20 +24,24 @@ export default async function HomePage() {
       <LanguageSwitch workspaceHome={workspace} />
       <header className="site-header container" id="top">
         <Link className="brand-link" href={workspace || '#top'} aria-label={workspace ? dashboard : copy.brand}><BrandLogo compact /></Link>
-        <nav aria-label={copy.navigation.label}>
+        <HomeNavigation label={copy.navigation.label} menu={language === 'ar' ? 'القائمة' : 'Menu'}
+          account={<Link className="account-link" href={workspace || '/login'}>{workspace ? dashboard : copy.navigation.account}</Link>}>
           <Link href="/subjects">{copy.navigation.subjects}</Link>
           <a href="#formats">{copy.navigation.formats}</a>
           <a href="#how-it-works">{copy.navigation.how}</a>
           <a href="#questions">{copy.navigation.faq}</a>
           <Link href="/support">{language === 'ar' ? 'الدعم' : 'Support'}</Link>
-          <Link href={workspace || '/login'}>{workspace ? dashboard : copy.navigation.account}</Link>
-        </nav>
+        </HomeNavigation>
       </header>
 
       <main id="main">
         <section className="hero container" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <h1 id="hero-title">{copy.hero.title.replace(copy.hero.emphasis, '')}<span>{copy.hero.emphasis}</span></h1>
+            <h1 id="hero-title">{copy.hero.title.replace(copy.hero.emphasis, '')}<span>{copy.hero.emphasis}
+              <svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M3 16Q103 -2 297 10Q110 8 21 22" fill="none" stroke="currentColor" strokeWidth="6" />
+              </svg>
+            </span></h1>
             <p className="hero-lead">{copy.hero.lead}</p>
             <p className="hero-body">{copy.hero.body}</p>
             <div className="hero-actions">
@@ -46,7 +52,6 @@ export default async function HomePage() {
           </div>
           <div className="hero-example">
             <StudyExample language={language} copy={copy.example} />
-            <p className="example-undertext">{copy.example.title}</p>
           </div>
         </section>
 
@@ -56,10 +61,15 @@ export default async function HomePage() {
             <p>{copy.subjects.lead}</p>
           </div>
           <div className="subject-grid">
-            {copy.subjects.items.map((subject) => (
-              <article className="subject-item" key={subject.name}>
+            {copy.subjects.items.map((subject, index) => (
+              <article className="subject-item" key={subject.slug}>
                 <span className="subject-symbol" aria-hidden="true">{subject.symbol}</span>
-                <div><h3>{subject.name}</h3><p>{subject.description}</p></div>
+                <div>
+                  <h3><Link href={`/learn/requests?topic=${encodeURIComponent(catalogCopy.subjectDetails[subject.slug].title)}`}
+                    aria-describedby={`subject-${index}`}>{subject.name}</Link></h3>
+                  <p id={`subject-${index}`}>{subject.description}</p>
+                </div>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
               </article>
             ))}
           </div>

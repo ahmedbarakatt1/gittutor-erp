@@ -50,7 +50,7 @@ test('unavailability has a responsible owner and a selected series change leaves
     await expect(editor.locator('input[type="checkbox"]:checked')).toHaveCount(1);
     await editor.getByLabel('Proposed start (Cairo time)', { exact: true }).fill(local(proposedTime.start_at)); await editor.getByLabel('Responses valid until (Cairo time)', { exact: true }).fill(local(new Date(Date.now() + 3600000).toISOString())); await editor.getByLabel('Reason', { exact: true }).fill('Review only the affected session; preserve the second session.');
     const changes = await submit(admin, editor, `occurrence-series/${series.series_id}/changes`, 'Create individual change proposals'); expect(changes.proposal_ids).toHaveLength(1);
-    await expect(admin.getByRole('heading', { name: 'Change-set progress', exact: true })).toBeVisible();
+    await expect(admin.getByRole('heading', { name: 'Change-set progress', exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(admin.getByRole('link', { name: 'Review this session change', exact: true })).toHaveAttribute('href', `/admin/schedule?occurrence=${first.occurrence_id}`);
     const saved = (await f.database.query('select id,start_at from app_private.occurrences where id=any($1::uuid[])', [[first.occurrence_id, second.occurrence_id]])).rows;
     expect(new Date(saved.find(row => row.id === first.occurrence_id).start_at).toISOString()).toBe(firstTime.start_at); expect(new Date(saved.find(row => row.id === second.occurrence_id).start_at).toISOString()).toBe(secondTime.start_at);

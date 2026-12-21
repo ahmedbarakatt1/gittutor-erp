@@ -1,14 +1,14 @@
 .shell {
   min-block-size: 100svh;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
 }
 .frame {
   inline-size: min(100%, calc(64rem + 2 * var(--page-gutter)));
   margin-inline: auto;
   padding-inline: var(--page-gutter);
 }
-.header { border-block-end: 1px solid var(--border); }
+.header { border-block-end: 1px solid var(--border); background: var(--canvas); }
 .header .frame, .header nav { display: flex; align-items: center; }
 .header .frame { justify-content: space-between; gap: .5rem; padding-block: .625rem; }
 .brand { display: inline-flex; flex-shrink: 0; text-decoration: none; }
@@ -49,8 +49,10 @@
 .subjectIntro { max-inline-size: none; }
 .subjectIntro > div { grid-column: 2 / -1; }
 .subjectIntro h1 { max-inline-size: 12ch; }
+:global([lang=ar]) .subjectIntro h1 { max-inline-size: none; }
 .subjectIntro p { margin: 0; max-inline-size: 45ch; }
 .subjectIntro a { margin-block-start: .25rem; }
+.subject:focus-within, .subject:hover { background: var(--tint); }
 .subjectList { list-style: none; border-block-end: 1px solid var(--border); }
 .subject {
   position: relative;
