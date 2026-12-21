@@ -4,3 +4,6 @@ allowBuilds:
   esbuild: true
   sharp: true
   supabase: true
+overrides:
+  cross-spawn: "^7.1.2"
+  zod: "4.6.7"

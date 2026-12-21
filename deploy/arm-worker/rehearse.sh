@@ -44,10 +44,8 @@ EMAIL_ADAPTER=mailjet
 EMAIL_FROM=qa@example.invalid
 MAILJET_API_KEY=synthetic-key-only
 MAILJET_SECRET_KEY=synthetic-secret-only
-CALENDAR_ADAPTER=google
 GOOGLE_OAUTH_CLIENT_ID=synthetic
 GOOGLE_OAUTH_CLIENT_SECRET=synthetic
-GOOGLE_OAUTH_REDIRECT_URI=https://app.example.invalid/api/calendar/google/callback
 WHATSAPP_ADAPTER=manual
 PAYMENT_RECONCILIATION_ADAPTER=manual
 ENV
