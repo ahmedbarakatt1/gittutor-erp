@@ -26,6 +26,12 @@ One browser profile has one active Git Tutor identity. A successful sign-in or e
 
 An authentication change signals sibling tabs. A suspended private page hides on departure and rechecks on return. Active private tabs also check every minute, including current roles and learner scope where displayed. A mismatched or revoked view closes onto a neutral page. Retry information is scoped to the session. Account security provides global sign-out. Password changes revoke other sessions. Email-confirmation POSTs compare the submitting browser's cookie snapshot with the original form before consuming the link.
 
+### Tutor username activation
+
+Only an authenticated, active admin can reserve a `tutor.` name, inspect its state or cancel an unaccepted issuance in `/admin/access`. A name in an imported workbook is not a login. Hand each one-time code privately to the intended tutor after checking their identity. The application displays it once, hides it after two minutes, and stores only its keyed digest. It expires after 24 hours. If lost, cancel the pending issuance and generate a new one. Rotating the server signing secret invalidates unused codes. Do not put codes, passwords or invitation links in spreadsheets, logs, URLs or support tickets.
+
+At `/auth/activate-tutor` the recipient provides the name, code and a private, previously unregistered email. Valid claims atomically consume the code and queue one `identity.staff_invitation` for the tutor role only. The public receipt does not confirm eligibility. An existing account, shared inbox, missing email or unknown delivery needs admin review; do not merge identities or retry an uncertain dispatch blindly. A cancelled invitation cannot grant staff access, even if email delivery already began. It does not delete an Auth identity. The recipient confirms the email, sets their own password and explicitly accepts. No role is granted by claim alone. Recovery uses verified email. Username sign-in checks the accepted account ID, current verified address and active tutor access, rejecting admin or customer-service identities. Assigned names cannot be recycled through cancellation. Revoke roles through the existing staff controls.
+
 ## Access by workspace
 
 | Who is using the site | Records available |
@@ -51,7 +57,7 @@ Download routes recheck session, role, assignment, guardian consent and current 
 
 ## Provider adapters and configuration
 
-Define typed server-only adapters for calendar, transactional email, WhatsApp, scanning and statement reconciliation. Fake adapters deterministically emit success, pending, timeout-after-success, duplicate callback, out-of-order callback and permanent-failure scenarios. They accept synthetic identities and store local preview artifacts. Each live adapter requires its own staging verification and explicit deployment setting. External credentials never enter public DTOs, browser bundles, fixtures or logs.
+Define typed server-only adapters for transactional email, WhatsApp, scanning and statement reconciliation. Fake adapters deterministically emit success, pending, timeout-after-success, duplicate callback, out-of-order callback and permanent-failure scenarios. They accept synthetic identities and store local preview artifacts. Each live adapter requires its own staging verification and explicit deployment setting. External credentials never enter public DTOs, browser bundles, fixtures or logs.
 
 | Configuration | Purpose and allowed deployment |
 |---|---|
@@ -61,7 +67,6 @@ Define typed server-only adapters for calendar, transactional email, WhatsApp, s
 | `SUPABASE_SECRET_KEY` | Server-only Storage wrapper and controlled administrative Auth operations |
 | `SECRET_ENCRYPTION_KEY` | Encrypt provider connections and private payout identifiers, versioned rotation |
 | `EMAIL_ADAPTER` | `fake`, `ses`, `resend` or `gmail`; fake is isolated-development/test only |
-| `CALENDAR_ADAPTER` | `fake` or `google` |
 | `WHATSAPP_ADAPTER` | `manual` for the launch contact link, `fake` for isolated simulations, or `cloud` for automated Meta messaging |
 | `FILE_SCAN_ADAPTER`, `FILE_SCAN_URL` | `fake` or `clamav`, approved scanner endpoint |
 | `PAYMENT_RECONCILIATION_ADAPTER` | `manual` |
@@ -70,18 +75,15 @@ Define typed server-only adapters for calendar, transactional email, WhatsApp, s
 | `GMAIL_SMTP_USER`, `GMAIL_APP_PASSWORD` | Owner-selected consumer Gmail sender and private App Password; see [Gmail setup](GMAIL-SETUP.md) |
 | `EMAIL_FROM`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY` | Selected Mailjet sender and private API/secret pair; [Mailjet setup](MAILJET-SETUP.md) records Auth settings and remaining delivery gates |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | Optional server credential chain inputs when workload identity is unavailable |
-| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REDIRECT_URI`, `GOOGLE_CALENDAR_ID` | Shared Google web client. Each additional account grants its own primary calendar. The calendar ID is optional for legacy initial setup. |
 | `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_GRAPH_VERSION` | Cloud mode only. Live business account, send credentials, webhook verification and Graph API version |
 
 Persist refresh tokens encrypted in `provider_connections`. Verify required settings at process startup. A public/publishable Supabase key is the browser credential. Privileged keys stay server-side and user financial commands always carry the user's JWT. [Supabase SSR client configuration](https://supabase.com/docs/guides/auth/server-side/creating-a-client)
 
-## Calendar and payments
+## Session links and payments
 
-An administrator connects the approved Google organizer through OAuth state/PKCE validation and offline authorization. Request `openid`, `email` and `https://www.googleapis.com/auth/calendar.events` for the configured calendar. Store organizer identity and consent evidence. The staging pilot verifies write access, license capabilities, tutor hosting and external learner admission.
+The assigned instructor saves, replaces or removes one HTTPS link per lesson. The portal checks the current assignment or the learner’s own confirmed seat again on Join. No Calendar OAuth, event synchronization or automatic room creation. A copied link remains under the external host’s control.
 
-Use one event per occurrence, a deterministic application event ID and a stored conference request ID. Request conference data and retain `pending`, `ready` or `failed` until reconciled. Retry event insertion using the same event identity. Rescheduling updates the existing event and invalidates reminders for the earlier occurrence version. Reconcile before recreating anything after a timeout. [Google Calendar event creation](https://developers.google.com/workspace/calendar/api/guides/create-events)
-
-For group privacy, invite organizer and tutor on the shared calendar event and send each learner their own authorized portal notice. Adding learner attendees requires a separately tested configuration that suppresses peer guest visibility. A copied Meet URL remains a provider-controlled capability. Validate restricted admission and host controls against removed members and external accounts. Record a replacement link decision when access risk requires a new room. App consent revocation immediately blocks future portal retrieval and queued delivery.
+Require HTTPS without embedded credentials, check the current occurrence version on writes, and clear the link on reassignment. Return the URL only on the authorized access path, never in the public schedule or a notification.
 
 InstaPay and Vodafone Cash use manually verified receiving-account statements in the initial adapter. Preserve source files, receiving account, channel, external reference, currency, amount and settlement evidence. Reconciliation ingests candidates, then an authorized reviewer verifies settlement. Outgoing tutor payments and refunds are recorded and reconciled against independently evidenced transfers. A timeout or uncertain manual result remains `unknown` with its reservation until evidence resolves it.
 

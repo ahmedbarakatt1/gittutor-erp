@@ -1,6 +1,8 @@
 import { z } from "zod";
-export const loginInput = z.object({ email: z.email().max(254), password: z.string().min(1).max(256) }).strict();
-export const signupInput = loginInput.extend({ password: z.string().min(12).max(256) });
+import { tutorUsername } from '@/modules/identity/tutor-username';
+const emailLogin = z.object({ email: z.email().max(254), password: z.string().min(1).max(256) }).strict();
+export const loginInput = z.union([emailLogin, emailLogin.omit({ email: true }).extend({ username: tutorUsername })]);
+export const signupInput = emailLogin.extend({ password: z.string().min(12).max(256) });
 
 /** Supabase prefixes confirmation hashes created by SSR PKCE signup. Provider verifies the value. */
 export function isAuthTokenHash(value: string): boolean {
@@ -72,8 +74,6 @@ const errors: Record<string, [number, string]> = {
   SCAN_REQUIRED: [409, "This file is waiting for its safety check."],
   UPLOAD_REQUIRED: [409, "Upload the file content before continuing."],
   LEASE_LOST: [409, "This operation has changed. Refresh and try again."],
-  CALENDAR_AUTH_REQUIRED: [409, "Connect the approved calendar account again."],
-  CALENDAR_CONNECTION_REQUIRED: [409, "Connect a calendar before provisioning meetings."],
   WINDOW_CLOSED: [422, "The time window for this action has closed. Refresh to see the available actions."],
   TEMPLATE_REQUIRED: [422, "Choose an eligible approved message template."],
   RETRYABLE_CONFLICT: [503, "Another change is in progress. Retry this action shortly."],

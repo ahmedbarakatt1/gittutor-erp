@@ -108,6 +108,77 @@ test('signup email confirms the actual Auth account and retains ordinary custome
   } finally { await database.end(); }
 });
 
+test('tutor username: admin issues once, tutor verifies a private email and signs in only after acceptance', async ({ page, browser }) => {
+  test.setTimeout(100000);
+  const config = loadLocalSupabase();
+  if (!config.worker_database_url) throw new Error('LOCAL_WORKER_REQUIRED');
+  const username = `tutor.${randomUUID().slice(0, 8)}`;
+  const email = `${username}@example.test`;
+  const password = `Synthetic-${randomUUID()}!`;
+  const operator = await browser.newPage();
+  const database = await adminDatabase();
+  const worker = new Pool({ connectionString: config.worker_database_url });
+  try {
+    await operator.goto('/login');
+    await operator.getByLabel('Email address', { exact: true }).fill(config.actors.admin_a.email);
+    await operator.getByLabel('Password', { exact: true }).fill(config.actors.admin_a.password);
+    await operator.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(operator).toHaveURL(/\/admin$/);
+    await operator.goto('/admin/access');
+    await operator.getByLabel('Tutor username', { exact: true }).fill(username);
+    await operator.getByRole('button', { name: 'Check username' }).click();
+    await operator.getByRole('button', { name: 'Issue activation code' }).click();
+    const code = await operator.locator('#tutor-issued-code').innerText();
+    expect(code.length).toBe(24);
+    await operator.close();
+    await page.goto('/login');
+    await page.getByRole('link', { name: 'Activate tutor account' }).click();
+    await page.getByLabel('Tutor username', { exact: true }).fill(username.toUpperCase());
+    await page.getByLabel('Activation code').fill(code);
+    await page.getByLabel('Private email address').fill(email);
+    await page.getByRole('button', { name: 'Request invitation' }).click();
+    await expect(page.getByText(/Check your inbox/)).toBeVisible();
+    const replay = await page.request.post('/api/auth/activate-tutor', { headers: { Origin: 'http://127.0.0.1:3000' }, data: { username, code, email: `other.${email}` } });
+    expect(replay.status()).toBe(202);
+    const job = await database.query(`select j.id from app_private.outbox_jobs j join app_private.domain_events e on j.event_id=e.id
+      join app_private.staff_invitations i on i.id=e.aggregate_id where i.email=any($1) and j.purpose='identity.staff_invitation'`, [[email, `other.${email}`]]);
+    expect(job.rows).toHaveLength(1);
+    await database.query('begin');
+    const jobs = await (async () => {
+      try {
+        await database.query("select id from app_private.outbox_jobs where purpose='identity.staff_invitation' and id<>$1 for update", [job.rows[0].id]);
+        return await claimJobs(worker, 'identity.staff_invitation', 1, 60);
+      } finally { await database.query('rollback'); }
+    })();
+    expect(jobs.map(j => j.id)).toEqual([job.rows[0].id]);
+    expect(await executeLeasedJob(worker, jobs[0], staffInvitationHandler(worker))).toBe('completed');
+    await followVerification(page, await verificationLink(email, 'invite'), '/auth/set-password');
+    await page.getByLabel('Password', { exact: true }).fill(password);
+    await page.getByLabel('Confirm password', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Save password and continue', exact: true }).click();
+    const form = page.getByRole('form', { name: 'Accept staff invitation', exact: true });
+    await expect(form).toBeVisible();
+    const attempt = () => page.request.post('/api/auth/login', { headers: { Origin: 'http://127.0.0.1:3000' }, data: { username, password } });
+    expect((await attempt()).status()).toBe(401);
+    await form.getByRole('button', { name: 'Accept staff invitation', exact: true }).click();
+    await expect(form.getByRole('status')).toContainText('Staff invitation accepted');
+    const user = (await (await page.request.get('/api/v1/me')).json()).data;
+    expect(user.roles).toContain('tutor');
+    expect(user.roles).not.toContain('admin');
+    await page.context().clearCookies();
+    await page.goto('/login');
+    await page.getByRole('button', { name: 'Sign in with a username' }).click();
+    await page.getByLabel('Tutor username', { exact: true }).fill(username);
+    await page.getByLabel('Password', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page).toHaveURL(/\/tutor$/);
+    await expectSignedInAccount(page, user.account_id);
+    await database.query("update app_private.account_roles set revoked_at=now() where account_id=$1 and role='tutor'", [user.account_id]);
+    await page.context().clearCookies();
+    expect((await attempt()).status()).toBe(401);
+  } finally { await operator.close(); await worker.end(); await database.end(); }
+});
+
 test('staff recipient follows real invitation mail, sets a password and explicitly accepts before staff access', async ({ page }) => {
   test.setTimeout(60000);
   const database = await adminDatabase();

@@ -1,13 +1,16 @@
 'use client';
 import { notifySessionChange, sessionFetch } from '@/components/session-fetch';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import Link from 'next/link';
 import { publicAuth } from '@/locales/ar-public';
 import { useSiteLanguage } from '@/components/site-language';
 
 import { useHydrated } from './use-hydrated';
 import { customerReturnPath } from '@/modules/identity/return-path';
+import { tutorUsername } from '@/modules/identity/tutor-username';
 import styles from './auth.module.css';
+import entry from './auth-entry.module.css';
 
 function arabicAuthError(code?: string) {
   switch (code) {
@@ -30,13 +33,29 @@ function navigateAfterAuthentication(path: string) {
   window.location.replace(new URL(path, window.location.origin).href);
 }
 
+// Stay mounted outside the busy form so pending updates and the final recovery
+// message are announced even when the form itself goes away.
+export function AuthFeedback({ pending, receipt, children }: { pending: string; receipt?: string; children: ReactNode }) {
+  return <>
+    <p role="status" aria-atomic="true" className={receipt ? entry.receipt : entry.announcement}>
+      {receipt && <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="2" y="4" width="20" height="16" rx="3" /><path d="m3 6 9 7 9-7" />
+      </svg>}
+      {receipt || pending}
+    </p>
+    {!receipt && children}
+  </>;
+}
+
 export function AuthForm({ mode, unavailable = false, forbidden = false, returnTo }: { mode: 'login' | 'signup' | 'recover'; unavailable?: boolean; forbidden?: boolean; returnTo?: string }) {
   const language = useSiteLanguage();
   const copy = publicAuth(language);
   const hydrated = useHydrated();
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(unavailable ? copy.error.unavailable : forbidden ? copy.error.forbidden : '');
+  const [useUsername, setUseUsername] = useState(false);
+  const [requestError, setError] = useState<string>();
+  const error = requestError ?? (unavailable ? copy.error.unavailable : forbidden ? copy.error.forbidden : '');
   const [reference, setReference] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const emailRef = useRef<HTMLInputElement>(null);
@@ -48,10 +67,11 @@ export function AuthForm({ mode, unavailable = false, forbidden = false, returnT
     event.preventDefault();
     if (!hydrated || pending) return;
     const data = new FormData(event.currentTarget);
-    const email = String(data.get('email') ?? '').trim();
+    const email = String(data.get(useUsername ? 'username' : 'email') ?? '').trim();
     const password = String(data.get('password') ?? '');
     const invalid = {
-      email: !email || !emailRef.current?.validity.valid ? copy.error.invalidEmail : undefined,
+      email: useUsername ? (tutorUsername.safeParse(email).success ? undefined : language === 'ar' ? 'اكتب اسم المستخدم اللي استلمته من الإدارة.' : 'Enter the username provided by your admin.')
+        : !email || !emailRef.current?.validity.valid ? copy.error.invalidEmail : undefined,
       password: !password && mode !== 'recover' ? copy.error.requiredPassword : mode === 'signup' && password.length < 12 ? copy.error.shortPassword : undefined,
     };
     setFieldErrors(invalid);
@@ -67,11 +87,13 @@ export function AuthForm({ mode, unavailable = false, forbidden = false, returnT
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify(mode === 'recover' ? { email } : { email, password }),
+        body: JSON.stringify(mode === 'recover' ? { email } : useUsername ? { username: email, password } : { email, password }),
       });
       const result = await response.json() as ApiResult;
       if (!response.ok) {
-        setError(language === 'ar' ? arabicAuthError(result.code) : result.message || copy.error.generic);
+        setError(useUsername && result.code === 'AUTH_FAILED'
+          ? language === 'ar' ? 'راجع اسم المستخدم وكلمة المرور.' : 'Check your username and password.'
+          : language === 'ar' ? arabicAuthError(result.code) : result.message || copy.error.generic);
         setReference(result.request_id || '');
         return;
       }
@@ -96,28 +118,42 @@ export function AuthForm({ mode, unavailable = false, forbidden = false, returnT
     }
   }
 
-  if (recoveryRequested) return <p role="status">{copy.recover.received}</p>;
-  return (
-    <form className={styles.form} method="post" action={`/api/auth/${mode}`} onSubmit={submit} noValidate aria-busy={!hydrated || pending}>
+  return <AuthFeedback pending={pending ? text.pending : ''} receipt={recoveryRequested ? copy.recover.received : undefined}>
+    <form className={styles.form} method="post" action={`/api/auth/${mode}`} onSubmit={submit} noValidate
+      aria-labelledby="auth-heading" aria-describedby={error ? 'auth-description auth-error' : 'auth-description'} aria-busy={!hydrated || pending}>
       <fieldset className={styles.formFields} disabled={!hydrated || pending}>
-      <div className={styles.field}>
-        <label htmlFor="email">{copy.email}</label>
-        <input ref={emailRef} id="email" dir="ltr" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? 'email-error' : undefined} />
-        {fieldErrors.email && <p className={styles.fieldError} id="email-error" role="alert">{fieldErrors.email}</p>}
-      </div>
-      {mode !== 'recover' && <div className={styles.field}>
-        <label htmlFor="password">{copy.password}</label>
-        <div className={styles.passwordRow}>
-          <input ref={passwordRef} id="password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required minLength={mode === 'signup' ? 12 : undefined} maxLength={256} aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? 'password-error' : mode === 'signup' ? 'password-hint' : undefined} />
-          <button type="button" onClick={() => setShowPassword(!showPassword)} aria-controls="password" aria-label={showPassword ? copy.hidePassword : copy.showPassword}>{showPassword ? copy.hide : copy.show}</button>
+        <div className={styles.field}>
+          <label htmlFor="email">{useUsername ? language === 'ar' ? 'اسم المستخدم للمدرس' : 'Tutor username' : copy.email}</label>
+          <input key={String(useUsername)} ref={emailRef} id="email" dir="ltr" name={useUsername ? 'username' : 'email'} type={useUsername ? 'text' : 'email'} inputMode={useUsername ? 'text' : 'email'} autoComplete={mode === 'login' ? 'username' : 'email'} autoCapitalize="none" spellCheck={false} required aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? 'email-error' : undefined} />
+          {fieldErrors.email && <p className={styles.fieldError} id="email-error" role="alert">{fieldErrors.email}</p>}
+          {mode === 'login' && <button type="button" className={entry.switchLogin} onClick={() => {
+            setUseUsername(!useUsername); setFieldErrors({}); setError(''); setReference('');
+            if (passwordRef.current) passwordRef.current.value = '';
+            setShowPassword(false);
+            requestAnimationFrame(() => emailRef.current?.focus());
+          }}>{useUsername ? language === 'ar' ? 'الدخول بالإيميل' : 'Sign in with email' : language === 'ar' ? 'الدخول باسم المستخدم' : 'Sign in with a username'}</button>}
         </div>
-        {fieldErrors.password ? <p className={styles.fieldError} id="password-error" role="alert">{fieldErrors.password}</p> : mode === 'signup' && <p className={styles.hint} id="password-hint">{copy.passwordHint}</p>}
-      </div>}
-      {error && <div className={styles.error} role="alert"><p>{error}</p>{reference && <p className={styles.hint}>{copy.error.reference}: <span className={styles.reference}>{reference}</span></p>}</div>}
-      <button className={styles.primary} disabled={!hydrated || pending} type="submit">{pending ? text.pending : text.submit}</button>
+        {mode !== 'recover' && <div className={styles.field}>
+          <label htmlFor="password">{copy.password}</label>
+          <div className={entry.password}>
+            <input ref={passwordRef} id="password" name="password" type={showPassword ? 'text' : 'password'}
+              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} autoCorrect="off" autoCapitalize="none" spellCheck={false}
+              required minLength={mode === 'signup' ? 12 : undefined} maxLength={256} aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={fieldErrors.password ? 'password-error' : mode === 'signup' ? 'password-hint' : undefined} />
+            <button type="button" onClick={() => setShowPassword(!showPassword)} aria-controls="password" aria-label={showPassword ? copy.hidePassword : copy.showPassword}>{showPassword ? copy.hide : copy.show}</button>
+          </div>
+          {fieldErrors.password ? <p className={styles.fieldError} id="password-error" role="alert">{fieldErrors.password}</p> : mode === 'signup' && <p className={styles.hint} id="password-hint">{copy.passwordHint}</p>}
+          {mode === 'login' && <Link className={entry.recover} href="/auth/recover">{language === 'ar' ? 'نسيت كلمة المرور؟' : 'Forgot your password?'}</Link>}
+        </div>}
+        {error && <div className={styles.error} id="auth-error" role="alert">
+          <p>{error}</p>
+          {reference && <p className={styles.hint}>{copy.error.reference}: <bdi dir="ltr" className={styles.reference}>{reference}</bdi></p>}
+        </div>}
+        <button className={styles.primary} disabled={!hydrated || pending} type="submit">{pending ? text.pending : text.submit}</button>
+        {mode === 'login' && <Link className={entry.recover} href="/auth/activate-tutor">{language === 'ar' ? 'تفعيل حساب مدرس' : 'Activate tutor account'}</Link>}
       </fieldset>
     </form>
-  );
+  </AuthFeedback>;
 }
 
 export function SignOutButton() {
@@ -170,12 +206,23 @@ export function SetPasswordForm({ staffInvitationId }: { staffInvitationId?: str
     } catch { setError(copy.error.network); }
     finally { setPending(false); }
   }
-  return <form className={styles.form} method="post" action="/api/auth/password" onSubmit={submit} aria-busy={!hydrated || pending}>
-    <fieldset className={styles.formFields} disabled={!hydrated || pending}>
-    <div className={styles.field}><label htmlFor="new-password">{copy.password}</label><input id="new-password" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={256} required aria-describedby="new-password-hint" /><p id="new-password-hint" className={styles.hint}>{copy.passwordHint}</p></div>
-    <div className={styles.field}><label htmlFor="confirm-password">{copy.passwordSetup.confirm}</label><input ref={confirmation} id="confirm-password" name="confirmation" type="password" autoComplete="new-password" minLength={12} maxLength={256} required aria-invalid={mismatch} aria-describedby={mismatch ? 'confirmation-error' : undefined} />{mismatch && <p id="confirmation-error" className={styles.fieldError} role="alert">{copy.passwordSetup.mismatch}</p>}</div>
-    {error && <p className={styles.error} role="alert">{error}</p>}
-    <button type="submit" className={styles.primary} disabled={!hydrated || pending}>{pending ? copy.passwordSetup.pending : copy.passwordSetup.submit}</button>
-    </fieldset>
-  </form>;
+  return <AuthFeedback pending={pending ? copy.passwordSetup.pending : ''}>
+    <form className={styles.form} method="post" action="/api/auth/password" onSubmit={submit} aria-busy={!hydrated || pending}>
+      <fieldset className={styles.formFields} disabled={!hydrated || pending}>
+        <div className={styles.field}>
+          <label htmlFor="new-password">{copy.password}</label>
+          <input id="new-password" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={256} required aria-describedby="new-password-hint" />
+          <p id="new-password-hint" className={styles.hint}>{copy.passwordHint}</p>
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="confirm-password">{copy.passwordSetup.confirm}</label>
+          <input ref={confirmation} id="confirm-password" name="confirmation" type="password" autoComplete="new-password" minLength={12} maxLength={256} required
+            aria-invalid={mismatch} aria-describedby={mismatch ? 'confirmation-error' : 'new-password-hint'} />
+          {mismatch && <p id="confirmation-error" className={styles.fieldError} role="alert">{copy.passwordSetup.mismatch}</p>}
+        </div>
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        <button type="submit" className={styles.primary} disabled={!hydrated || pending}>{pending ? copy.passwordSetup.pending : copy.passwordSetup.submit}</button>
+      </fieldset>
+    </form>
+  </AuthFeedback>;
 }
