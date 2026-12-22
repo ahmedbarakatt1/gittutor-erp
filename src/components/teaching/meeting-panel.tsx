@@ -1,5 +1,6 @@
 'use client';
 import { sessionFetch } from '@/components/session-fetch';
+import { meetingViewSchema } from '@/modules/teaching/meetings';
 import { isSessionLink } from '@/modules/teaching/session-link';
 
 import { useEffect, useState } from 'react';
@@ -69,15 +70,31 @@ export function MeetingPanel({ occurrenceId, learnerId, view = 'customer', displ
   const { copy } = textByLanguage[uiLanguage];
 
   const query = `view=${view}${learnerId ? `&learner_id=${learnerId}` : ''}`, path = `occurrences/${occurrenceId}/meeting?${query}`;
-  const [record, setRecord] = useState<{ path: string; data: SessionMeetingView; received: number } | null>(() => initialData ? { path, data: initialData, received: 0 } : null), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0), [clock, setClock] = useState(0), [joining, setJoining] = useState(false), [joinError, setJoinError] = useState('');
-  const data = record?.path === path ? record.data : undefined;
+  const [record, setRecord] = useState<{ path: string; data: SessionMeetingView; received: number } | null>(() => initialData ? { path, data: initialData, received: 0 } : null), [failedPath, setFailedPath] = useState(''), [attempt, setAttempt] = useState(0), [clock, setClock] = useState(0), [joining, setJoining] = useState(false), [joinError, setJoinError] = useState('');
+  const data = record?.path === path ? record.data : undefined, failed = failedPath === path;
   useEffect(() => { const timer = setInterval(() => setClock(performance.now()), 1000); return () => clearInterval(timer); }, []);
   useEffect(() => {
     if (initialData && attempt === 0) return;
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined;
     async function load() {
-      try { const response = await sessionFetch(`/api/v1/${path}`, { cache: 'no-store', credentials: 'same-origin', signal: controller.signal }); const body = await response.json(); if (!response.ok || body.data?.occurrence_id !== occurrenceId) throw new Error('MEETING_UNAVAILABLE'); if (!controller.signal.aborted) { const received = performance.now(); setRecord({ path, data: body.data as SessionMeetingView, received }); setClock(received); setFailed(false); timer = setTimeout(load, 15000); } }
-      catch { if (!controller.signal.aborted) { setFailed(true); setRecord(null); } }
+      try {
+        const response = await sessionFetch(`/api/v1/${path}`, { cache: 'no-store', credentials: 'same-origin', signal: controller.signal });
+        if (response.status >= 500) throw new TypeError('MEETING_TEMPORARILY_UNAVAILABLE');
+        if (!response.ok) throw new Error('MEETING_UNAVAILABLE');
+        const body = await response.json();
+        const parsed = meetingViewSchema.safeParse(body?.data);
+        if (!parsed.success || parsed.data.occurrence_id !== occurrenceId) throw new Error('MEETING_UNAVAILABLE');
+        if (controller.signal.aborted) return;
+        const received = performance.now();
+        setRecord({ path, data: parsed.data, received }); setClock(received); setFailedPath('');
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        // Network failures reject with TypeError; denials, invalid bodies and session changes do not.
+        const transient = error instanceof TypeError;
+        setFailedPath(path); setRecord(current => transient && current?.path === path ? current : null);
+        if (!transient) return;
+      }
+      timer = setTimeout(load, 15000);
     }
     void load(); return () => { controller.abort(); if (timer) clearTimeout(timer); };
   }, [path, occurrenceId, attempt, initialData]);
@@ -124,11 +141,11 @@ export function MeetingPanel({ occurrenceId, learnerId, view = 'customer', displ
       </div>
       {joinError && <p role="alert" className={formStyles.error}>{joinError}</p>}
       {view === 'tutor' && !ended && <>
-        <IdentityForm action={`occurrences/${occurrenceId}/meeting/link`} submitLabel={copy.saveLink} successMessage={copy.linkSaved} resettable={false} payload={form => sessionLinkPayload(String(form.get('meet_url') ?? ''), data.occurrence_version)} onSaved={refresh}>
+        <IdentityForm disabled={failed} action={`occurrences/${occurrenceId}/meeting/link`} submitLabel={copy.saveLink} successMessage={copy.linkSaved} resettable={false} payload={form => sessionLinkPayload(String(form.get('meet_url') ?? ''), data.occurrence_version)} onSaved={refresh}>
           <p>{copy.linkHint}</p>
           <TextField name="meet_url" label={copy.linkLabel} type="url" maxLength={2048} />
         </IdentityForm>
-        <IdentityForm action={`occurrences/${occurrenceId}/meeting/link`} submitLabel={copy.clearLink} successMessage={copy.linkCleared} resettable={false} payload={() => clearSessionLinkPayload(data.occurrence_version)} onSaved={refresh}>
+        <IdentityForm disabled={failed} action={`occurrences/${occurrenceId}/meeting/link`} submitLabel={copy.clearLink} successMessage={copy.linkCleared} resettable={false} payload={() => clearSessionLinkPayload(data.occurrence_version)} onSaved={refresh}>
           {null}
         </IdentityForm>
       </>}

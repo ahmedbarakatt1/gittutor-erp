@@ -87,6 +87,55 @@ test('a tutor opens a lesson from the Cairo calendar and both participants join 
   } finally { await tutor.close(); await learner.close(); await f.close(); }
 });
 
+test('meeting polling keeps a pasted draft through transient failures and clears it when access is denied', async ({ browser }, info) => {
+  test.setTimeout(180000);
+  const f = await tutorCalendarFixture();
+  const context = await browser.newContext({ baseURL, viewport: info.project.use.viewport });
+  try {
+    const [seat] = f.tutors, p = await context.newPage();
+    await signIn(p, seat.actor);
+    let mode: 'live' | 'unavailable' | 'offline' | 'denied' = 'live', denials = 0;
+    await p.route(url => url.pathname === `/api/v1/occurrences/${seat.occurrenceId}/meeting`, route => {
+      if (mode === 'live') return route.continue();
+      if (mode === 'offline') return route.abort('connectionfailed');
+      if (mode === 'denied') denials += 1;
+      return route.fulfill({ status: mode === 'denied' ? 403 : 503, json: { error: { code: 'SYNTHETIC_FAILURE' } } });
+    });
+    await p.clock.install();
+    await p.goto(`/tutor/schedule?occurrence=${seat.occurrenceId}`);
+    const room = p.getByRole('region', { name: 'Session meeting', exact: true });
+    const link = room.getByLabel('Session link', { exact: true });
+    const save = room.getByRole('button', { name: 'Save session link', exact: true });
+    const remove = room.getByRole('button', { name: 'Remove link', exact: true });
+    const alert = room.getByRole('alert').filter({ hasText: 'Session meeting details are unavailable.' });
+    const draft = 'https://session.example.test/Draft/AbC?Code=KeepCase#Section';
+    await link.fill(draft);
+    for (const failure of ['unavailable', 'offline'] as const) {
+      mode = failure;
+      await p.clock.runFor(15000);
+      await expect(alert).toBeVisible();
+      await expect(link).toHaveValue(draft);
+      await expect(save).toBeDisabled();
+      await expect(remove).toBeDisabled();
+      mode = 'live';
+      await p.clock.runFor(15000);
+      await expect(alert).toHaveCount(0);
+      await expect(link).toHaveValue(draft);
+      await expect(save).toBeEnabled();
+      await expect(remove).toBeEnabled();
+    }
+    mode = 'denied';
+    await p.clock.runFor(15000);
+    await expect(alert).toBeVisible();
+    await expect(link).toHaveCount(0);
+    await expect(save).toHaveCount(0);
+    const settled = denials;
+    expect(settled).toBeGreaterThan(0);
+    await p.clock.runFor(30000);
+    expect(denials).toBe(settled);
+  } finally { await context.close(); await f.close(); }
+});
+
 test('independent tutor timetables and learner joins across reassignment', async ({ browser }, info) => {
   test.setTimeout(180000);
   const f = await tutorCalendarFixture(), contexts: BrowserContext[] = [], tutors: Page[] = [], learners: Page[] = [];
