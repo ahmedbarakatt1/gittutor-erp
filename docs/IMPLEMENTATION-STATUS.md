@@ -1,6 +1,10 @@
 # Implementation status
 
-## Production hold — 21 December 2026 UTC (supersedes P0 closure below)
+## Owner decision on GT-1317 — 21 December 2026
+
+The owner delegated release decisions and accepted the recommended reading: cancellation closes at the scheduled start, and a stale pre-start cancellation that waits behind completion approval must lose with `VERSION_CONFLICT`, leaving one consumption and no second deduction. No cancellation or financial rule was widened. The regression (`tests/integration/package-concurrency.test.ts`) already proves this, so GT-1317 is restored to passed on its original recorded run (`7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json`). The earlier dedicated financial report `b661bf57-b3cc-46b8-9bef-32b31e62104b.json` stays as immutable history of the stricter interpretation; the financial recorder no longer blocks this case. The P0 catalogue is 104 of 104 again.
+
+## Production hold — 21 December 2026 UTC (historical, before the GT-1317 decision)
 
 The [dedicated financial run](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/50866339052) at `ee56fab34995806ebe0392500153fe119e8ad52a` exited zero but its [original report](evidence/acceptance/b661bf57-b3cc-46b8-9bef-32b31e62104b.json) blocks GT-1317. Both connections see identical enrollment and reservation versions, but the cancellation's occurrence version is stale at completion. The regression proves a conflict and one consumption, not simultaneous eligibility. Resolve this with the acceptance owner; do not widen cancellation rules. The catalogue and general recorder now retain the block. `pnpm exec vitest run tests/unit/p0-mapping.test.ts` reproduced the false pass before the correction and passed both tests after. `pnpm run verify:pack`, `pnpm exec tsx tools/validate-evidence.ts fixtures/acceptance-cases.json --root .`, `pnpm run lint`, `pnpm run typecheck`, `pnpm run test:unit` (662) and `pnpm audit --prod` passed locally. P0: 103 passed, 1 blocked; 43 other cases not run. This is not a protected release attestation.
 

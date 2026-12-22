@@ -37,6 +37,6 @@ test('the signer refuses while any P0 case is not passed and for fake providers 
   expect(() => buildApproval({ ...inputs, rootDir: '.', manifest: blocked })).toThrow(/P0 not passed|GT-1317/);
   expect(() => composeApproval({ ...inputs, p0Passed: 104, adapters: { ...adapters, email: 'fake' } })).toThrow('Fake providers');
   expect(() => composeApproval({ ...inputs, p0Passed: 104, hours: 500 })).toThrow('between 1 and 168');
-  // The committed catalogue itself must also be refused while any P0 case is unresolved.
-  expect(() => assertReleasable(catalogue, '.')).toThrow(/P0 not passed/);
+  // The committed catalogue is releasable only while all 104 P0 cases hold valid evidence.
+  expect(assertReleasable(catalogue, '.')).toBe(104);
 });

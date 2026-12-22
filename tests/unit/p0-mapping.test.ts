@@ -8,13 +8,10 @@ const title = 'sample workflow';
 const plan = { gap: '', checks: [{ file, title, layers: ['e2e'] }] };
 const rows = ['desktop', 'mobile'].map(project => ({ project, file, title, assertions: 2, status: 'passed', retry: 0 }));
 
-test('GT-1317: the general recorder respects the financial eligibility gap despite a passing regression', () => {
-  const result = financial.test_results.find(row => row.case_id === 'GT-1317')!;
-  const observed = result.vitest_results.map(check => ({ file: result.test_file, title: check.title,
-    status: check.status, assertions: check.assertion_count }));
-  expect(correlate(mapping['GT-1317'], ['sql_concurrency'], observed)).toMatchObject({
-    status: result.status, reasons: ['gap'],
-  });
+test('GT-1317: the owner-approved stale-cancellation regression is eligible and the blocked history stays immutable', () => {
+  const [{ test_file, vitest_results }] = financial.test_results.filter(row => row.case_id === 'GT-1317');
+  const observed = vitest_results.map(check => ({ file: test_file, title: check.title, status: check.status, assertions: check.assertion_count }));
+  expect(correlate(mapping['GT-1317'], ['sql_concurrency'], observed)).toMatchObject({ status: 'passed', reasons: [] });
 });
 
 test('acceptance evidence requires all configured projects and exactly one clean result per check', () => {

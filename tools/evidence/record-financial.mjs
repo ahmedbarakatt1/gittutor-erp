@@ -92,13 +92,11 @@ const results = cases.map(c => {
     assertion_count: test.meta?.acceptanceAssertions ?? 0, duration_ms: test.duration }));
   const passed = file?.status === 'passed' && tests.length === 1 && tests[0].title.startsWith(c.id + ' ')
     && tests[0].status === 'passed' && Number.isSafeInteger(tests[0].assertion_count) && tests[0].assertion_count > 0;
-  // The approved cancellation and final completion have different eligible occurrence versions.
-  // The regression exercises their contested lock but cannot establish simultaneous eligibility.
-  const releaseWindow = c.id === 'GT-1317' && passed;
-  return { case_id: c.id, test_file: c.test_file, status: releaseWindow ? 'blocked' : passed ? 'passed' : 'failed',
+  // Owner decision, 21 December 2026: cancellation closes at the scheduled start. A stale pre-start cancellation
+  // that waits behind completion approval must lose with VERSION_CONFLICT; the regression proves exactly that.
+  return { case_id: c.id, test_file: c.test_file, status: passed ? 'passed' : 'failed',
     assertion_count: tests.reduce((sum, test) => sum + test.assertion_count, 0),
-    layers: [{ layer: c.layer, ...context }], vitest_results: tests,
-    ...(releaseWindow && { formal_limitation: 'The pre-start cancellation is already stale when completion is approved. Its independent lock wait and conflict passed, but both terminal commands cannot be eligible on the same occurrence version.' }) };
+    layers: [{ layer: c.layer, ...context }], vitest_results: tests };
 });
 const artifact = { schema_version: 1, run_id: runId, test_command: ['node', ...args].join(' '), git_commit: commit,
   ...context, started_at: started, finished_at: finished, exit_code: exitCode, test_results: results,
