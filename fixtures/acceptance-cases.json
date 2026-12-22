@@ -5535,20 +5535,20 @@
         }
       },
       "implementation_status": "implemented",
-      "execution_status": "passed",
+      "execution_status": "blocked",
       "evidence_required": true,
       "execution_evidence": {
-        "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
-        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
-        "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
-        "environment": "isolated-local-supabase",
-        "started_at": "2026-12-21T02:17:37.254Z",
-        "finished_at": "2026-12-21T02:19:56.907Z",
+        "run_id": "b661bf57-b3cc-46b8-9bef-32b31e62104b",
+        "test_command": "node node_modules/vitest/vitest.mjs run --config tools/evidence/financial.config.ts --reporter=json --outputFile=.local/financial-vitest-b661bf57-b3cc-46b8-9bef-32b31e62104b.json tests/integration/package-concurrency.test.ts tests/integration/review-evidence-concurrency.test.ts tests/integration/review-authorization.test.ts tests/integration/revenue-recognition-boundaries.test.ts",
+        "git_commit": "ee56fab34995806ebe0392500153fe119e8ad52a",
+        "environment": "Marked synthetic local Supabase (API 54321, PostgreSQL 54322)",
+        "started_at": "2026-12-21T18:13:08.520Z",
+        "finished_at": "2026-12-21T18:13:33.326Z",
         "exit_code": 0,
         "provider_mode": "fake",
         "database_migration_version": "20261221000200",
-        "artifact_path": "docs/evidence/acceptance/7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json",
-        "artifact_sha256": "d9824e98ae4886ac4bb8f391e86c92dfcb2538af48647926df02e8f3ec536ab3"
+        "artifact_path": "docs/evidence/acceptance/b661bf57-b3cc-46b8-9bef-32b31e62104b.json",
+        "artifact_sha256": "68654a661524210435b653b9a13ae59ad5154292218e37b0e2d0d1219377fbda"
       }
     },
     {

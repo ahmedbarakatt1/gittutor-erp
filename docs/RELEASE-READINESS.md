@@ -1,5 +1,11 @@
 # Release readiness
 
+## Production decision, 21 December 2026 UTC — HOLD
+
+Candidate `ee56fab34995806ebe0392500153fe119e8ad52a` passed [application CI on retry](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/50717110125/attempts/2), ARM rehearsal and scanner image testing. The [financial artifact](evidence/acceptance/b661bf57-b3cc-46b8-9bef-32b31e62104b.json) still blocks GT-1317. See [verification details](IMPLEMENTATION-STATUS.md) for the local catalogue correction, which is not part of that revision. Do not sign these results.
+
+The protected production alias still serves `4f02980` (unauthenticated health request redirects). Production has 181 of 186 migrations, no published policies, pricing or offers and no enabled receiving account. No policy version is ready to advertise. A synthetic upgrade and rollback passed, not a restore of hosted data. The operator SMTP test was received once; hosted worker delivery, private file scanning/access and applicable provider pilots still need exact-release evidence. Record private/group pilot outcomes and recovery objectives, resolve GT-1317, rerun protected verification and obtain independent approval per [production activation](09-setup-release.md#production-activation). Pause legacy workers before the coordinated deployment. No production changes made.
+
 ## Local readiness decision, 20 December 2026
 
 Hold the full release. See the [current verification record](IMPLEMENTATION-STATUS.md). These are local results on synthetic data, not a verification of the hosted deployment. Recheck the environment, approved offer policies, collection accounts, private file access, provider pilots and recovery before activation. The hosted observations below are historical.

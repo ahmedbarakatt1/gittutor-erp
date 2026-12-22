@@ -569,6 +569,7 @@
     "gap": ""
   },
   "GT-1317": {
+    "gap": "The financial recorder blocks simultaneous eligibility: the cancellation is already stale at completion approval. Keep the regression separate until the acceptance interpretation is resolved.",
     "checks": [
       {
         "file": "tests/integration/package-concurrency.test.ts",

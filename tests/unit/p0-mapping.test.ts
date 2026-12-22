@@ -1,10 +1,21 @@
 import { expect, test } from 'vitest';
 import { correlate } from '../../tools/evidence/p0-match';
+import mapping from '../../tools/evidence/p0-map.json';
+import financial from '../../docs/evidence/acceptance/b661bf57-b3cc-46b8-9bef-32b31e62104b.json';
 
 const file = 'tests/e2e/sample.spec.ts';
 const title = 'sample workflow';
 const plan = { gap: '', checks: [{ file, title, layers: ['e2e'] }] };
 const rows = ['desktop', 'mobile'].map(project => ({ project, file, title, assertions: 2, status: 'passed', retry: 0 }));
+
+test('GT-1317: the general recorder respects the financial eligibility gap despite a passing regression', () => {
+  const result = financial.test_results.find(row => row.case_id === 'GT-1317')!;
+  const observed = result.vitest_results.map(check => ({ file: result.test_file, title: check.title,
+    status: check.status, assertions: check.assertion_count }));
+  expect(correlate(mapping['GT-1317'], ['sql_concurrency'], observed)).toMatchObject({
+    status: result.status, reasons: ['gap'],
+  });
+});
 
 test('acceptance evidence requires all configured projects and exactly one clean result per check', () => {
   expect(correlate(plan, ['e2e'], rows).assertion_count).toBe(4);
