@@ -93,6 +93,22 @@ Configuration preflight is not approval. `APP_ENV=production` requires independe
 3. `pilots` holds lowercase SHA-256 references for `email`, `file_scan`, plus `whatsapp` for Cloud and `request_drive` for Google Drive. The issuer must inspect the underlying evidence. Runtime verifies the attestation and its scope, not the external archive or a live provider. Never reuse test keys or put a private signing key on the server.
 4. Pin `RELEASE_APPROVAL_PUBLIC_KEY` (base64 DER SPKI) independently in trusted deployment settings. Supply `RELEASE_APPROVAL` (base64 payload), `RELEASE_APPROVAL_SIGNATURE` (base64 signature) and the trusted build revision (`VERCEL_GIT_COMMIT_SHA` or otherwise `RELEASE_COMMIT`) on both web and worker. A missing, invalid, expired or mismatched approval keeps production closed. Arrange renewal before expiry and restart with the approved bundle; roll back only to a separately authorized release. No deployment configuration is changed by these local tests.
 
+### Evidence for the offline signer
+
+Run `tools/evidence/record-p0.ts` (recovery, domain and browser) and `tools/evidence/record-financial.mjs` for the same reviewed commit in protected CI. Use fresh clean checkouts and isolated synthetic databases. Archive each run outside the checkout before running another recorder. Check every stage and every result, including repeated cases such as GT-1317. Conflicting observations block approval; never select just the passing copy.
+
+Copy the four reviewed artifacts into `docs/evidence/acceptance/` under their original run UUIDs in the verification workspace. Assemble an **unsigned** report from the root, using a new output path:
+
+```text
+pnpm exec tsx tools/evidence/assemble-release.ts <40-hex-commit> <new-report.json> <recovery-uuid> <domain-uuid> <browser-uuid> <financial-uuid>
+```
+
+The assembler checks membership (2 recovery, 92 domain, 7 browser and 4 financial), common migration and commit, and both GT-1317 observations. The financial observation supplies that one shared row in the 104-case report; the report identifies all four inputs. A rejected run requires new evidence, not changes to the original file. Keep the report outside source control.
+
+Give `tools/release-approval-sign.ts sign` an external acceptance manifest with `--report`, not a CI summary or the historical catalogue. Use the catalogue format and include each P0 ID exactly once with its required primary and supporting layers. Keep referenced test files and immutable artifacts at their recorded paths under the reviewed project root. Each referenced P0 run must record `clean_worktree: true`, have no non-passing sibling results and match `--commit`. Do not retrofit clean flags onto old reports. The signer hashes the manifest bytes it validated. The issuer still has to authenticate the CI source, review the target and confirm that the pilot records are genuine.
+
+Supply nonempty, redacted pilot files via `--email-evidence` and `--scan-evidence`. Also supply `--whatsapp-evidence` for Cloud and `--drive-evidence` for Google Drive. Neither is needed for manual WhatsApp with Drive disabled. No Google Calendar account or meeting provider integration is required. The offline approval lasts 72 hours by default; keep `--hours` between 1 and 168.
+
 ## Documentation references
 
 Use the current official documentation when implementing each adapter or framework boundary.

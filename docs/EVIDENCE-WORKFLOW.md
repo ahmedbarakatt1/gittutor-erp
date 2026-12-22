@@ -11,7 +11,13 @@ pnpm exec tsx tools/validate-evidence.ts artifacts/acceptance-results.json --roo
 
 The CLI reads without rewriting the catalogue or artifacts, prints a JSON validation report, and exits nonzero on invalid evidence. Zero passed cases is a valid unexecuted catalogue, **not** release approval. The owning milestone still requires all its in-scope cases to pass.
 
-## Local P0 runs · 20 December 2026
+## Release evidence · 22 December 2026
+
+The six blocks described below were from an earlier run. The historical catalogue now validates 104 P0 results, including the [owner decision on GT-1317](IMPLEMENTATION-STATUS.md). These results span multiple commits. The 41 P1 and two P2 cases without recorded evidence have not been promoted. A passing regression alone does not change these statuses.
+
+For a new release follow the [offline signer procedure](09-setup-release.md#evidence-for-the-offline-signer). The release-only validation option (`release: true`) additionally requires a clean checkout and no non-passing results in each referenced P0 artifact. Normal catalogue validation continues to accept historical reports. Never edit recorded runs to satisfy the stricter check.
+
+## Local P0 runs · 20 December 2026 (historical)
 
 Use a disposable synthetic stack, not the operator's database. After migrating, seeding and verifying, run `pnpm exec tsx tools/evidence/record-p0.ts recovery`, then the same command with `domain` and `browser`, serially. The last group requires the local site on port 3000. The separate opt-in guided demo is not a substitute for these tests. These runs used the working tree based on `4f02980` (not a clean checkout); the recorded Git revision is the base, not a claim of release provenance.
 

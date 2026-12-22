@@ -1,10 +1,18 @@
 # Release readiness
 
-## Production decision, 21 December 2026 UTC — HOLD
+## Candidate review, 22 December 2026 — HOLD
 
-Candidate `ee56fab34995806ebe0392500153fe119e8ad52a` passed [application CI on retry](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/50717110125/attempts/2), ARM rehearsal and scanner image testing. The [financial artifact](evidence/acceptance/b661bf57-b3cc-46b8-9bef-32b31e62104b.json) blocked GT-1317 under the stricter reading; the owner then approved the stale-cancellation interpretation (see [verification details](IMPLEMENTATION-STATUS.md) for the local catalogue correction, ). The catalogue is 104 of 104 again after that decision.
+The first missing gate is a clean, protected run on the final reviewed revision. [Application CI](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/50945591833) and [worker rehearsal](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/50945591785) passed on `7146c8b`, **before** the local changes. The dedicated financial run is a separate requirement. The 104 historical P0 passes span four commits and cannot authorize this release. Generate the [exact-build report](09-setup-release.md#evidence-for-the-offline-signer) and have the independent issuer review it alongside the real provider pilots. Do not sign the local results.
 
-The protected production alias still serves `4f02980` (unauthenticated health request redirects). Production has 181 of 186 migrations, no published policies, pricing or offers and no enabled receiving account. No policy version is ready to advertise. A synthetic upgrade and rollback passed, not a restore of hosted data. The operator SMTP test was received once; hosted worker delivery, private file scanning/access and applicable provider pilots still need exact-release evidence. Record private/group pilot outcomes and recovery objectives, resolve GT-1317, rerun protected verification and obtain independent approval per [production activation](09-setup-release.md#production-activation). Pause legacy workers before the coordinated deployment. No production changes made.
+In the candidate, the assigned instructor provides an HTTPS link. An eligible learner joins through the booking after a fresh access check. No Google Calendar or Meet setup is needed. Removing access inside Git Tutor cannot invalidate a previously copied external URL. The room host controls admission. Optional Drive file access is separate.
+
+The target has not been rechecked in this review. Before serving real customers, verify the live revision and pending migrations, a readable backup and measured restore, approved pricing and offers, a receiving account, private file scanning and delivery, and individual and group pilots. Coordinate the database, web and worker with an authorized rollback plan. See [local verification](IMPLEMENTATION-STATUS.md).
+
+## Production decision, 21 December 2026 UTC — historical
+
+Candidate `ee56fab34995806ebe0392500153fe119e8ad52a` passed [application CI on retry](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/50717110125/attempts/2), ARM rehearsal and scanner image testing. The [financial artifact](evidence/acceptance/b661bf57-b3cc-46b8-9bef-32b31e62104b.json) blocked GT-1317 under the stricter reading; the owner then approved the stale-cancellation interpretation (see [verification details](IMPLEMENTATION-STATUS.md) for the local catalogue correction). The catalogue is 104 of 104 again after that decision.
+
+The protected production alias still serves `4f02980` (unauthenticated health request redirects). Production has 181 of 186 migrations, no published policies, pricing or offers and no enabled receiving account. No policy version is ready to advertise. A synthetic upgrade and rollback passed, not a restore of hosted data. The operator SMTP test was received once; hosted worker delivery, private file scanning/access and applicable provider pilots still need exact-release evidence. Record private/group pilot outcomes and recovery objectives, rerun protected verification and obtain independent approval per [production activation](09-setup-release.md#production-activation). Pause legacy workers before the coordinated deployment. No production changes made.
 
 ## Local readiness decision, 20 December 2026
 
