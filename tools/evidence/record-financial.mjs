@@ -10,6 +10,7 @@ const repo = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const work = resolve(process.argv[2] ?? repo);
 const git = (...args) => execFileSync('git', args, { cwd: repo });
 const commit = git('rev-parse', 'HEAD').toString().trim();
+const cleanCheckout = git('status', '--porcelain').length === 0;
 const requested = process.argv[3];
 if (requested && requested !== commit) throw Error('Checkout does not match the requested evidence revision');
 const ids = ['GT-1317', 'GT-1403', 'GT-1405', 'GT-1510'];
@@ -99,6 +100,7 @@ const results = cases.map(c => {
     layers: [{ layer: c.layer, ...context }], vitest_results: tests };
 });
 const artifact = { schema_version: 1, run_id: runId, test_command: ['node', ...args].join(' '), git_commit: commit,
+  clean_worktree: cleanCheckout && git('status', '--porcelain').length === 0,
   ...context, started_at: started, finished_at: finished, exit_code: exitCode, test_results: results,
   vitest_version: JSON.parse(readFileSync(join(work, 'node_modules/vitest/package.json'), 'utf8')).version,
   vitest_report_sha256: raw ? digest(raw) : null, git_tree: git('rev-parse', commit + '^{tree}').toString().trim(),
