@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+vi.mock('server-only', () => ({}));
 import { privateGroupFixture, GROUP3_PRICE, GROUP3_DEPOSIT } from '../helpers/private-groups';
+import { reserveFutureAmendment } from '../helpers/financial-booking';
 import { loadLocalSupabase } from '../helpers/supabase';
+import { getGroupAmendment, getOperationProposal } from '../../src/modules/booking/queries';
 import { catalogFixtureIds } from '../../tools/catalog-seed';
 
 describe('private group for friends who come together', () => {
@@ -201,6 +204,82 @@ describe('private group for friends who come together', () => {
     expect(guarded).toEqual(expect.arrayContaining(linked.rows.map(row => row.id)));
     expect(guarded).not.toContain(f.learners[1]);
     expect((await find(f.learnerActors[1].email, f.students[0])).error?.message).toBe('FORBIDDEN');
+  });
+
+  const release = async (seat: { id: string; version: number }) => f.rpc('cancel_enrollment', {
+    p_enrollment_id: seat.id, p_reason: 'Did not pay the deposit', p_remedy_proposal_id: null,
+    p_expected_version: seat.version, p_idempotency_key: randomUUID(),
+  });
+
+  test('an unpaid friend is released and the others confirm a group of two', async () => {
+    const group = await acceptedGroup();
+    await f.pay(group.seatIds[0], 0);
+    await f.pay(group.seatIds[1], 1);
+    await release((await f.seats(group.occurrenceId))[2]);
+    const fee = await f.approveFee(group.occurrenceId, 2, 'amendment');
+    const proposed = await f.rpc('propose_group_amendment', {
+      p_occurrence_id: group.occurrenceId, p_add_learner_ids: [], p_remove_enrollment_ids: [], p_target_tier: 2,
+      p_fee_agreement_id: fee.fee_agreement_id, p_replacement_policy_version_id: catalogFixtureIds.group2_policy,
+      p_expires_at: new Date(Date.now() + 600_000).toISOString(), p_reason: 'Two friends continue',
+      p_expected_version: (await f.session(group.occurrenceId)).version, p_idempotency_key: randomUUID(),
+    });
+    const amendmentId = proposed.amendment_id as string;
+    for (const [client, view] of [[f.students[0], 'customer'], [f.students[1], 'customer'], [f.tutor, 'tutor']] as const) {
+      const terms = await getGroupAmendment(client, amendmentId, { view });
+      await f.rpc('accept_group_amendment', { p_amendment_id: amendmentId, p_terms_hash: terms.terms_hash, p_expected_version: terms.version, p_idempotency_key: randomUUID() }, client);
+    }
+    // Two friends pay 575 each, so the 50% deposit rises from 275 to 287.50.
+    for (const index of [0, 1]) await reserveFutureAmendment(f, amendmentId, group.seatIds[index], index, 28750 - GROUP3_DEPOSIT, await f.account());
+    const ready = await getGroupAmendment(f.admin, amendmentId, { view: 'admin' });
+    await f.rpc('commit_group_amendment', { p_amendment_id: amendmentId, p_expected_version: ready.version, p_idempotency_key: randomUUID() });
+    expect(await f.session(group.occurrenceId)).toMatchObject({ state: 'confirmed', target_tier: 2 });
+    const seats = await f.seats(group.occurrenceId);
+    expect(seats.map(seat => [seat.state, Number(seat.customer_price_minor)])).toEqual([['confirmed', 57500], ['confirmed', 57500], ['cancelled', GROUP3_PRICE]]);
+  });
+
+  test('a rescheduled private group keeps its seats until the new start', async () => {
+    const group = await acceptedGroup();
+    await f.approveFee(group.occurrenceId); // The tutor can only agree to a new time once the fee is set.
+    const before = await f.session(group.occurrenceId);
+    const later = (value: Date) => new Date(value.getTime() + 3 * 3_600_000).toISOString();
+    const start = later(before.start_at as Date), end = later(before.end_at as Date);
+    const created = await f.rpc('create_operation_proposal', {
+      p_kind: 'reschedule', p_target_id: group.occurrenceId,
+      p_requested_terms: { target_type: 'occurrence', start_at: start, end_at: end, time_zone: 'Africa/Cairo', expires_at: new Date(Date.now() + 600_000).toISOString() },
+      p_reason: 'Friends asked for a later hour', p_expected_version: before.version, p_idempotency_key: randomUUID(),
+    });
+    const proposalId = created.resource_id as string;
+    for (const [client, view] of [[f.students[0], 'customer'], [f.students[1], 'customer'], [f.students[2], 'customer'], [f.tutor, 'tutor']] as const) {
+      const terms = await getOperationProposal(client, proposalId, { view });
+      await f.rpc('accept_operation_proposal', { p_proposal_id: proposalId, p_terms_hash: terms.terms_hash, p_expected_version: terms.version, p_idempotency_key: randomUUID() }, client);
+    }
+    const review = await getOperationProposal(f.admin, proposalId, { view: 'admin' });
+    await f.rpc('approve_operation_proposal', { p_proposal_id: proposalId, p_terms_hash: review.terms_hash, p_decision: 'approved', p_reason: 'Everyone agreed', p_expected_version: review.version, p_idempotency_key: randomUUID() });
+    await f.rpc('reschedule_occurrence', {
+      p_occurrence_id: group.occurrenceId, p_start_at: start, p_end_at: end, p_time_zone: 'Africa/Cairo', p_reason: 'Commit the accepted time',
+      p_accepted_proposal_id: proposalId, p_expected_version: (await f.session(group.occurrenceId)).version, p_idempotency_key: randomUUID(),
+    });
+    const after = await f.session(group.occurrenceId);
+    expect((after.start_at as Date).toISOString()).toBe(start);
+    expect(after.confirmation_deadline_at).toEqual(after.start_at);
+    for (const seat of await f.seats(group.occurrenceId)) {
+      expect(seat.state).toBe('held');
+      expect(seat.hold_expires_at).toEqual(after.start_at);
+      expect(seat.quote_expires_at).toEqual(after.start_at);
+    }
+  });
+
+  test('nobody can transfer into a private group', async () => {
+    const { occurrence_id: privateId } = await f.create(await f.request());
+    await release((await f.seats(privateId))[2]);
+    const open = String((await f.occurrence('group')).occurrence_id);
+    const source = await f.reserve(open, 3);
+    const response = await f.students[3].rpc('create_operation_proposal', {
+      p_kind: 'reschedule', p_target_id: source.enrollment_id as string,
+      p_requested_terms: { target_type: 'enrollment', destination_occurrence_id: privateId, expires_at: new Date(Date.now() + 600_000).toISOString() },
+      p_reason: 'Join the friends', p_expected_version: source.version as number, p_idempotency_key: randomUUID(),
+    });
+    expect(response.error?.message).toBe('NOT_FOUND');
   });
 
   test('staff pick from sellable group offers and approved tutors without fee details', async () => {

@@ -405,7 +405,18 @@ end if;$n$, 1),
      $o$return app_private.booking_enrollment_dto_before_transfer(p_id)||jsonb_build_object('transfer_link',link);$o$,
      $n$return app_private.booking_enrollment_dto_before_transfer(p_id)||jsonb_build_object('transfer_link',link)
   ||coalesce((select jsonb_build_object('payment_due_at',g.payment_due_at) from app_private.enrollments e
-      join app_private.private_groups g on g.occurrence_id=e.occurrence_id where e.id=p_id and e.state='held'),'{}'::jsonb);$n$, 1)
+      join app_private.private_groups g on g.occurrence_id=e.occurrence_id where e.id=p_id and e.state='held'),'{}'::jsonb);$n$, 1),
+    -- Nobody is moved into a private group.
+    ('app_private.booking_proposal_command_before_financial_entry(text,jsonb,text)',
+     $o$select * into destination from app_private.occurrences where id=(terms->>'destination_occurrence_id')::uuid and state='forming' and start_at>now();$o$,
+     $n$select * into destination from app_private.occurrences where id=(terms->>'destination_occurrence_id')::uuid and state='forming' and start_at>now() and not app_private.is_private_group(id);$n$, 1),
+    -- A rescheduled private group keeps its seats and quotes until the new start.
+    ('app_private.booking_proposal_command_before_financial_entry(text,jsonb,text)',
+     $o$start_time,end_time,least(q.expires_at,occ.confirmation_deadline_at),false);$o$,
+     $n$start_time,end_time,case when app_private.is_private_group(occ.id) then occ.confirmation_deadline_at else least(q.expires_at,occ.confirmation_deadline_at) end,false);$n$, 1),
+    ('app_private.booking_proposal_command_before_financial_entry(text,jsonb,text)',
+     $o$hold_expires_at=case when state='held' then least(hold_expires_at,newq.expires_at) else hold_expires_at end$o$,
+     $n$hold_expires_at=case when state='held' then case when app_private.is_private_group(occ.id) then newq.expires_at else least(hold_expires_at,newq.expires_at) end else hold_expires_at end$n$, 1)
   ) as p(signature, old_text, new_text, expected)
   loop
     definition := pg_get_functiondef(patch.signature::regprocedure);
