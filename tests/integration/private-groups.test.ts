@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 import { privateGroupFixture, GROUP3_PRICE, GROUP3_DEPOSIT } from '../helpers/private-groups';
 import { reserveFutureAmendment } from '../helpers/financial-booking';
-import { loadLocalSupabase } from '../helpers/supabase';
+import { anonymousClient, loadLocalSupabase } from '../helpers/supabase';
 import { getGroupAmendment, getOperationProposal, listMyEnrollments } from '../../src/modules/booking/queries';
 import { invokePrivateGroupCommand } from '../../src/modules/private-groups/commands';
 import { findPrivateGroupLearners, getPrivateGroupOptions, listPrivateGroups } from '../../src/modules/private-groups/queries';
@@ -319,6 +319,32 @@ describe('private group for friends who come together', () => {
     expect(cancelled.status).toBe(200);
     const listedSeats = (await listMyEnrollments(f.students[0], { limit: 100 })).items;
     expect(listedSeats.length).toBeGreaterThan(0);
+  });
+
+  test('a guardian who asked for the group sees their learner seat and accepts its price', async () => {
+    const actors = loadLocalSupabase().actors;
+    const guardian = anonymousClient();
+    expect((await guardian.auth.signInWithPassword({ email: actors.guardian_a.email, password: actors.guardian_a.password })).error).toBeNull();
+    const learnerId = (await f.database.query('select id from app_private.learners where account_id=$1', [actors.learner_a.id])).rows[0].id as string;
+    const asked = await f.rpc('create_tutoring_request', {
+      p_learner_id: learnerId, p_topic: 'Limits', p_course: 'Calculus I', p_description: 'Three friends studying together',
+      p_preferred_times: 'Evenings', p_format: 'group3', p_idempotency_key: randomUUID(),
+    }, guardian);
+    await f.database.query("update app_private.tutoring_requests set state='submitted', version=version+1 where id=$1", [asked.resource_id]);
+    const times = f.interval(30);
+    const { occurrence_id: occurrenceId } = await f.create(asked.resource_id as string, {
+      p_learner_ids: [learnerId, f.learners[1], f.learners[2]], p_start_at: times.start_at, p_end_at: times.end_at,
+      p_payment_due_at: new Date(Date.parse(times.start_at) - 7_200_000).toISOString(),
+    });
+    // Narrowed to the session's own time: a seeded learner can have more upcoming seats than one page holds.
+    const listed = (await f.rpc('list_my_enrollments', { p_learner_id: learnerId, p_from: times.start_at, p_to: times.end_at, p_limit: 100 }, guardian)) as { items: Record<string, unknown>[] };
+    const seat = listed.items.find(item => (item.occurrence as { occurrence_id: string }).occurrence_id === occurrenceId)!;
+    expect(seat).toMatchObject({ deposit_minor: GROUP3_DEPOSIT, payment_due_at: expect.any(String) });
+    const quoteId = (await f.database.query('select current_quote_id from app_private.enrollments where id=$1', [seat.enrollment_id])).rows[0].current_quote_id;
+    const quote = await f.rpc('get_quote', { p_quote_id: quoteId }, guardian);
+    await f.rpc('accept_quote', { p_quote_id: quoteId, p_quote_hash: quote.quote_hash, p_expected_version: quote.version, p_idempotency_key: randomUUID() }, guardian);
+    expect((await f.database.query('select count(*)::int as n from app_private.quote_acceptances where quote_id=$1', [quoteId])).rows[0].n).toBe(1);
+    await guardian.auth.signOut({ scope: 'local' });
   });
 
   test('staff pick from sellable group offers and approved tutors without fee details', async () => {
