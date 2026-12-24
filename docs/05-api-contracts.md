@@ -72,6 +72,21 @@ The exact supplemental booking schemas, scoped projections and transactional bou
 
 T03 catalog mapping: `kind` is `booking` and commercial `scope` is `group` or `private`; deployment environment and synthetic provenance are server-owned. Pricing references in policy content resolve the same immutable pricing-bundle UUID, with compensation stored privately. A nested package contract inherits its owning policy UUID as `package_policy_version_id`; the server derives that identity and rejects a different supplied value. Draft offers may reference compatible drafts so package eligibility can name the actual offer before approval. Publication requires complete approved records and enforces environment/provenance gates. `GET /offers` adds the admin-only `list_admin_offers` projection for draft/approved record selection. The signed-in offer read accepts an exact `offer_id` filter for detail pages. Signed-out Subjects displays generic descriptions. Customer terms hashes cover customer-visible fields only.
 
+### Private groups for friends
+
+Routes under `/api/v1/private-groups`. A is admin, CS is customer service. Commands need `Idempotency-Key`; answers are `no-store`.
+
+| Route | Function, roles | Input and answer |
+|---|---|---|
+| `GET /` | `list_private_groups`, A/CS | `cursor,limit`. Forming private groups with each seat's learner name, price, acceptance, deposit, receipt and lateness, plus `fee_approved` and `change_pending`. No tutor fee or margin |
+| `GET /options` | `get_private_group_options`, A/CS | Sellable group offers and approved tutors, without fees |
+| `POST /find-learners` | `find_private_group_learners`, A/CS | `email`. Exact verified email of a learner or a guardian with booking access. A read sent as POST so the address stays out of URLs |
+| `POST /` | `create_private_group`, A/CS | `request_id,offer_id,tutor_id,start_at,end_at,learner_ids,payment_due_at`. Returns the occurrence and enrollment IDs |
+| `POST /{occurrence_id}/payment-due` | `extend_private_group_payment`, A/CS | `payment_due_at,expected_version` |
+| `POST /{occurrence_id}/cancel` | `cancel_private_group`, A | `reason,expected_version`. Refused with `CONSENT_REQUIRED` when money is held and `STATE_CONFLICT` while a receipt or a proposed change waits |
+
+While its seat is held, a learner's own booking also carries `payment_due_at` and `deposit_minor`. Removing one friend uses the existing enrollment cancellation.
+
 ### T02 onboarding read additions
 
 The onboarding commands require verified contact, subject and current relationship identities. The implementation adds authenticated, allowlisted reads so the UI can supply existing contract inputs and version checks without exposing unrelated records or requiring users to enter concurrency versions:

@@ -39,6 +39,18 @@ Commit the accepted amendment in one version-checked operation. Post linked cred
 
 Apply a tuition reduction to unpaid debt first. Excess allocated money becomes traceable customer credit pending an approved resolution. Cash refund, account credit and package restoration are distinct outcomes. Publish acceptance and allocation events only after commitment, supporting R06, R07 and R14.
 
+### Private group for friends who come together
+
+Git Tutor does not assemble open groups. Friends arrive together under an agreement with staff, and the owner approved this flow on 24 December 2026 for groups only; individual sessions are unchanged. See [the design](superpowers/specs/2026-12-24-private-friends-group-design.md).
+
+- Admin or customer service creates the group from a tutoring request: 2 to 4 active learners, as many as the offer's group size, including the request's own learner, with a payment date after now and before the start.
+- One command creates the session, a held seat and quote for each friend, the request match and one booking notice each. A failure creates nothing.
+- The session is private. Public and student lists never show it, and reserving, joining its waitlist or transferring into it is refused as not found.
+- Seats and quotes stay valid until the session starts. Nothing is cancelled or released when the payment date passes: the follow-up list marks it and staff decide.
+- The group confirms under the rule above once every friend has accepted and paid and the exact tutor fee is approved. If the start arrives first, the usual expiry applies.
+- Admin or customer service may move the payment date. Only an admin removes a friend, using the seat cancellation. The others then need the smaller-group amendment above, at the higher seat price.
+- Only an admin cancels the group, and only while no money is held and no receipt or proposed change waits. Otherwise the reviewed cancellation applies.
+
 ## 4. Holds, funding, withdrawals and no-shows
 
 An enrollment moves from `held` to `confirmed`, `expired` or `cancelled`. Store hold expiry and exclude expired holds from capacity. A settled transfer received after expiry remains recorded as money received. Rebooking requires fresh capacity and an accepted current quote.

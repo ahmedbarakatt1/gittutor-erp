@@ -1,5 +1,30 @@
 # Implementation status
 
+## Private group for friends on 24 December 2026 — local, not deployed
+
+The owner approved this flow for groups only: friends who come together are placed in one group by staff, each pays a deposit and confirms, and whoever has not paid is followed up, never cancelled automatically. Individual sessions are unchanged. See [the design](superpowers/specs/2026-12-24-private-friends-group-design.md) and [the plan](superpowers/plans/2026-12-24-private-friends-group.md).
+
+- Migration `20261224000200_private_friend_groups.sql` and `/api/v1/private-groups`.
+- Staff create the group from a session request. Admin and customer service portals have a follow-up page. A learner's booking shows the payment date and the deposit.
+- Two defects found while checking were fixed with failing tests first: an unaccepted seat read as paid, and the amount to confirm read as zero before the price was accepted.
+
+Results, on a synthetic stack rebuilt from zero (188 migrations, 255 private RLS tables, 823 function boundaries):
+
+- Unit tests (698 in 105 files), lint, typecheck, `git diff --check` and the production build passed on the final code. The build ran in the disposable copy with Turbopack's root pointed at the parent checkout.
+- Integration: 436 tests passed in the full run. Its failures were four files that need the local PostgreSQL database; they passed once it was started. The private-group file, with the guardian journey added afterwards, passed 19 of 19.
+- Browser tests: 267 passed, 2 skipped, 1 failed. The CSV export test ran before the private storage bucket existed (the app creates it on first use, the test helper does not) and passed on rerun. This run preceded a last small fix on the follow-up page; no browser test covers that page yet.
+- A walkthrough in the browser covered the request, group creation, moving the date, a friend accepting the price and an admin releasing a place, in English and Arabic. Proposing the smaller group after a release is covered by an integration test through commit; it was not clicked through on the existing change form.
+
+Limits:
+
+- Each friend needs an account, their own or through a guardian with booking access.
+- Customer service creates the group and moves the date. Removing a friend or cancelling the group is admin only. After a removal an admin approves the smaller group's fee and proposes the change on the existing screens.
+- Seats that are still unpaid when the session starts expire under the existing hold rule.
+- The deposit percentage and policy values are still drafts; local runs use the synthetic 50%.
+- Public group sessions keep their previous hold rule, so the decision about their hold minutes below still stands.
+
+Not done: the hosted migration and deployment, and everything listed as not done in the section below.
+
 ## P1 acceptance work and release checks on 24 December 2026 — HOLD
 
 Changes since `7beaf21`:
