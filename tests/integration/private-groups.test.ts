@@ -4,7 +4,9 @@ vi.mock('server-only', () => ({}));
 import { privateGroupFixture, GROUP3_PRICE, GROUP3_DEPOSIT } from '../helpers/private-groups';
 import { reserveFutureAmendment } from '../helpers/financial-booking';
 import { loadLocalSupabase } from '../helpers/supabase';
-import { getGroupAmendment, getOperationProposal } from '../../src/modules/booking/queries';
+import { getGroupAmendment, getOperationProposal, listMyEnrollments } from '../../src/modules/booking/queries';
+import { invokePrivateGroupCommand } from '../../src/modules/private-groups/commands';
+import { findPrivateGroupLearners, getPrivateGroupOptions, listPrivateGroups } from '../../src/modules/private-groups/queries';
 import { catalogFixtureIds } from '../../tools/catalog-seed';
 
 describe('private group for friends who come together', () => {
@@ -280,6 +282,34 @@ describe('private group for friends who come together', () => {
       p_reason: 'Join the friends', p_expected_version: source.version as number, p_idempotency_key: randomUUID(),
     });
     expect(response.error?.message).toBe('NOT_FOUND');
+  });
+
+  test('the API accepts what the database returns', async () => {
+    const requestId = await f.request();
+    const created = await invokePrivateGroupCommand(f.reviewer, 'create_private_group', f.groupArgs(requestId));
+    expect(created.status).toBe(201);
+    const { occurrence_id: occurrenceId } = created.data as { occurrence_id: string };
+    const page = await listPrivateGroups(f.reviewer, { limit: 100 });
+    expect(page.items.map(item => item.occurrence_id)).toContain(occurrenceId);
+    const first = await listPrivateGroups(f.reviewer, { limit: 1 });
+    expect(first.next_cursor).toBe(first.items[0].occurrence_id);
+    const second = await listPrivateGroups(f.reviewer, { limit: 1, cursor: first.next_cursor });
+    expect(second.items[0].occurrence_id).not.toBe(first.items[0].occurrence_id);
+    const options = await getPrivateGroupOptions(f.reviewer);
+    expect(options.offers.map(offer => offer.offer_id)).toContain(catalogFixtureIds.group3_offer);
+    const found = await findPrivateGroupLearners(f.reviewer, f.learnerActors[2].email);
+    expect(found.items.map(item => item.learner_id)).toEqual([f.learners[2]]);
+    const start = (await f.session(occurrenceId)).start_at as Date;
+    const extended = await invokePrivateGroupCommand(f.reviewer, 'extend_private_group_payment', {
+      p_occurrence_id: occurrenceId, p_payment_due_at: new Date(start.getTime() - 60_000).toISOString(), p_expected_version: 1, p_idempotency_key: randomUUID(),
+    });
+    expect(extended.data.version).toBe(2);
+    const cancelled = await invokePrivateGroupCommand(f.admin, 'cancel_private_group', {
+      p_occurrence_id: occurrenceId, p_reason: 'Synthetic cleanup', p_expected_version: 2, p_idempotency_key: randomUUID(),
+    });
+    expect(cancelled.status).toBe(200);
+    const listedSeats = (await listMyEnrollments(f.students[0], { limit: 100 })).items;
+    expect(listedSeats.length).toBeGreaterThan(0);
   });
 
   test('staff pick from sellable group offers and approved tutors without fee details', async () => {
