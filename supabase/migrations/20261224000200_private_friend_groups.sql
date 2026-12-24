@@ -409,8 +409,12 @@ end if;$n$, 1),
     ('app_private.booking_enrollment_dto(uuid)',
      $o$return app_private.booking_enrollment_dto_before_transfer(p_id)||jsonb_build_object('transfer_link',link);$o$,
      $n$return app_private.booking_enrollment_dto_before_transfer(p_id)||jsonb_build_object('transfer_link',link)
-  ||coalesce((select jsonb_build_object('payment_due_at',g.payment_due_at) from app_private.enrollments e
-      join app_private.private_groups g on g.occurrence_id=e.occurrence_id where e.id=p_id and e.state='held'),'{}'::jsonb);$n$, 1),
+  ||coalesce((select jsonb_build_object('payment_due_at',g.payment_due_at,
+        -- The deposit is quoted here because funding reports nothing until the price is accepted.
+        'deposit_minor',app_private.booking_deposit(q.customer_price_minor,app_private.policy_content(q.policy_version_id)))
+      from app_private.enrollments e
+      join app_private.private_groups g on g.occurrence_id=e.occurrence_id
+      join app_private.quotes q on q.id=e.current_quote_id where e.id=p_id and e.state='held'),'{}'::jsonb);$n$, 1),
     -- Nobody is moved into a private group.
     ('app_private.booking_proposal_command_before_financial_entry(text,jsonb,text)',
      $o$select * into destination from app_private.occurrences where id=(terms->>'destination_occurrence_id')::uuid and state='forming' and start_at>now();$o$,

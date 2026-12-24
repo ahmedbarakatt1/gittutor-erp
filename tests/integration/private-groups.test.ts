@@ -195,6 +195,8 @@ describe('private group for friends who come together', () => {
     const due = (await f.database.query('select payment_due_at from app_private.private_groups where occurrence_id=$1', [occurrenceId])).rows[0].payment_due_at as Date;
     const private_seat = (await mine()).find(item => (item.occurrence as { occurrence_id: string }).occurrence_id === occurrenceId)!;
     expect(Date.parse(private_seat.payment_due_at as string)).toBe(due.getTime());
+    // The amount is shown before the price is accepted, while no charge exists yet.
+    expect(private_seat.deposit_minor).toBe(GROUP3_DEPOSIT);
     for (const friend of f.learners.slice(1, 3)) expect(JSON.stringify(private_seat)).not.toContain(friend);
     const open = String((await f.occurrence('private')).occurrence_id);
     await f.reserve(open, 0);

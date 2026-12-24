@@ -8,3 +8,8 @@ export function depositReceived(funding: { integration_state: Funding['integrati
   return funding.integration_state === 'ready' && Boolean(funding.charge_id)
     && funding.additional_required_minor === 0 && funding.reconciliation_state === 'clear';
 }
+
+/** Funding cannot price a seat until a charge exists, so until then the booking's quoted deposit is shown. */
+export function amountToConfirm(funding: { required_for_confirmation_minor: number } & Partial<Pick<ReadyFunding, 'charge_id'>>, depositMinor: number | undefined) {
+  return !funding.charge_id && depositMinor !== undefined ? depositMinor : funding.required_for_confirmation_minor;
+}

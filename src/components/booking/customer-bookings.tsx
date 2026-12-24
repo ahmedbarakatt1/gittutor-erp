@@ -10,7 +10,7 @@ import { MeetingPanel } from '../teaching/meeting-panel';
 import { useState, type ReactNode } from 'react';
 import type { CustomerEnrollment, PublicOccurrence } from '@/modules/booking/queries';
 import { cairoBookingPeriod } from '@/modules/booking/scheduling';
-import { depositReceived } from '@/modules/private-groups/deposit';
+import { amountToConfirm, depositReceived } from '@/modules/private-groups/deposit';
 import { bookingCopy as copy } from '@/locales/booking';
 import { IdentityForm, TextField } from '../identity-form';
 import { usePagedRecords } from '../identity-workspaces';
@@ -212,7 +212,7 @@ function QuoteDetails({ item, pendingTransfer }: { item: CustomerEnrollment; pen
     <div className={detail.titleLine}><h2 id="quote-heading">{item.is_provisional ? copy.provisionalQuote : copy.quote}</h2>
       <strong className={detail.price}>{money(quote.customer_price_minor, 'EGP', uiLanguage)}</strong></div>
     <dl className={detail.quoteFacts}>
-      <div><dt>{copy.deposit}</dt><dd>{money(item.funding.required_for_confirmation_minor, 'EGP', uiLanguage)}</dd></div>
+      <div><dt>{copy.deposit}</dt><dd>{money(amountToConfirm(item.funding, item.deposit_minor), 'EGP', uiLanguage)}</dd></div>
       <div><dt>{copy.quoteExpires}</dt><dd><CairoTimestamp value={quote.expires_at} /></dd></div>
       {quote.accepted_at && <div><dt>{copy.accepted}</dt><dd><CairoTimestamp value={quote.accepted_at} /></dd></div>}
     </dl>
