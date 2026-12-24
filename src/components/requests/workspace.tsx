@@ -15,6 +15,7 @@ import { IdentityForm, TextField } from '../identity-form';
 import { Select, SessionTime, cairoDate } from '../booking/shared';
 import { PaymentReadState, usePaymentList } from '../payments/shared';
 import { FileUpload } from '../files/file-upload';
+import { CreatePrivateGroup, PrivateGroupCreated } from '../private-groups/create-private-group';
 import styles from './workspace.module.css';
 
 const formatNames: Record<RequestFormat, RequestPhrase> = {
@@ -125,7 +126,9 @@ function RequestDetail({ id, view, onChange }: { id: string; view: 'learn' | 'se
   const router = useRouter();
   const record = useRequestRecord(id), item = record.data;
   const reload = () => { record.reload(); onChange(); };
-  return <><PaymentReadState pending={!item} {...record} />{item && <section key={`${item.request_id}:${item.version}`}>
+  // Lives outside the versioned section, so it survives the reload that follows a new group.
+  const [groupCreated, setGroupCreated] = useState(false);
+  return <><PaymentReadState pending={!item} {...record} />{groupCreated && view !== 'learn' && <PrivateGroupCreated view={view} />}{item && <section key={`${item.request_id}:${item.version}`}>
     <div className={styles.detailHeading}><h2>{item.topic}</h2><span className={styles.status}>{text(states[item.state])}</span></div>
     <p className={styles.hint}>{item.learner.display_name}{item.course ? ` · ${item.course}` : ''}</p>
     <dl className={styles.facts}><div><dt>{text('Study format')}</dt><dd>{text(formatNames[item.format])}</dd></div><div><dt>{text('Preferred times · Egypt')}</dt><dd>{item.preferred_times}</dd></div></dl>
@@ -151,6 +154,7 @@ function RequestDetail({ id, view, onChange }: { id: string; view: 'learn' | 'se
       if (view === 'service' && state === 'closed') { onChange(); router.replace('/service/requests'); }
       else reload();
     }} />}
+    {view !== 'learn' && item.can_review && item.format !== 'individual' && <CreatePrivateGroup request={item} view={view} onCreated={() => { setGroupCreated(true); reload(); }} />}
   </section>}</>;
 }
 

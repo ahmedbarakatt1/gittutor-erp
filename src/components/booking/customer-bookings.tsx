@@ -10,6 +10,7 @@ import { MeetingPanel } from '../teaching/meeting-panel';
 import { useState, type ReactNode } from 'react';
 import type { CustomerEnrollment, PublicOccurrence } from '@/modules/booking/queries';
 import { cairoBookingPeriod } from '@/modules/booking/scheduling';
+import { depositReceived } from '@/modules/private-groups/deposit';
 import { bookingCopy as copy } from '@/locales/booking';
 import { IdentityForm, TextField } from '../identity-form';
 import { usePagedRecords } from '../identity-workspaces';
@@ -143,7 +144,10 @@ function Reservation({ item, title, onSaved }: { item: CustomerEnrollment; title
         <SessionTime start={occurrence.start_at} end={occurrence.end_at} />
         <details className={detail.reference}><summary>{copy.reference} <bdi>{item.enrollment_id.slice(0, 8)}</bdi></summary><bdi>{item.enrollment_id}</bdi></details>
       </div>
-      {held && item.hold_expires_at && <p className={detail.deadline}>{copy.holdExpires} <strong><CairoTimestamp value={item.hold_expires_at} /></strong></p>}
+      {held && item.payment_due_at
+        ? <p className={detail.deadline}>{depositReceived(item.funding) ? copy.depositReceived
+          : <>{copy.depositDue} <strong><CairoTimestamp value={item.payment_due_at} /></strong>. {copy.depositDueNote}</>}</p>
+        : held && item.hold_expires_at && <p className={detail.deadline}>{copy.holdExpires} <strong><CairoTimestamp value={item.hold_expires_at} /></strong></p>}
       {held && quote.accepted_at && <p role="status">{copy.accepted}: <CairoTimestamp value={quote.accepted_at} /></p>}
     </header>
 

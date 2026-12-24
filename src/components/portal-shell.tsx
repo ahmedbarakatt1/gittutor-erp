@@ -24,6 +24,7 @@ function navigationFor(kind: PortalKind, learnerWorkspace: boolean, otherWorkspa
   const local = (path: string, label: string) => ({ href: '/' + kind + path, label });
   const account = local('', copy.portal.account);
   const requests = local('/requests', n.requests);
+  const privateGroups = local('/private-groups', n.privateGroups);
   const updates = local('/notifications', n.updates);
   const payments = local('/payments', paymentCopy.nav);
   const refunds = local('/refunds', paymentCopy.refundsNav);
@@ -36,7 +37,7 @@ function navigationFor(kind: PortalKind, learnerWorkspace: boolean, otherWorkspa
   const groups: NavigationGroup[] = [];
   if (kind === 'admin') {
     groups.push(
-      { label: n.workspace, links: [local('', n.dashboard), requests, local('/schedule', bookingStaffCopy.adminNav), customers, inbox] },
+      { label: n.workspace, links: [local('', n.dashboard), requests, privateGroups, local('/schedule', bookingStaffCopy.adminNav), customers, inbox] },
       { label: n.sessions, links: [local('/sessions', n.history), teaching, packages, local('/catalog', catalogCopy.admin.nav)] },
       { label: n.money, links: [payments, refunds, local('/finance', financeCopy.nav), pay] },
       { label: n.records, links: [local('/students', n.students), local('/team', n.team), local('/workflow', n.archive), exports] },
@@ -55,7 +56,7 @@ function navigationFor(kind: PortalKind, learnerWorkspace: boolean, otherWorkspa
       { label: n.workspace, links: [account, updates, exports] }
     );
   } else {
-    groups.push({ label: n.workspace, links: [account, requests, customers, inbox, payments, updates] });
+    groups.push({ label: n.workspace, links: [account, requests, privateGroups, customers, inbox, payments, updates] });
   }
   if (otherWorkspaces.length) groups.push({ label: n.switchWorkspace, links: otherWorkspaces.map(target => ({ href: '/' + target, label: copy.portal[target].workspace })) });
   return groups;

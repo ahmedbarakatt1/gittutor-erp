@@ -11,7 +11,7 @@ export const authCopy = {
   navigation: {
     menu: 'Menu', workspace: 'Workspace', sessions: 'Lessons', records: 'Records & reports',
     money: 'Billing', service: 'Support & account', manage: 'Administration', switchWorkspace: 'Other workspaces',
-    dashboard: 'Dashboard', requests: 'Session requests', customers: 'Customers', support: 'Support',
+    dashboard: 'Dashboard', requests: 'Session requests', privateGroups: 'Private groups', customers: 'Customers', support: 'Support',
     supportInbox: 'Support inbox', exports: 'Your exports', history: 'Session history', campaigns: 'Campaigns',
     students: 'Student progression', team: 'Team', updates: 'Your updates', notifications: 'Notification operations',
     archive: 'Source archive', staff: 'Staff and applications',

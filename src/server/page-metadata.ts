@@ -35,6 +35,7 @@ const titles: Record<string, string> = {
   'Session pricing': 'أسعار الحصص',
   'Session quizzes': 'اختبارات الحصص',
   'Session requests': 'طلبات الحصص',
+  'Private groups': 'جروبات الأصحاب',
   'Set your password': 'اختيار كلمة المرور',
   'Sign in': 'تسجيل الدخول',
   'Staff and applications': 'الفريق وطلبات التدريس',
