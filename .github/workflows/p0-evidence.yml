@@ -1,0 +1,173 @@
+# Use a fresh dispatch (not a partial rerun) for every reviewed release. Never attach secrets.
+# The independent reviewer must verify the workflow revision, repository, ref, commit, artifact
+# digests and all other release gates. This workflow cannot sign, approve or deploy a release.
+name: Collect unsigned Git Tutor P0 evidence
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_commit:
+        description: Full reviewed SHA at the tip of the protected default branch
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: p0-evidence-${{ github.sha }}
+  cancel-in-progress: false
+env:
+  CI: 'true'
+  APP_ENV: test
+  REVIEWED: ${{ inputs.reviewed_commit }}
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require the protected default branch and reviewed revision
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH"
+          test "$GITHUB_REF_PROTECTED" = true
+          [[ "$REVIEWED" =~ ^[0-9a-f]{40}$ ]]
+          test "$GITHUB_SHA" = "$REVIEWED"
+  capture:
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [recovery, domain, browser, financial]
+    env:
+      GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.1'
+      - name: Prepare an isolated synthetic stack
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          npm install --global pnpm@11.25.0
+          pnpm install --frozen-lockfile
+          if [[ "$GROUP" = browser ]]; then pnpm exec playwright install --with-deps chromium; fi
+          pnpm exec tsx tools/ci-native-database.ts
+          pnpm exec tsx tools/db-migrate.ts
+          pnpm exec tsx tools/db-seed.ts
+          pnpm supabase:start
+          pnpm exec tsx tools/supabase-local.ts migrate
+          pnpm exec tsx tools/supabase-local.ts seed
+          pnpm db:verify
+      - name: Record one group and require complete passing evidence
+        id: record
+        run: |
+          set -euo pipefail
+          report_failure() {
+            printf 'P0 group %s failed. Blocked/failed case IDs, if recorded:\n' "$GROUP"
+            if [[ -f "$RUNNER_TEMP/record.log" ]]; then
+              grep -Eo '^GT-[0-9]+ (failed|blocked)' "$RUNNER_TEMP/record.log" || true
+            fi
+          }
+          trap report_failure ERR
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          if [[ "$GROUP" = financial ]]; then
+            node tools/evidence/record-financial.mjs . "$REVIEWED" > "$RUNNER_TEMP/record.log" 2>&1
+          else
+            pnpm exec tsx tools/evidence/record-p0.ts "$GROUP" > "$RUNNER_TEMP/record.log" 2>&1
+          fi
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          # Next dev switches tracked type imports to .next/dev/types. Allow only that exact
+          # generated change, then regenerate normal route types before the full diff check.
+          if [[ "$GROUP" = browser ]] && ! git diff --quiet HEAD -- next-env.d.ts; then
+            python - <<'PY'
+          import pathlib, subprocess
+          baseline = subprocess.check_output(['git','show','HEAD:next-env.d.ts'])
+          if pathlib.Path('next-env.d.ts').read_bytes() != baseline.replace(b'./.next/types/',b'./.next/dev/types/'):
+              raise SystemExit('Unexpected Next.js type declaration change')
+          PY
+            pnpm exec next typegen
+          fi
+          git diff --quiet HEAD --
+          python - <<'PY'
+          import json, os, pathlib, re, subprocess
+          group = os.environ['GROUP']
+          expected = {'recovery':2, 'domain':92, 'browser':7, 'financial':4}[group]
+          files = subprocess.check_output(['git','ls-files','--others','--exclude-standard','-z']).decode().split('\0')
+          if len(files) != 2 or not re.fullmatch(r'docs/evidence/acceptance/[0-9a-f-]{36}\.json', files[0]):
+              raise SystemExit('Expected exactly one new acceptance artifact')
+          path = pathlib.Path(files[0])
+          if path.resolve() != pathlib.Path.cwd()/path or not path.is_file():
+              raise SystemExit('Invalid evidence file')
+          run = json.loads(path.read_bytes())
+          rows = run['test_results']
+          for row in rows:
+              if row.get('status') != 'passed' and re.fullmatch(r'GT-[0-9]+', str(row.get('case_id'))):
+                  print(row['case_id'], 'not passed')
+          if (run['run_id'] != path.stem or run['git_commit'] != os.environ['REVIEWED'] or
+              run['clean_worktree'] is not True or run['exit_code'] != 0 or len(rows) != expected or
+              len({row['case_id'] for row in rows}) != expected or
+              any(row['status'] != 'passed' or row['assertion_count'] <= 0 for row in rows)):
+              raise SystemExit('Incomplete group; no release evidence')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              print('verified='+path.as_posix(),file=out)
+          print(group, expected, 'passed')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p0-${{ github.run_attempt }}-${{ matrix.group }}
+          path: ${{ steps.record.outputs.verified }}
+          if-no-files-found: error
+          retention-days: 14
+  assemble:
+    needs: capture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.1'
+      - name: Check assembly workspace
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          npm install --global pnpm@11.25.0
+          pnpm install --frozen-lockfile
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: p0-${{ github.run_attempt }}-*
+          path: ${{ runner.temp }}/groups
+      - name: Verify membership, migration, layers and both GT-1317 observations
+        run: |
+          set -euo pipefail
+          ids=()
+          for group in recovery domain browser financial; do
+            files=("$RUNNER_TEMP/groups/p0-$GITHUB_RUN_ATTEMPT-$group/"*.json)
+            test "${#files[@]}" = 1
+            test -f "${files[0]}" && test ! -L "${files[0]}" || exit 1
+            id=$(basename "${files[0]}" .json)
+            [[ "$id" =~ ^[0-9a-f-]{36}$ ]]
+            target="docs/evidence/acceptance/$id.json"
+            test ! -e "$target"
+            cp "${files[0]}" "$target"
+            ids+=("$id")
+          done
+          pnpm exec tsx tools/evidence/assemble-release.ts "$REVIEWED" "$RUNNER_TEMP/unsigned.json" "${ids[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unsigned-p0-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/unsigned.json
+          if-no-files-found: error
+          retention-days: 14

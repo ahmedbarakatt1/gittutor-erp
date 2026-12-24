@@ -5,7 +5,6 @@ import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertReleasable } from '../release-approval-sign';
 import { validateEvidenceManifest } from '../validate-evidence';
 import { correlate, type Plan, type Row } from './p0-match';
 
@@ -28,6 +27,19 @@ const FINANCIAL = [SHARED, 'GT-1403', 'GT-1405', 'GT-1510'];
 const MAP = 'tools/evidence/p0-map.json';
 const CATALOGUE = 'fixtures/acceptance-cases.json';
 const sha256 = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
+export const P0_SHA256 = '2bfd5f2ddcc4845013a7c3a82fb43124397b0a22fe562c340c8c7fb1c1710e8a'; // must equal src/server/release-approval.ts
+
+/** Historical catalogues can pass this check. Only the four-run assembly is a release report. */
+export function assertReleasable(manifest: { cases: Pick<Case, 'id' | 'priority' | 'execution_status'>[] }, rootDir: string, release = false) {
+  const validation = validateEvidenceManifest(manifest, { rootDir, release });
+  const p0 = manifest.cases.filter(c => c.priority === 'P0');
+  const notPassed = p0.filter(c => c.execution_status !== 'passed').map(c => `${c.id}:${c.execution_status}`);
+  if (notPassed.length) throw new Error(`Refusing to sign: P0 not passed (${notPassed.join(', ')}).`);
+  if (!validation.valid) throw new Error(`Evidence is invalid: ${validation.errors.length} error(s).`);
+  if (p0.length !== 104) throw new Error(`Expected 104 P0 cases, found ${p0.length}.`);
+  if (sha256(p0.map(c => c.id).sort().join('\n')) !== P0_SHA256) throw new Error('P0 scope changed; review the pinned hash first.');
+  return p0.length;
+}
 
 function read(root: string, path: string) {
   const file = join(root, path);
@@ -132,10 +144,14 @@ export function assembleRelease(rootDir: string, commit: string, runIds: string[
   return { cases, schema_version: 1, git_commit: commit, database_migration_version: migration, artifacts };
 }
 
+export function releaseBytes(rootDir: string, commit: string, runIds: string[]) {
+  return Buffer.from(JSON.stringify(assembleRelease(rootDir, commit, runIds), null, 2) + '\n', 'utf8');
+}
+
 export function assembleReleaseCli(args: string[], rootDir: string) {
   if (args.length !== 6) throw new Error('Usage: assemble-release.ts <commit> <new output.json> <recovery> <domain> <browser> <financial>');
   const [commit, output, ...runIds] = args;
-  const bytes = JSON.stringify(assembleRelease(rootDir, commit, runIds), null, 2) + '\n';
+  const bytes = releaseBytes(rootDir, commit, runIds);
   writeFileSync(resolve(output), bytes, { flag: 'wx' });
   console.log(resolve(output), sha256(bytes));
 }

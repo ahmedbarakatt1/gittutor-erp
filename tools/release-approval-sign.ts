@@ -9,9 +9,9 @@ import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sig
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateEvidenceManifest } from './validate-evidence';
+import { assertReleasable, P0_SHA256, releaseBytes } from './evidence/assemble-release';
+export { assertReleasable };
 
-const P0_SHA256 = '2bfd5f2ddcc4845013a7c3a82fb43124397b0a22fe562c340c8c7fb1c1710e8a'; // must equal src/server/release-approval.ts
 const sha256 = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 const EMPTY_SHA256 = sha256('');
 type Case = { id: string; priority: string; execution_status: string; layer?: string; supporting_layers?: string[]; execution_evidence?: { git_commit?: string } };
@@ -30,31 +30,23 @@ function requireDigest(name: string, value: string | undefined) {
   return value;
 }
 
-/** Throws unless the catalogue is complete, valid and has every P0 case passing. Evidence may be from older builds. */
-export function assertReleasable(manifest: { cases: Case[] }, rootDir: string, release = false) {
-  const validation = validateEvidenceManifest(manifest, { rootDir, release });
-  const p0 = manifest.cases.filter(c => c.priority === 'P0');
-  const notPassed = p0.filter(c => c.execution_status !== 'passed').map(c => `${c.id}:${c.execution_status}`);
-  if (notPassed.length) throw new Error(`Refusing to sign: P0 not passed (${notPassed.join(', ')}).`);
-  if (!validation.valid) throw new Error(`Evidence is invalid: ${validation.errors.length} error(s).`);
-  if (p0.length !== 104) throw new Error(`Expected 104 P0 cases, found ${p0.length}.`);
-  if (sha256(p0.map(c => c.id).sort().join('\n')) !== P0_SHA256) throw new Error('P0 scope changed; review the pinned hash first.');
-  return p0.length;
-}
-
 export function composeApproval(input: Omit<ApprovalInput, 'manifest' | 'rootDir'> & { p0Passed: number }) {
   if (!/^[a-f0-9]{40}$/.test(input.commit)) throw new Error('A full 40-character commit is required.');
   const hours = input.hours ?? 72;
-  if (!(hours >= 1 && hours <= 168)) throw new Error('Approval lifetime must be between 1 and 168 hours.');
+  if (!(hours >= 1 && hours <= 168 && Number.isSafeInteger(hours * 3_600_000))) throw new Error('Approval lifetime must be between 1 and 168 hours.');
   if (Object.values(input.adapters).includes('fake')) throw new Error('Fake providers cannot be approved for production.');
   // An unknown mode must fail here, not silently skip its pilot evidence.
   const { whatsapp, request_drive } = input.adapters;
   if (!['manual', 'cloud'].includes(whatsapp)) throw new Error('The whatsapp adapter must be manual or cloud.');
   if (!['disabled', 'google'].includes(request_drive)) throw new Error('The request_drive adapter must be disabled or google.');
+  if (Object.keys(input.adapters).length !== 5 || !['ses', 'resend', 'gmail', 'mailjet'].includes(input.adapters.email) ||
+      input.adapters.file_scan !== 'clamav' || input.adapters.payments !== 'manual') {
+    throw new Error('Expected the exact production adapter set: email, file_scan, payments, whatsapp and request_drive.');
+  }
   const now = input.now ?? Date.now();
   return {
     version: 1, environment: 'production', commit: input.commit,
-    issued_at_ms: now - 60_000, expires_at_ms: now + hours * 3_600_000,
+    issued_at_ms: now, expires_at_ms: now + hours * 3_600_000,
     app: input.app.replace(/\/$/, ''), database: input.database.replace(/\/$/, ''), adapters: input.adapters,
     release: { status: 'passed', sha256: requireDigest('report', input.reportSha256), required: 104, p0_sha256: P0_SHA256, passed: input.p0Passed },
     pilots: {
@@ -102,7 +94,7 @@ export function prepareApproval(args: string[], rootDir: string) {
   // Sign precisely the bytes validated here. A checked-in catalogue can contain historical passes;
   // it defines the scope, but it is not the evidence for the build that contains it.
   const report = readFileSync(resolve(flag(args, 'report')));
-  const manifest: ApprovalInput['manifest'] = JSON.parse(report.toString('utf8'));
+  const manifest: ApprovalInput['manifest'] & { artifacts?: { run_id: string }[] } = JSON.parse(report.toString('utf8'));
   const catalogue: ApprovalInput['manifest'] = JSON.parse(readFileSync(resolve(rootDir, 'fixtures/acceptance-cases.json'), 'utf8'));
   const required = new Map(catalogue.cases.filter(c => c.priority === 'P0').map(c => [c.id, c]));
   for (const row of manifest.cases.filter(c => c.priority === 'P0')) {
@@ -112,9 +104,14 @@ export function prepareApproval(args: string[], rootDir: string) {
       throw new Error(`Required test layers differ for ${row.id}.`);
     }
   }
+  // Recheck both GT-1317 observations and the source hashes, not only the 104 published rows.
+  const commit = flag(args, 'commit');
+  if (!Array.isArray(manifest.artifacts) || !report.equals(releaseBytes(rootDir, commit, manifest.artifacts.map(a => a.run_id)))) {
+    throw new Error('Expected the unmodified four-run report from assemble-release.ts.');
+  }
   return buildApproval({
     manifest, rootDir,
-    commit: flag(args, 'commit'), app: flag(args, 'app'), database: flag(args, 'database'),
+    commit, app: flag(args, 'app'), database: flag(args, 'database'),
     adapters, reportSha256: sha256(report),
     emailEvidenceSha256: fileHash(flag(args, 'email-evidence')), scanEvidenceSha256: fileHash(flag(args, 'scan-evidence')),
     ...(adapters.whatsapp === 'cloud' && { whatsappEvidenceSha256: fileHash(flag(args, 'whatsapp-evidence')) }),

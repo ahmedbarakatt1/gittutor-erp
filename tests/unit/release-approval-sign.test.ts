@@ -113,7 +113,17 @@ test('malformed or empty-content digests and lifetimes outside 1 to 168 hours ar
   for (const hours of [-1, 0, 0.5, 168.5, 169, Number.NaN, Number.POSITIVE_INFINITY]) {
     expect(() => composeApproval({ ...selected, hours }), `hours=${hours}`).toThrow('between 1 and 168');
   }
-  for (const hours of [1, 168]) expect(() => composeApproval({ ...selected, hours })).not.toThrow();
+  for (const hours of [1, 168]) {
+    const approval = composeApproval({ ...selected, hours });
+    expect(approval.expires_at_ms - approval.issued_at_ms).toBe(hours * 3_600_000);
+  }
+});
+
+test('the offline issuer rejects incomplete or unknown production adapter combinations', () => {
+  for (const modes of [{ ...adapters, email: 'mailjett' }, { ...adapters, payments: 'automatic' },
+    { ...adapters, file_scan: 'disabled' }, { ...adapters, calendar: 'google' }, { whatsapp: 'manual', request_drive: 'disabled' }] as Record<string, string>[]) {
+    expect(() => composeApproval({ ...inputs, p0Passed: 104, adapters: modes })).toThrow(/adapter/);
+  }
 });
 
 test('the signing path requires every P0 result to come from the approved commit', () => {
@@ -136,11 +146,13 @@ test('approval refuses dirty runs and reports that include a blocked result, eve
 });
 
 test('sign arguments demand non-empty evidence files only for selected providers', () => {
-  const { rootDir } = syntheticRelease();
+  const { rootDir } = syntheticRuns();
+  const report = join(rootDir, 'unsigned.json');
+  assembleReleaseCli([commit, report, ...runIds], rootDir);
   const file = (name: string, content: string) => { const path = join(rootDir, name); writeFileSync(path, content); return path; };
   const evidence = file('evidence.txt', 'synthetic pilot record');
   const args = (modes: object, extra: string[] = [], email = evidence) => ['sign', '--commit', commit, '--app', app, '--database', database,
-    '--adapters', JSON.stringify({ ...adapters, ...modes }), '--report', join(rootDir, 'fixtures', 'acceptance-cases.json'), '--email-evidence', email, '--scan-evidence', evidence, ...extra];
+    '--adapters', JSON.stringify({ ...adapters, ...modes }), '--report', report, '--email-evidence', email, '--scan-evidence', evidence, ...extra];
   expect(prepareApproval(args({}), rootDir).pilots).not.toHaveProperty('whatsapp');
   expect(() => prepareApproval(args({ whatsapp: 'cloud' }), rootDir)).toThrow('Missing --whatsapp-evidence');
   expect(() => prepareApproval(args({ request_drive: 'google' }), rootDir)).toThrow('Missing --drive-evidence');
@@ -155,7 +167,8 @@ test('sign arguments demand non-empty evidence files only for selected providers
 });
 
 test('the signed digest must belong to the validated release manifest, not an unrelated report', () => {
-  const { rootDir, manifest } = syntheticRelease();
+  const { rootDir } = syntheticRuns();
+  const manifest = assembleRelease(rootDir, commit, runIds);
   const report = join(rootDir, 'release.json');
   const pilot = join(rootDir, 'pilot.txt');
   writeFileSync(pilot, 'synthetic pilot record');
@@ -163,7 +176,7 @@ test('the signed digest must belong to the validated release manifest, not an un
     '--report', report, '--email-evidence', pilot, '--scan-evidence', pilot];
   writeFileSync(report, JSON.stringify({ cases: [] }));
   expect(() => prepareApproval(args, rootDir)).toThrow();
-  writeFileSync(report, JSON.stringify(manifest, null, 2));
+  writeFileSync(report, JSON.stringify(manifest, null, 2) + '\n');
   expect(prepareApproval(args, rootDir).release.sha256).toEqual(createHash('sha256').update(readFileSync(report)).digest('hex'));
   const cataloguePath = join(rootDir, 'fixtures', 'acceptance-cases.json');
   Object.assign(manifest.cases[0], { supporting_layers: ['sql_integration'] });
@@ -220,6 +233,24 @@ function syntheticRuns() {
 }
 type Runs = ReturnType<typeof syntheticRuns>['runs'];
 const sharedRow = (runs: Runs, index: number) => runs[index].test_results.find(row => row.case_id === 'GT-1317')!;
+
+test('the offline signing command requires the exact unsigned four-run output, not just passing rows', () => {
+  const { rootDir } = syntheticRuns();
+  const report = join(rootDir, 'release.json');
+  const pilot = join(rootDir, 'pilot.txt');
+  writeFileSync(pilot, 'synthetic pilot record');
+  const args = ['sign', '--commit', commit, '--app', app, '--database', database, '--adapters', JSON.stringify(adapters),
+    '--report', report, '--email-evidence', pilot, '--scan-evidence', pilot];
+  const manifest = assembleRelease(rootDir, commit, runIds);
+  for (const changed of [{ cases: manifest.cases }, { ...manifest, git_commit: 'd'.repeat(40) },
+    { ...manifest, database_migration_version: '20260101000001' }, { ...manifest, artifacts: manifest.artifacts.slice(1) },
+    { ...manifest, artifacts: manifest.artifacts.map(a => ({ ...a, sha256: digest('e') })) }]) {
+    writeFileSync(report, JSON.stringify(changed, null, 2) + '\n');
+    expect(() => prepareApproval(args, rootDir)).toThrow();
+  }
+  writeFileSync(report, JSON.stringify(manifest, null, 2) + '\n ');
+  expect(() => prepareApproval(args, rootDir)).toThrow();
+});
 
 test('the assembler builds a signable 104-case manifest from four clean runs without changing its inputs', () => {
   const { rootDir } = syntheticRuns();
