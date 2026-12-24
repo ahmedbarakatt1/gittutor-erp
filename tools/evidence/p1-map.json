@@ -1,0 +1,174 @@
+{
+  "GT-107": {
+    "checks": [
+      {
+        "file": "tests/integration/crm-exports.test.ts",
+        "title": "GT-107 confirmed Auth phone changes preserve the same learner and booking history with immutable contact versions",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ]
+  },
+  "GT-306": {
+    "checks": [
+      {
+        "file": "tests/integration/teaching-operations.test.ts",
+        "title": "GT-306 series change selection creates only exact future operation proposals and preserves completed source records",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ]
+  },
+  "GT-402": {
+    "checks": [
+      {
+        "file": "tests/integration/instructor-meet-link.test.ts",
+        "title": "GT-402 clearing a session link withdraws that URL and does not open a calendar room",
+        "layers": [
+          "sql_integration"
+        ]
+      },
+      {
+        "file": "tests/integration/instructor-meet-link.test.ts",
+        "title": "GT-402 a join concurrent with a tutor saving a replacement returns the new version and its URL together",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ]
+  },
+  "GT-507": {
+    "checks": [
+      {
+        "file": "tests/integration/payment-allocations.test.ts",
+        "title": "GT-507 allocation requires a current review version, posts 50000 once and retains 5000 for its payer",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ]
+  },
+  "GT-606": {
+    "checks": [
+      {
+        "file": "tests/integration/payroll.test.ts",
+        "title": "verified partial payout, unknown reservation, evidenced failure retry and returned cash preserve payable and immutable destination",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ]
+  },
+  "GT-701": {
+    "checks": [
+      {
+        "file": "tests/integration/crm-exports.test.ts",
+        "title": "GT-701 concurrent booking and observed contact commands preserve one durable customer and verified values",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ]
+  },
+  "GT-803": {
+    "checks": [
+      {
+        "file": "tests/integration/learning-records.test.ts",
+        "title": "GT-803 explicit group publication, private learner feedback, immutable revisions and current scope govern read and notification",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ]
+  },
+  "GT-1001": {
+    "checks": [
+      {
+        "file": "tests/unit/cohorts.test.ts",
+        "title": "GT-1001/1002/1507 lifetime first inquiry precedes Cairo period filtering; repeat contacts retain one learner",
+        "layers": [
+          "unit"
+        ]
+      }
+    ]
+  },
+  "GT-1002": {
+    "checks": [
+      {
+        "file": "tests/unit/cohorts.test.ts",
+        "title": "GT-1002 a booking across Cairo midnight keeps its own date and the January lead cohort",
+        "layers": [
+          "unit"
+        ]
+      }
+    ]
+  },
+  "GT-1005": {
+    "checks": [
+      {
+        "file": "tests/unit/cohorts.test.ts",
+        "title": "GT-1005 returning, absent and unknown history are not new acquisition; complimentary present is",
+        "layers": [
+          "unit"
+        ]
+      }
+    ]
+  },
+  "GT-1006": {
+    "checks": [
+      {
+        "file": "tests/unit/cohorts.test.ts",
+        "title": "GT-1006 GT-1508 source claims stay unknown; verified organic never becomes paid campaign credit",
+        "layers": [
+          "unit"
+        ]
+      }
+    ]
+  },
+  "GT-1007": {
+    "checks": [
+      {
+        "file": "tests/unit/cohorts.test.ts",
+        "title": "GT-1007 late events select one winner with stable timestamp/id tie and as-of reproducibility",
+        "layers": [
+          "unit"
+        ]
+      }
+    ]
+  },
+  "GT-1008": {
+    "checks": [
+      {
+        "file": "tests/unit/cohorts.test.ts",
+        "title": "GT-1008 zero denominator and missing spend remain different from confirmed zero",
+        "layers": [
+          "unit"
+        ]
+      }
+    ]
+  },
+  "GT-1508": {
+    "checks": [
+      {
+        "file": "tests/unit/cohorts.test.ts",
+        "title": "GT-1006 GT-1508 source claims stay unknown; verified organic never becomes paid campaign credit",
+        "layers": [
+          "unit"
+        ]
+      }
+    ]
+  },
+  "GT-1601": {
+    "checks": [
+      {
+        "file": "tests/e2e/public-website.spec.ts",
+        "title": "GT-1601 keyboard navigation, tuition and guest access survive changes in language and viewport",
+        "layers": [
+          "e2e"
+        ]
+      }
+    ]
+  }
+}

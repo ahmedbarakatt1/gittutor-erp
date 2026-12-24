@@ -9,27 +9,31 @@ import { correlate, type Plan, type Row } from './p0-match';
 // Run inside the disposable project, not against a hosted database. A group has one
 // execution window; reusing or supplying an earlier runner report is not supported.
 const group = process.argv[2];
-if (!['recovery', 'domain', 'browser'].includes(group)) throw Error('Expected recovery, domain or browser');
+if (!['recovery', 'domain', 'browser', 'p1'].includes(group)) throw Error('Expected recovery, domain, browser or p1');
+const milestone = group === 'p1';
+const mapPath = milestone ? 'tools/evidence/p1-map.json' : 'tools/evidence/p0-map.json';
 const load = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 const hash = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const git_commit = git('rev-parse', 'HEAD');
 const clean_worktree = !git('status', '--porcelain');
 const run_id = randomUUID();
-const dir = resolve('.local', 'p0', run_id);
+const dir = resolve('.local', milestone ? 'p1' : 'p0', run_id);
 mkdirSync(dir, { recursive: true });
-const map = load('tools/evidence/p0-map.json') as Record<string, Plan>;
+const map = load(mapPath) as Record<string, Plan>;
 const cases: { id: string; priority: string; layer: string; supporting_layers: string[] }[] = load('fixtures/acceptance-cases.json').cases;
 const selection = cases.filter(c => {
   const plan = map[c.id];
-  if (!plan || c.priority !== 'P0') return false;
+  if (!plan || c.priority !== (milestone ? 'P1' : 'P0')) return false;
+  if (milestone) return true;
   const files = plan.checks.map(check => check.file);
   return group === (files.some(f => f.startsWith('tools/')) ? 'recovery' : files.some(f => f.startsWith('tests/e2e/')) ? 'browser' : 'domain');
 });
 if (!selection.length) throw Error('Empty acceptance group');
+if (milestone && selection.length !== Object.keys(map).length) throw Error('Unknown or misclassified P1 case');
 const files = [...new Set(selection.flatMap(c => map[c.id].checks.map(check => check.file)))];
 if (files.some(file => !/^(?:tests\/(?:unit|integration|e2e)|tools\/evidence)\/[\w.-]+\.(test|spec)\.ts$/.test(file))) throw Error('Invalid test path');
-const inputs = [...files, 'tools/evidence/p0-map.json', 'tools/evidence/p0-match.ts', 'tools/evidence/record-p0.ts',
+const inputs = [...files, mapPath, 'tools/evidence/p0-match.ts', 'tools/evidence/record-p0.ts',
   'tools/evidence/count-assertions.ts', 'tools/evidence/financial.config.ts', 'tools/evidence/p0-reporter.ts',
   'tools/evidence/p0-recovery.config.ts', 'vitest.config.ts', 'playwright.config.ts', 'pnpm-lock.yaml', 'fixtures/acceptance-cases.json'];
 const hashes = Object.fromEntries(inputs.map(file => [file, hash(file)]));
@@ -105,5 +109,5 @@ mkdirSync(output, { recursive: true });
 const filename = `${output}/${run_id}.json`;
 writeFileSync(filename, JSON.stringify(artifact, null, 2) + '\n', { flag: 'wx' });
 console.log(filename, hash(filename), 'eligible', test_results.filter(r => r.status === 'passed').length, 'of', selection.length);
-// A successful execution may still have blocked acceptance cases. This is not a release gate.
-process.exitCode = exit_code;
+// P0 acceptance is checked at assembly. The standalone milestone has no later gate.
+process.exitCode = exit_code || Number(milestone && test_results.some(row => row.status !== 'passed'));

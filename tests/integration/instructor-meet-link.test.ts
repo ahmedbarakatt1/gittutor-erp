@@ -155,7 +155,7 @@ describe('manual room eligibility', () => {
   });
 });
 
-test('clearing a session link withdraws that URL and does not open a calendar room', async () => {
+test('GT-402 clearing a session link withdraws that URL and does not open a calendar room', async () => {
   const f = await calendarFixture({ isolatedLearners: true });
   try {
     const before = await getOccurrenceMeeting(f.tutor, f.occurrenceId, { view: 'tutor' });
@@ -181,7 +181,7 @@ test('clearing a session link withdraws that URL and does not open a calendar ro
   } finally { await f.close(); }
 }, 90000);
 
-test('a join concurrent with a tutor saving a replacement returns the new version and its URL together', async () => {
+test('GT-402 a join concurrent with a tutor saving a replacement returns the new version and its URL together', async () => {
   const f = await calendarFixture({ isolatedLearners: true });
   const reader = await adminDatabase(), writer = f.database;
   const next = 'https://Rooms.Example.TEST/Second/Room?Pwd=Two#Part';
