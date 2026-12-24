@@ -198,12 +198,17 @@ begin
             'enrollment_id', e.id, 'version', e.version, 'learner_id', e.learner_id, 'display_name', person.display_name,
             'state', e.state,
             'accepted', exists(select 1 from app_private.quote_acceptances c where c.quote_id = e.current_quote_id),
-            'deposit_paid', coalesce(funding.status->>'additional_required_minor' = '0'
+            -- A charge is issued only when the price is accepted. Before that nothing is reported as
+            -- required, which must not read as paid.
+            'deposit_paid', coalesce(funding.status->>'charge_id' is not null
+                and funding.status->>'additional_required_minor' = '0'
                 and funding.status->>'reconciliation_state' = 'clear', false),
             'receipt_pending', exists(select 1 from app_private.receipts r join app_private.review_cases k on k.receipt_id = r.id
                 where r.enrollment_id = e.id and k.state <> 'resolved'),
             'price_minor', q.customer_price_minor,
-            'required_minor', (funding.status->>'required_for_confirmation_minor')::bigint
+            'required_minor', case when funding.status->>'charge_id' is null
+                then app_private.booking_deposit(q.customer_price_minor, app_private.policy_content(q.policy_version_id))
+                else (funding.status->>'required_for_confirmation_minor')::bigint end
           ) order by person.display_name, e.id), '[]'::jsonb)
         from app_private.enrollments e
         join app_private.learners l on l.id = e.learner_id

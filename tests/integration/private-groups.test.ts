@@ -101,6 +101,13 @@ describe('private group for friends who come together', () => {
 
   const states = async (occurrenceId: string) => (await f.seats(occurrenceId)).map(seat => seat.state);
 
+  test('nobody counts as paid before accepting the price', async () => {
+    const { occurrence_id: occurrenceId } = await f.create(await f.request());
+    const seats = (await listed(occurrenceId))!.seats as Record<string, unknown>[];
+    expect(seats).toHaveLength(3);
+    for (const seat of seats) expect(seat).toMatchObject({ accepted: false, deposit_paid: false, receipt_pending: false, required_minor: GROUP3_DEPOSIT });
+  });
+
   test('each friend accepts and pays the deposit, and the group confirms', async () => {
     const group = await acceptedGroup();
     await f.approveFee(group.occurrenceId);
