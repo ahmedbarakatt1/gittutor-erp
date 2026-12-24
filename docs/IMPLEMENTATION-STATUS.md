@@ -1,5 +1,26 @@
 # Implementation status
 
+## P1 acceptance work and release checks on 24 December 2026 — HOLD
+
+Changes since `7beaf21`:
+
+- Migration `20261224000100_bounced_notification_resend.sql`: a hard-bounced notice can be sent again once the recipient's verified email is corrected. Before this it stayed failed with no way to resend (GT-906). The new test failed before the migration and passed after it.
+- `tools/evidence/p1-map.json` maps 37 of the 41 P1 cases to named tests, including new browser cases for support handoff (GT-1101, GT-1107) and sudden tutor unavailability (GT-305).
+- The release signer accepts only the exact four-run P0 report, and a `P0 evidence` workflow collects it. That workflow runs only from a protected default branch.
+
+Results on this tree: lint, typecheck, unit tests (678 in 101 files), integration tests (440 in 126 files), the production build, `verify-pack`, evidence validation and the synthetic unknown-payout restore passed. Integration and database checks ran on a freshly recreated disposable stack: 187 migrations, 254 private RLS tables and 814 function boundaries. GT-305, GT-1101 and GT-1107 passed on desktop and mobile. The full browser suite runs in CI on the exact commit. P1 recorder and CI results are kept outside this commit.
+
+Open P1 cases. Each needs an owner decision:
+
+- GT-302: there is no configurable rescheduling cutoff. Rescheduling requires a future start and, for a forming group, an open confirmation deadline.
+- GT-304: moving one student to another group time leaves the original group, its fee and its money intact, but the moved seat is only held until the move proposal expires. A later booking can then expire the paid seat.
+- GT-805: delivery jobs that exhaust their attempts are marked failed and provider-rejected messages wait for a manual retry. Nothing alerts an owner.
+- GT-908: the product sends no promotional email, so an opt-out cannot be exercised.
+
+Decide before selling group places: a paid seat in a group that has not filled expires with the booking hold (30 minutes in the synthetic policies). The money stays recorded and a rebooking or refund case opens. Either keep fully funded seats until the group's confirmation deadline, or keep this rule and choose `hold_minutes` to suit it.
+
+Not done or not verified: hosted migrations, deployment and health; a signed release approval; live email and file-scan pilots; backup restore; approval of prices, policies, offers and the receiving account. The hosted target was last read on 21 December with 181 migrations applied and was not rechecked. No deployment or live data change.
+
 ## Local verification on 22 December 2026 · handoff 23 December — HOLD
 
 Base `7146c8b67b5e7830d8c0eb0bfae203457495a017` plus local edits. `pnpm run lint`, `pnpm run typecheck`, `pnpm run verify:pack`, `pnpm run test:unit` (675), `pnpm run test:integration` (423), and `pnpm run build` passed. The integration, optimized app and browser checks used a separate synthetic stack. `pnpm run test:e2e --grep-invert 'guided synthetic booking' --trace=off --reporter=list --output=test-results/all` passed 260 checks (130 desktop, 130 mobile). With separate demo preparation, `DEMO_VERIFY=1 pnpm exec playwright test tests/e2e/guided-demo.spec.ts --project=desktop --workers=1 --trace=off --reporter=list --output=test-results/guided` passed the five-role journey. `pnpm db:verify` verified 186 migrations, 254 private RLS tables and 813 function boundaries. Source comparison covered 973 inputs with documented test isolation substitutions and no other mismatches.

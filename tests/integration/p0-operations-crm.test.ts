@@ -4,6 +4,7 @@ import { expect, test, vi } from 'vitest';
 import { GET, POST } from '../../src/app/api/v1/exports/[[...path]]/route';
 import { exportSchemas } from '../../src/modules/crm/exports';
 import { getCustomer, getExport, listIdentityMatches } from '../../src/modules/crm/queries';
+import { bookingFixture } from '../helpers/booking';
 import { completionFixture } from '../helpers/completion';
 import { approvePayrollEarning } from '../helpers/payroll';
 import { exportInfrastructure, renderExport } from '../helpers/exports';
@@ -17,6 +18,9 @@ async function exportHttp(client: { auth: { getSession(): Promise<{ data: { sess
   vi.stubEnv('APP_BASE_URL', origin);
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', config.url);
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', config.publishable_key);
+  // The content route opens its own worker pool and private object store.
+  vi.stubEnv('SUPABASE_SECRET_KEY', config.secret_key);
+  vi.stubEnv('WORKER_DATABASE_URL', config.worker_database_url!);
   const session = (await client.auth.getSession()).data.session!;
   const request = new NextRequest(`${origin}/api/v1/exports${path}`, {
     method, headers: { origin, 'content-type': 'application/json', ...(method === 'POST' ? { 'idempotency-key': randomUUID() } : {}) },
@@ -129,3 +133,20 @@ test('GT-704 a mixed guardian export fails closed and GT-1509 a linked-only CSV 
     await expect(infra.download.download(stranger, view.export_id)).rejects.toThrow('NOT_FOUND');
   } finally { vi.unstubAllEnvs(); await Promise.all([infra.close(), f.close()]); }
 }, 90000);
+
+test('GT-707 a forwarded export link downloads nothing for another account and records the denial', async () => {
+  const f = await bookingFixture(), infra = exportInfrastructure();
+  try {
+    const learner = (await f.database.query('select id from app_private.learners where account_id=$1', [f.actor.id])).rows[0].id as string;
+    const made = await f.rpc('request_export', { p_kind: 'own_account', p_filters: { learner_ids: [learner] }, p_columns: [...exportSchemas.own_account], p_as_of: new Date().toISOString(), p_idempotency_key: randomUUID() }, f.tutor);
+    expect(await renderExport(f.database, String(made.job_id))).toBe('completed');
+    expect(Buffer.from(await infra.download.download(f.tutor, String(made.export_id))).toString('utf8')).toContain('"learner_id"');
+    const recipient = (await f.students[0].auth.getUser()).data.user!.id;
+    const denials = async () => (await f.database.query('select count(*)::int n from app_private.export_access_events where export_id=$1 and actor_id=$2 and not allowed', [made.export_id, recipient])).rows[0].n as number;
+    expect(await denials()).toBe(0);
+    const forwarded = await exportHttp(f.students[0], 'GET', `/${made.export_id}/content`);
+    expect(forwarded.status).toBe(404);
+    expect(forwarded.body.data).toBeUndefined();
+    expect(await denials()).toBe(1);
+  } finally { await infra.close(); await f.close(); vi.unstubAllEnvs(); }
+}, 60000);

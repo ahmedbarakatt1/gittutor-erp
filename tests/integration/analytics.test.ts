@@ -13,6 +13,7 @@ import { invokeFileCommandWithStatus } from '../../src/modules/files/commands';
 import { runFileScan, syntheticPdf } from '../helpers/files';
 import { invokeSupportCommand } from '../../src/modules/support/commands';
 import { proposalFixture } from '../helpers/proposal-fixtures';
+import { completionFixture } from '../helpers/completion';
 
 async function freshLearner() {
   const config = loadLocalSupabase(), provider = createClient(config.url, config.secret_key, { auth: { persistSession: false } }), email = `analytics.${randomUUID()}@example.test`, password = `Synthetic-${randomUUID()}!`;
@@ -135,5 +136,44 @@ test('GT-1003/1004/1507 persisted sibling cohorts use approved individual attend
     const filters = { from: '2026-08-01', to: '2026-08-31', as_of: report.as_of, observation_days: 30, campaign_id: campaign, source: null, format: null, subject_id: null };
     expect((await admin.rpc('audit_cohort_export', { p_filters: filters, p_row_count: 2, p_newly_taught_count: 2 })).error).toBeNull();
     expect((await admin.rpc('audit_cohort_export', { p_filters: filters, p_row_count: 4, p_newly_taught_count: 2 })).error?.message).toBe('STATE_CONFLICT');
+  } finally { await f.close(); }
+}, 90000);
+
+test('GT-1004 replayed checkout and attendance commands leave the newly taught count unchanged', async () => {
+  const f = await completionFixture({ isolatedLearners: true });
+  try {
+    const inquiries = async () => (await listAnalyticsInquiries(f.admin, { p_learner_id: f.learnerId })).items;
+    const campaign = (await invokeAnalyticsCommand(f.admin, 'create_campaign', { p_source: 'instagram', p_external_campaign_id: randomUUID(), p_name: 'Synthetic replayed delivery', p_active_from: '2026-01-01', p_active_to: '2027-01-01', p_idempotency_key: randomUUID() })).data.resource_id;
+    const evidence = await scannedEvidence(f.admin);
+    // The first touch was a day before the delivered lesson, recorded from its source event.
+    const touched = (await f.database.query("select app_private.analytics_record_inquiry('support',$1,null,$2,now()-interval '1 day',null,null) id", [randomUUID(), f.learnerAccountId])).rows[0].id as string;
+    if (!(await inquiries()).some(row => row.inquiry_id === touched)) await invokeAnalyticsCommand(f.admin, 'link_inquiry_learner', { p_inquiry_id: touched, p_learner_id: f.learnerId, p_evidence_file_id: evidence, p_reason: 'Synthetic verified learner identity', p_idempotency_key: randomUUID() });
+    const first = (await inquiries()).find(row => row.inquiry_id === touched)!;
+    await invokeAnalyticsCommand(f.admin, 'review_attribution', { p_inquiry_id: first.inquiry_id, p_attribution: 'verified_campaign', p_campaign_id: campaign, p_evidence_file_id: evidence, p_reason: 'Synthetic tracked touch', p_expected_version: 1, p_idempotency_key: randomUUID() });
+    await invokeAnalyticsCommand(f.admin, 'record_learner_history', { p_learner_id: f.learnerId, p_history_complete: true, p_evidence_file_id: evidence, p_reason: 'Complete synthetic lifetime history', p_expected_version: 1, p_idempotency_key: randomUUID() });
+    const range = () => ({ p_from: cairoDate(new Date(Date.now() - 2 * 86400000)), p_to: cairoDate(new Date()), p_as_of: new Date(Date.now() + 1000).toISOString(), p_campaign_id: campaign });
+    const counts = async () => (await getCohortReport(f.admin, range())).summary;
+
+    // Checkout: one more reservation by the same learner, with a key the client will send again.
+    const occurrence = await f.occurrence('private'), checkout = { p_occurrence_id: occurrence.occurrence_id, p_learner_id: f.learnerId, p_idempotency_key: randomUUID() };
+    const seat = await f.rpc('reserve_enrollment', checkout, f.students[0]);
+
+    const started = { p_occurrence_id: f.occurrenceId, p_actual_start_at: f.actualStart, p_expected_version: 2, p_idempotency_key: randomUUID() };
+    const session = await f.rpc('start_occurrence', started, f.tutor);
+    const attendance = { p_occurrence_id: f.occurrenceId, p_actual_start_at: f.actualStart, p_actual_end_at: f.actualEnd, p_entries: [{ enrollment_id: f.enrollmentId, attendance: 'present', attended_seconds: 3600, reason: null }], p_expected_version: session.version, p_idempotency_key: randomUUID() };
+    const recorded = await f.rpc('record_attendance', attendance, f.tutor);
+    const submission = { p_occurrence_id: f.occurrenceId, p_attendance_version: recorded.attendance_version, p_topic_summary: 'Synthetic delivered lesson', p_delivery_exception_ids: [], p_expected_version: recorded.version, p_idempotency_key: randomUUID() };
+    const completion = await f.rpc('submit_completion', submission, f.tutor);
+    const approval = { p_occurrence_id: f.occurrenceId, p_completion_version: 1, p_approved_remedy_ids: [], p_expected_version: completion.version, p_idempotency_key: randomUUID() };
+    const approved = await f.rpc('approve_completion', approval);
+    const before = await counts(), touches = (await inquiries()).length;
+    expect(before).toMatchObject({ learners: 1, attended: 1, newly_taught: 1 });
+
+    expect(await f.rpc('reserve_enrollment', checkout, f.students[0])).toEqual(seat);
+    expect(await f.rpc('record_attendance', attendance, f.tutor)).toEqual(recorded);
+    expect(await f.rpc('submit_completion', submission, f.tutor)).toEqual(completion);
+    expect(await f.rpc('approve_completion', approval)).toEqual(approved);
+    expect(await counts()).toEqual(before);
+    expect((await inquiries()).length).toBe(touches);
   } finally { await f.close(); }
 }, 90000);

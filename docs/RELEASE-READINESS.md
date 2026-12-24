@@ -1,5 +1,9 @@
 # Release readiness
 
+## Candidate review, 24 December 2026 — HOLD
+
+Local release checks passed with 187 migrations; see [implementation status](IMPLEMENTATION-STATUS.md) for counts and scope. 37 of 41 P1 cases have named tests; GT-302, GT-304, GT-805 and GT-908 need owner decisions, as does the expiry of paid seats in unfilled groups. The first missing release gate is unchanged: a protected, exact-build evidence run on the reviewed revision, then independent signing with real provider pilots. Hosted state was not rechecked, and nothing was deployed.
+
 ## Candidate review, 22 December 2026 — HOLD
 
 The first missing gate is a clean, protected run on the final reviewed revision. [Application CI](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/50945591833) and [worker rehearsal](https://github.com/ahmedbarakatt1/gittutor-erp/actions/runs/50945591785) passed on `7146c8b`, **before** the local changes. The dedicated financial run is a separate requirement. The 104 historical P0 passes span four commits and cannot authorize this release. Generate the [exact-build report](09-setup-release.md#evidence-for-the-offline-signer) and have the independent issuer review it alongside the real provider pilots. Do not sign the local results.

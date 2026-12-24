@@ -15,6 +15,9 @@ import { createFakeScanAdapter } from '../../src/server/providers/file-scan';
 import { executeLeasedJob } from '../../src/worker/execute';
 import { paymentFixture } from '../helpers/payments';
 import { settleEnrollment } from '../helpers/financial-booking';
+import { groupRemovalFixture } from '../helpers/group-removal';
+import { NextRequest } from 'next/server';
+import { GET as readFileContent } from '../../src/app/api/v1/files/[id]/content/route';
 function infrastructure(cleanupFails=false){const config=loadLocalSupabase(),worker=new Pool({connectionString:config.worker_database_url}),server=parseServerConfig({APP_ENV:'test',NEXT_PUBLIC_SUPABASE_URL:config.url,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:config.publishable_key,SUPABASE_SECRET_KEY:config.secret_key}),store=createPrivateObjectStore(server);return{worker,content:createFileContentService(worker,server,cleanupFails?{...store,removeParts:async()=>{throw new Error('Simulated cleanup outage');}}:store),store,config};}
 function declaration(purpose:string,parent:string|null,action:string|null=null){return{p_purpose:purpose,p_parent_id:parent,p_evidence_action:action,p_filename:'synthetic.pdf',p_declared_type:'application/pdf',p_size_bytes:syntheticPdf.length,p_checksum_sha256:createHash('sha256').update(syntheticPdf).digest('hex'),p_idempotency_key:randomUUID()};}
 
@@ -60,7 +63,7 @@ test('operators can recover the same quarantined file after scanner restoration'
   } finally { await f.close(); }
 });
 
-test('25 MiB private uploads survive bounded chunk retries and retain scan and current-account boundaries', async () => {
+test('GT-406 25 MiB private uploads survive bounded chunk retries and retain scan and current-account boundaries', async () => {
  const f=await bookingFixture(),infra=infrastructure(true);
  try {
   await f.availability(); const occurrence=await f.occurrence(), enrollment=await f.reserve(occurrence.occurrence_id as string);
@@ -150,3 +153,58 @@ test('scanner outage remains quarantined and an explicit new completion key queu
  const f=await bookingFixture(),infra=infrastructure();try{await f.availability();const o=await f.occurrence(),e=await f.reserve(o.occurrence_id as string),args=declaration('private_preparation',e.enrollment_id as string),made=await invokeFileCommandWithStatus(f.students[0],'create_file_upload',args),id=made.data.file_id;await infra.content.upload(f.students[0],id,syntheticPdf);await f.database.query("insert into app_private.file_scan_scenarios(file_id,scenario)values($1,'error')",[id]);const completeArgs={p_file_id:id,p_checksum_sha256:args.p_checksum_sha256,p_idempotency_key:randomUUID()},first=await invokeFileCommandWithStatus(f.students[0],'finalize_file_upload',completeArgs);await runFileScan(first.data.scan_job_id);expect((await getFile(f.students[0],id)).scan_state).toBe('quarantined');const retry=await invokeFileCommandWithStatus(f.students[0],'finalize_file_upload',{...completeArgs,p_idempotency_key:randomUUID()});expect(retry.status).toBe(202);expect(retry.data.scan_job_id).not.toBe(first.data.scan_job_id);expect((await invokeFileCommandWithStatus(f.students[0],'finalize_file_upload',completeArgs)).data).toEqual(first.data);await runFileScan(retry.data.scan_job_id);expect((await getFile(f.students[0],id)).scan_state).toBe('clean');expect((await f.database.query('select count(*)::int n from app_private.file_scan_results where file_id=$1',[id])).rows[0].n).toBe(2);
  }finally{await infra.worker.end();await f.close();}
 },60000);
+
+/** Download through the real content route with the caller's own session cookie. */
+async function downloadOverHttp(client: { auth: { getSession(): Promise<{ data: { session: unknown } }> } }, fileId: string) {
+  const config = loadLocalSupabase(), origin = 'http://localhost:3000';
+  vi.stubEnv('APP_ENV', 'test');
+  vi.stubEnv('APP_BASE_URL', origin);
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', config.url);
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', config.publishable_key);
+  vi.stubEnv('SUPABASE_SECRET_KEY', config.secret_key);
+  vi.stubEnv('WORKER_DATABASE_URL', config.worker_database_url!);
+  try {
+    const request = new NextRequest(`${origin}/api/v1/files/${fileId}/content`);
+    const session = (await client.auth.getSession()).data.session;
+    request.cookies.set(`sb-${new URL(config.url).hostname.split('.')[0]}-auth-token`, `base64-${Buffer.from(JSON.stringify(session)).toString('base64url')}`);
+    const response = await readFileContent(request, { params: Promise.resolve({ id: fileId }) });
+    return { status: response.status, bytes: Buffer.from(await response.arrayBuffer()) };
+  } finally {
+    vi.unstubAllEnvs();
+  }
+}
+
+test('GT-407 group classmates download the shared worksheet but never another learner\'s private question', async () => {
+  const f = await groupRemovalFixture(3, true, { isolatedLearners: true }), infra = infrastructure();
+  try {
+    async function add(client: typeof f.tutor, purpose: string, parent: string) {
+      const args = declaration(purpose, parent), made = await invokeFileCommandWithStatus(client, 'create_file_upload', args), id = made.data.file_id;
+      await infra.content.upload(client, id, syntheticPdf);
+      const done = await invokeFileCommandWithStatus(client, 'finalize_file_upload', { p_file_id: id, p_checksum_sha256: args.p_checksum_sha256, p_idempotency_key: randomUUID() });
+      expect(await runFileScan(done.data.scan_job_id)).toBe('completed');
+      return id as string;
+    }
+    const question = await add(f.students[0], 'private_preparation', f.seats[0]);
+    const worksheet = await add(f.tutor, 'shared_handout', f.occurrenceId);
+    const ready = await getFile(f.tutor, worksheet);
+    await invokeFileCommandWithStatus(f.tutor, 'publish_shared_file', { p_file_id: worksheet, p_expected_version: ready.version, p_idempotency_key: randomUUID() });
+
+    for (const index of [0, 1, 2]) {
+      const shared = await downloadOverHttp(f.students[index], worksheet);
+      expect(shared.status).toBe(200);
+      expect(shared.bytes).toEqual(syntheticPdf);
+    }
+    expect((await downloadOverHttp(f.students[0], question)).bytes).toEqual(syntheticPdf);
+    for (const index of [1, 2]) {
+      const denied = await downloadOverHttp(f.students[index], question);
+      expect(denied.status).toBe(404);
+      expect(denied.bytes.includes(syntheticPdf)).toBe(false);
+      await expect(getFile(f.students[index], question)).rejects.toThrow('NOT_FOUND');
+      const visible = (await listFiles(f.students[index], { enrollment_id: f.seats[index] })).items.map(item => item.file_id);
+      expect(visible).not.toContain(question);
+    }
+  } finally {
+    await infra.worker.end();
+    await f.close();
+  }
+}, 120_000);

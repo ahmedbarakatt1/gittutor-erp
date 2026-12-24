@@ -91,3 +91,26 @@ test('admin allocation and occurrence grains reconcile to immutable sources; tut
  const statement=await make('own_tutor_statement',{},f.tutor),earnings=await read(statement.export_id);expect(earnings).toHaveLength(1);expect(earnings[0]).toMatchObject({earning_id:earning,earned_minor:25000,owed_minor:25000,settled_minor:0});expect((await f.learner.rpc('request_export',{p_kind:'admin_finance',p_filters:{},p_columns:['amount_minor'],p_as_of:cutoff,p_idempotency_key:randomUUID()})).error?.message).toBe('FORBIDDEN');
  expect((await getCustomer(f.admin,f.learnerId)).history_page.items.length).toBeGreaterThan(0);
  }finally{await f.close();}},60000);
+
+test('GT-706 a booking added while an export is pending leaves the starting snapshot complete and without duplicates', async () => {
+  const f = await bookingFixture({ isolatedLearners: true }), infra = exportInfrastructure();
+  try {
+    await f.availability();
+    const book = async () => (await f.reserve(String((await f.occurrence()).occurrence_id))).enrollment_id as string;
+    const request = () => f.rpc('request_export', { p_kind: 'own_account', p_filters: { learner_ids: [f.learners[0]] }, p_columns: ['learner_id', 'enrollment_id'], p_as_of: new Date().toISOString(), p_idempotency_key: randomUUID() }, f.students[0]);
+    const csv = async (made: Awaited<ReturnType<typeof request>>) => {
+      expect(await executeLeasedJob(infra.worker, await claimExport(f.database, infra.worker, String(made.job_id)), exportRenderHandler(infra.worker, infra.store))).toBe('completed');
+      return Buffer.from(await infra.download.download(f.students[0], String(made.export_id))).toString('utf8');
+    };
+    const rows = (text: string, id: string) => text.split(id).length - 1;
+    const starting = [await book(), await book()];
+    const made = await request();
+    const later = await book();
+    const text = await csv(made);
+    for (const id of starting) expect(rows(text, id)).toBe(1);
+    expect(rows(text, later)).toBe(0);
+    expect(rows(text, f.learners[0])).toBe(starting.length);
+    // The later booking is real: a fresh export includes it.
+    expect(rows(await csv(await request()), later)).toBe(1);
+  } finally { await infra.close(); await f.close(); }
+}, 60000);

@@ -10,6 +10,61 @@
       }
     ]
   },
+  "GT-205": {
+    "checks": [
+      {
+        "file": "tests/integration/booking-capacity.test.ts",
+        "title": "GT-205 money arriving after a hold expires stays recorded even though the seat was sold",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ]
+  },
+  "GT-206": {
+    "checks": [
+      {
+        "file": "tests/integration/booking-capacity.test.ts",
+        "title": "GT-206 one cancellation releases exactly one seat and the remaining students keep meeting access",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ]
+  },
+  "GT-207": {
+    "checks": [
+      {
+        "file": "tests/integration/booking-capacity.test.ts",
+        "title": "GT-207 reducing capacity below the confirmed seats returns 409 and keeps every enrollment",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ]
+  },
+  "GT-301": {
+    "checks": [
+      {
+        "file": "tests/unit/booking-scheduling.test.ts",
+        "title": "GT-301 skipped Cairo wall time has no candidate and repeated wall time requires an explicit choice",
+        "layers": [
+          "unit"
+        ]
+      }
+    ]
+  },
+  "GT-305": {
+    "checks": [
+      {
+        "file": "tests/e2e/teaching-operations.spec.ts",
+        "title": "GT-305 sudden unavailability gives every affected session an owner and leaves delivered work unchanged",
+        "layers": [
+          "e2e"
+        ]
+      }
+    ]
+  },
   "GT-306": {
     "checks": [
       {
@@ -17,6 +72,17 @@
         "title": "GT-306 series change selection creates only exact future operation proposals and preserves completed source records",
         "layers": [
           "sql_integration"
+        ]
+      }
+    ]
+  },
+  "GT-307": {
+    "checks": [
+      {
+        "file": "tests/integration/notification-recovery.test.ts",
+        "title": "GT-307 a queued reminder is suppressed by a reschedule and each participant gets one current reminder",
+        "layers": [
+          "recovery"
         ]
       }
     ]
@@ -39,11 +105,66 @@
       }
     ]
   },
+  "GT-406": {
+    "checks": [
+      {
+        "file": "tests/integration/files.test.ts",
+        "title": "GT-406 25 MiB private uploads survive bounded chunk retries and retain scan and current-account boundaries",
+        "layers": [
+          "recovery"
+        ]
+      }
+    ]
+  },
+  "GT-407": {
+    "checks": [
+      {
+        "file": "tests/integration/files.test.ts",
+        "title": "GT-407 group classmates download the shared worksheet but never another learner's private question",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ]
+  },
+  "GT-506": {
+    "checks": [
+      {
+        "file": "tests/integration/payment-credit-release.test.ts",
+        "title": "GT-506 payments of 300 and 200 settle a 500 seat exactly once",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ]
+  },
   "GT-507": {
     "checks": [
       {
         "file": "tests/integration/payment-allocations.test.ts",
         "title": "GT-507 allocation requires a current review version, posts 50000 once and retains 5000 for its payer",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ]
+  },
+  "GT-508": {
+    "checks": [
+      {
+        "file": "tests/integration/review-exceptions.test.ts",
+        "title": "GT-508 a replaced receipt reaches the next reviewer as version two with both attachments kept",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ]
+  },
+  "GT-605": {
+    "checks": [
+      {
+        "file": "tests/integration/tutor-settlement.test.ts",
+        "title": "GT-605 a later change to the tutor rate leaves the fee agreed for a booked session unchanged",
         "layers": [
           "sql_integration"
         ]
@@ -72,6 +193,28 @@
       }
     ]
   },
+  "GT-706": {
+    "checks": [
+      {
+        "file": "tests/integration/crm-exports.test.ts",
+        "title": "GT-706 a booking added while an export is pending leaves the starting snapshot complete and without duplicates",
+        "layers": [
+          "sql_integration"
+        ]
+      }
+    ]
+  },
+  "GT-707": {
+    "checks": [
+      {
+        "file": "tests/integration/p0-operations-crm.test.ts",
+        "title": "GT-707 a forwarded export link downloads nothing for another account and records the denial",
+        "layers": [
+          "http_authorization"
+        ]
+      }
+    ]
+  },
   "GT-803": {
     "checks": [
       {
@@ -79,6 +222,39 @@
         "title": "GT-803 explicit group publication, private learner feedback, immutable revisions and current scope govern read and notification",
         "layers": [
           "http_authorization"
+        ]
+      }
+    ]
+  },
+  "GT-904": {
+    "checks": [
+      {
+        "file": "tests/integration/notification-recovery.test.ts",
+        "title": "GT-904 replaying one booking confirmation five times sends one message to each recipient",
+        "layers": [
+          "recovery"
+        ]
+      }
+    ]
+  },
+  "GT-906": {
+    "checks": [
+      {
+        "file": "tests/integration/notification-recovery.test.ts",
+        "title": "GT-906 a hard-bounced notice stays visible until the address is corrected and is then resent once",
+        "layers": [
+          "recovery"
+        ]
+      }
+    ]
+  },
+  "GT-907": {
+    "checks": [
+      {
+        "file": "tests/integration/notifications.test.ts",
+        "title": "GT-907 durable email recovers lost acknowledgement, preserves callback order and blocks unsafe resend",
+        "layers": [
+          "provider_contract"
         ]
       }
     ]
@@ -101,6 +277,17 @@
         "title": "GT-1002 a booking across Cairo midnight keeps its own date and the January lead cohort",
         "layers": [
           "unit"
+        ]
+      }
+    ]
+  },
+  "GT-1004": {
+    "checks": [
+      {
+        "file": "tests/integration/analytics.test.ts",
+        "title": "GT-1004 replayed checkout and attendance commands leave the newly taught count unchanged",
+        "layers": [
+          "sql_integration"
         ]
       }
     ]
@@ -145,6 +332,61 @@
         "title": "GT-1008 zero denominator and missing spend remain different from confirmed zero",
         "layers": [
           "unit"
+        ]
+      }
+    ]
+  },
+  "GT-1101": {
+    "checks": [
+      {
+        "file": "tests/e2e/support-handoff.spec.ts",
+        "title": "GT-1101 an unanswered question opens one handoff that reaches staff with the attempted answer",
+        "layers": [
+          "e2e"
+        ]
+      }
+    ]
+  },
+  "GT-1106": {
+    "checks": [
+      {
+        "file": "tests/integration/support.test.ts",
+        "title": "GT-1106 two agents claiming one handoff leave one owner, one active case and one workload increment",
+        "layers": [
+          "sql_concurrency"
+        ]
+      }
+    ]
+  },
+  "GT-1107": {
+    "checks": [
+      {
+        "file": "tests/e2e/support-handoff.spec.ts",
+        "title": "GT-1107 a request that arrives outside staffed hours stays queued with its arrival time until accepted",
+        "layers": [
+          "e2e"
+        ]
+      }
+    ]
+  },
+  "GT-1108": {
+    "checks": [
+      {
+        "file": "tests/integration/support-handoff.contract.test.ts",
+        "title": "GT-1108 a delayed WhatsApp redelivery through the cloud webhook adds no second reply or queue item",
+        "layers": [
+          "provider_contract"
+        ]
+      }
+    ]
+  },
+  "GT-1406": {
+    "checks": [
+      {
+        "file": "tests/integration/review-exceptions.test.ts",
+        "title": "GT-1406 ambiguous payment evidence stays owned and actionable without changing the paid balance",
+        "layers": [
+          "sql_integration"
         ]
       }
     ]

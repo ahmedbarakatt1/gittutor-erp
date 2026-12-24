@@ -43,7 +43,7 @@ test('guardian consent revoked after queuing suppresses the real send and remove
  }finally{await worker.end();await g.close();await f.close();}
 },60000);
 
-test('durable email recovers lost acknowledgement, preserves callback order and blocks unsafe resend',async()=>{
+test('GT-907 durable email recovers lost acknowledgement, preserves callback order and blocks unsafe resend',async()=>{
  const f=await bookingFixture(),worker=new Pool({connectionString:loadLocalSupabase().worker_database_url});
  const claim=async(purpose:string,target:string)=>{await f.database.query('begin');try{await f.database.query('select id from app_private.outbox_jobs where purpose=$1 and id<>$2 for update',[purpose,target]);const jobs=await claimWorkerJobs(worker,purpose,'fake');expect(jobs).toHaveLength(1);expect(jobs[0].id).toBe(target);return jobs[0];}finally{await f.database.query('rollback');}};
  try{await f.availability();const occurrence=await f.occurrence(),enrollment=await f.reserve(occurrence.occurrence_id as string);
@@ -66,6 +66,7 @@ test('durable email recovers lost acknowledgement, preserves callback order and 
   const attempt=(await f.database.query('select * from app_private.notification_attempts where delivery_id=$1',[delivery.id])).rows[0];expect(attempt.state).toBe('sent');expect(await readdir(directory)).toHaveLength(1);const artifact=JSON.parse(await readFile(join(directory,`${attempt.id}.json`),'utf8'));expect(artifact.message.text).not.toMatch(/tutor_fee|compensation|margin|encrypted_identifier/);expect(artifact.message.html).not.toMatch(/tutor_fee|compensation|margin_minor|encrypted_identifier/);
   const callback=randomUUID(),now=new Date().toISOString();const observed=await worker.query('select app_private.record_email_callback($1,$2,$3,$4,$5) result',[attempt.id,attempt.provider_message_id,callback,'delivered',now]);expect(observed.rows[0].result.state).toBe('delivered');
   await worker.query('select app_private.record_email_callback($1,$2,$3,$4,$5)',[attempt.id,attempt.provider_message_id,callback,'delivered',now]);await worker.query('select app_private.record_email_callback($1,$2,$3,$4,$5)',[attempt.id,attempt.provider_message_id,randomUUID(),'sent',now]);expect((await f.database.query('select state from app_private.notification_deliveries where id=$1',[delivery.id])).rows[0].state).toBe('delivered');
+  expect((await f.database.query("select count(*)::integer count from app_private.notification_deliveries where event_id=$1 and recipient_account_id=$2 and channel='email'",[source.event_id,recipient])).rows[0].count).toBe(1);
   await worker.query('select app_private.record_email_callback($1,$2,$3,$4,$5)',[attempt.id,attempt.provider_message_id,randomUUID(),'bounced',now]);expect((await f.database.query('select count(*)::integer count from app_private.notification_contact_tasks where delivery_id=$1',[delivery.id])).rows[0].count).toBe(1);
  }finally{await worker.end();await f.close();}
 });
