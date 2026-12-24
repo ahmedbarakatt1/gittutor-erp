@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useStaffText } from '@/components/ar-staff-label';
 import { useSiteLanguage } from '@/components/site-language';
 import type { PrivateGroup } from '@/modules/private-groups/queries';
+import { allPlacesLapsed } from '@/modules/private-groups/seats';
 import { CairoInput, CairoTimestamp, SessionTime, instantField, money } from '../booking/shared';
 import { IdentityForm, TextField } from '../identity-form';
 import { PaymentReadState, usePaymentList } from '../payments/shared';
@@ -26,7 +27,7 @@ export function PrivateGroupFollowUp({ view }: { view: View }) {
 function GroupCard({ group, view, onChange }: { group: PrivateGroup; view: View; onChange: () => void }) {
   const t = useStaffText(), language = useSiteLanguage();
   const active = group.seats.filter(seat => seat.state === 'held' || seat.state === 'confirmed');
-  const expired = group.seats.some(seat => seat.state === 'expired');
+  const lapsed = allPlacesLapsed(group.seats);
   const holdsMoney = group.seats.some(seat => seat.deposit_paid || seat.receipt_pending);
   return <article className={styles.card}>
     <header>
@@ -44,8 +45,8 @@ function GroupCard({ group, view, onChange }: { group: PrivateGroup; view: View;
       </dl>
       {view === 'admin' && seat.state === 'held' && !seat.deposit_paid && !seat.receipt_pending && !group.change_pending && <ReleaseSeat seat={seat} onChange={onChange} />}
     </li>)}</ul>
-    {expired && <p className={styles.notice}>{t('The places expired when the session started.')}</p>}
-    {!expired && active.length < group.group_size && <p className={styles.notice}>{view === 'admin'
+    {lapsed && <p className={styles.notice}>{t('The places expired when the session started.')}</p>}
+    {!lapsed && active.length < group.group_size && <p className={styles.notice}>{view === 'admin'
       ? t('A place is free. Open the session and propose a smaller group; the friends accept the new price before it is confirmed.')
       : t('A place is free. An administrator changes the group size.')}</p>}
     <details>
