@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { privateGroupFixture, GROUP3_PRICE } from '../helpers/private-groups';
+import { privateGroupFixture, GROUP3_PRICE, GROUP3_DEPOSIT } from '../helpers/private-groups';
+import { loadLocalSupabase } from '../helpers/supabase';
 import { catalogFixtureIds } from '../../tools/catalog-seed';
 
 describe('private group for friends who come together', () => {
@@ -15,7 +16,7 @@ describe('private group for friends who come together', () => {
     expect(response.error).toBeNull();
     expect(response.status).toBe(201);
     const data = response.data as { occurrence_id: string; enrollment_ids: string[] };
-    const occurrence = await f.occurrence(data.occurrence_id);
+    const occurrence = await f.session(data.occurrence_id);
     expect(occurrence).toMatchObject({ state: 'forming', format: 'group', target_tier: 3 });
     expect(occurrence.confirmation_deadline_at).toEqual(occurrence.start_at);
     const seats = await f.seats(data.occurrence_id);
@@ -76,5 +77,139 @@ describe('private group for friends who come together', () => {
     expect(JSON.stringify(matches.data)).not.toContain(occurrenceId);
     const seats = await f.database.query('select app_private.booking_available_seats(o) n from app_private.occurrences o where id=$1', [occurrenceId]);
     expect(seats.rows[0].n).toBe(0);
+  });
+
+  /** A new group with every friend's quote accepted. */
+  async function acceptedGroup(overrides: Record<string, unknown> = {}) {
+    const requestId = await f.request();
+    const { occurrence_id: occurrenceId } = await f.create(requestId, overrides);
+    const seats = await f.seats(occurrenceId);
+    for (const [index, seat] of seats.entries()) await f.accept(seat.id, index);
+    return { requestId, occurrenceId, seatIds: seats.map(seat => seat.id as string) };
+  }
+
+  async function listed(occurrenceId: string) {
+    const page = await f.reviewer.rpc('list_private_groups', { p_limit: 100 });
+    expect(page.error).toBeNull();
+    return (page.data as { items: Record<string, unknown>[] }).items.find(item => item.occurrence_id === occurrenceId);
+  }
+
+  const states = async (occurrenceId: string) => (await f.seats(occurrenceId)).map(seat => seat.state);
+
+  test('each friend accepts and pays the deposit, and the group confirms', async () => {
+    const group = await acceptedGroup();
+    await f.approveFee(group.occurrenceId);
+    for (const [index, seat] of group.seatIds.entries()) {
+      expect((await f.session(group.occurrenceId)).state).toBe('forming');
+      await f.pay(seat, index);
+    }
+    expect((await f.session(group.occurrenceId)).state).toBe('confirmed');
+    expect(await states(group.occurrenceId)).toEqual(['confirmed', 'confirmed', 'confirmed']);
+    expect(await listed(group.occurrenceId)).toBeUndefined();
+  });
+
+  test('approving the tutor fee last confirms a fully paid group', async () => {
+    const group = await acceptedGroup();
+    for (const [index, seat] of group.seatIds.entries()) await f.pay(seat, index);
+    expect((await f.session(group.occurrenceId)).state).toBe('forming');
+    expect(await listed(group.occurrenceId)).toMatchObject({ fee_approved: false });
+    await f.approveFee(group.occurrenceId);
+    expect((await f.session(group.occurrenceId)).state).toBe('confirmed');
+  });
+
+  test('a passed payment date releases nothing and shows on the staff list', async () => {
+    const due = new Date(Date.now() + 8000).toISOString();
+    const group = await acceptedGroup({ p_payment_due_at: due });
+    await f.pay(group.seatIds[1], 1);
+    await f.submitReceipt(group.seatIds[2], 2);
+    await new Promise(resolve => setTimeout(resolve, Math.max(0, Date.parse(due) - Date.now()) + 1500));
+    await f.database.query('select app_private.process_occurrence_booking_due($1,$2)', [group.occurrenceId, randomUUID()]);
+    expect(await states(group.occurrenceId)).toEqual(['held', 'held', 'held']);
+    const item = await listed(group.occurrenceId);
+    expect(item).toMatchObject({ overdue: true, group_size: 3, fee_approved: false, change_pending: false });
+    const seat = (learner: number) => (item!.seats as Record<string, unknown>[]).find(row => row.learner_id === f.learners[learner]);
+    expect(seat(0)).toMatchObject({ accepted: true, deposit_paid: false, receipt_pending: false, price_minor: GROUP3_PRICE, required_minor: GROUP3_DEPOSIT });
+    expect(seat(1)).toMatchObject({ accepted: true, deposit_paid: true, receipt_pending: false });
+    expect(seat(2)).toMatchObject({ accepted: true, deposit_paid: false, receipt_pending: true });
+    expect(JSON.stringify(item)).not.toMatch(/fee_minor|compensation|62500/);
+    expect((await f.students[0].rpc('list_private_groups', { p_limit: 25 })).error?.message).toBe('FORBIDDEN');
+  });
+
+  test('staff move the payment date', async () => {
+    const { occurrence_id: occurrenceId } = await f.create(await f.request());
+    const start = (await f.session(occurrenceId)).start_at as Date;
+    const later = new Date(start.getTime() - 3_600_000).toISOString();
+    const args = { p_occurrence_id: occurrenceId, p_payment_due_at: later, p_expected_version: 1, p_idempotency_key: randomUUID() };
+    expect((await f.students[0].rpc('extend_private_group_payment', args)).error?.message).toBe('FORBIDDEN');
+    const extended = await f.reviewer.rpc('extend_private_group_payment', args);
+    expect(extended.error).toBeNull();
+    expect(extended.data).toMatchObject({ resource_id: occurrenceId, version: 2 });
+    expect((await f.reviewer.rpc('extend_private_group_payment', { ...args, p_idempotency_key: randomUUID() })).error?.message).toBe('VERSION_CONFLICT');
+    const past = { ...args, p_expected_version: 2, p_payment_due_at: start.toISOString(), p_idempotency_key: randomUUID() };
+    expect((await f.reviewer.rpc('extend_private_group_payment', past)).error?.message).toBe('INVALID_TIME');
+  });
+
+  test('an admin cancels an unpaid group and the request returns to review', async () => {
+    const group = await acceptedGroup();
+    const args = () => ({ p_occurrence_id: group.occurrenceId, p_reason: 'Friends did not pay', p_expected_version: 1, p_idempotency_key: randomUUID() });
+    expect((await f.reviewer.rpc('cancel_private_group', args())).error?.message).toBe('FORBIDDEN');
+    const cancelled = await f.admin.rpc('cancel_private_group', args());
+    expect(cancelled.error).toBeNull();
+    expect((await f.session(group.occurrenceId)).state).toBe('cancelled');
+    expect(await states(group.occurrenceId)).toEqual(['cancelled', 'cancelled', 'cancelled']);
+    const nets = await f.database.query("select (finance_private.finance_charge_balance(id)->>'commercial_net_minor')::int net from finance_private.charges where enrollment_id = any($1::uuid[])", [group.seatIds]);
+    expect(nets.rows.map(row => row.net)).toEqual([0, 0, 0]);
+    const request = (await f.database.query('select state, matched_occurrence_id from app_private.tutoring_requests where id=$1', [group.requestId])).rows[0];
+    expect(request).toEqual({ state: 'reviewing', matched_occurrence_id: null });
+    const reserved = await f.database.query('select active from app_private.tutor_reservations where occurrence_id=$1', [group.occurrenceId]);
+    expect(reserved.rows).toEqual([{ active: false }]);
+  });
+
+  test('a group holding money or an unreviewed receipt is not cancelled directly', async () => {
+    const paid = await acceptedGroup();
+    await f.pay(paid.seatIds[2], 2);
+    const cancel = (occurrenceId: string) => f.admin.rpc('cancel_private_group', { p_occurrence_id: occurrenceId, p_reason: 'Friends did not pay', p_expected_version: 1, p_idempotency_key: randomUUID() });
+    expect((await cancel(paid.occurrenceId)).error?.message).toBe('CONSENT_REQUIRED');
+    expect(await states(paid.occurrenceId)).toEqual(['held', 'held', 'held']);
+    const waiting = await acceptedGroup();
+    await f.submitReceipt(waiting.seatIds[0], 0);
+    expect((await cancel(waiting.occurrenceId)).error?.message).toBe('STATE_CONFLICT');
+    expect(await states(waiting.occurrenceId)).toEqual(['held', 'held', 'held']);
+  });
+
+  test('a learner sees their own payment date and nothing about their friends', async () => {
+    const { occurrence_id: occurrenceId } = await f.create(await f.request());
+    const mine = async () => (await f.rpc('list_my_enrollments', { p_limit: 100 }, f.students[0]) as { items: Record<string, unknown>[] }).items;
+    const due = (await f.database.query('select payment_due_at from app_private.private_groups where occurrence_id=$1', [occurrenceId])).rows[0].payment_due_at as Date;
+    const private_seat = (await mine()).find(item => (item.occurrence as { occurrence_id: string }).occurrence_id === occurrenceId)!;
+    expect(Date.parse(private_seat.payment_due_at as string)).toBe(due.getTime());
+    for (const friend of f.learners.slice(1, 3)) expect(JSON.stringify(private_seat)).not.toContain(friend);
+    const open = String((await f.occurrence('private')).occurrence_id);
+    await f.reserve(open, 0);
+    const ordinary = (await mine()).find(item => (item.occurrence as { occurrence_id: string }).occurrence_id === open)!;
+    expect(ordinary).not.toHaveProperty('payment_due_at');
+  });
+
+  test('staff find a friend by the exact email of the learner or their guardian', async () => {
+    const find = async (email: string, client = f.reviewer) => client.rpc('find_private_group_learners', { p_email: email });
+    const ids = async (email: string) => ((await find(email)).data as { items: { learner_id: string }[] }).items.map(item => item.learner_id);
+    expect(await ids(f.learnerActors[1].email.toUpperCase())).toEqual([f.learners[1]]);
+    expect(await ids(f.learnerActors[1].email.slice(0, -5))).toEqual([]);
+    const actors = loadLocalSupabase().actors;
+    const linked = await f.database.query('select id from app_private.learners where account_id = any($1::uuid[]) order by id', [[actors.learner_a.id, actors.learner_b.id]]);
+    const guarded = await ids(actors.guardian_a.email);
+    expect(guarded).toEqual(expect.arrayContaining(linked.rows.map(row => row.id)));
+    expect(guarded).not.toContain(f.learners[1]);
+    expect((await find(f.learnerActors[1].email, f.students[0])).error?.message).toBe('FORBIDDEN');
+  });
+
+  test('staff pick from sellable group offers and approved tutors without fee details', async () => {
+    const options = await f.reviewer.rpc('get_private_group_options', {});
+    expect(options.error).toBeNull();
+    const data = options.data as { offers: Record<string, unknown>[]; tutors: Record<string, unknown>[] };
+    expect(data.offers.find(offer => offer.offer_id === catalogFixtureIds.group3_offer)).toMatchObject({ group_size: 3, price_minor: GROUP3_PRICE });
+    expect(data.tutors.map(tutor => tutor.tutor_id)).toContain(f.tutorId);
+    expect(JSON.stringify(data)).not.toMatch(/fee_|compensation/);
+    expect((await f.students[0].rpc('get_private_group_options', {})).error?.message).toBe('FORBIDDEN');
   });
 });

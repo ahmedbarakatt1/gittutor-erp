@@ -47,7 +47,7 @@ export async function privateGroupFixture() {
     return rows.rows;
   }
 
-  async function occurrence(occurrenceId: string) {
+  async function session(occurrenceId: string) {
     return (await f.database.query('select * from app_private.occurrences where id=$1', [occurrenceId])).rows[0];
   }
 
@@ -64,8 +64,21 @@ export async function privateGroupFixture() {
 
   async function account() { return (receiving ??= await f.receiving()); }
 
+  /** A receipt that no reviewer has decided yet. */
+  async function submitReceipt(enrollmentId: string, index: number, amount = GROUP3_DEPOSIT) {
+    const collection = await account();
+    const accountId = (await f.students[index].auth.getUser()).data.user!.id;
+    const chargeId = (await f.database.query('select id from finance_private.charges where enrollment_id=$1', [enrollmentId])).rows[0].id as string;
+    const fileId = await f.evidence({ purpose: 'payment_receipt', parentType: 'charge', parentId: chargeId, uploaderId: accountId, learnerId: f.learners[index], chargeId });
+    return f.rpc('submit_receipt', {
+      p_enrollment_id: enrollmentId, p_charge_id: chargeId, p_file_id: fileId, p_receiving_account_version_id: collection.versionId,
+      p_channel: 'instapay', p_transferred_amount_minor: amount, p_currency: 'EGP', p_reference: `synthetic-${randomUUID()}`,
+      p_transferred_at: null, p_idempotency_key: randomUUID(),
+    }, f.students[index]);
+  }
+
   async function approveFee(occurrenceId: string, tier = 3, purpose: 'initial' | 'amendment' = 'initial') {
-    const current = await occurrence(occurrenceId);
+    const current = await session(occurrenceId);
     const fee = { 2: 45000, 3: 62500, 4: 72500 }[tier as 2 | 3 | 4];
     return f.rpc('approve_tutor_fee', {
       p_occurrence_id: occurrenceId, p_tutor_id: f.tutorId, p_fee_minor: fee, p_currency: 'EGP', p_duration_minutes: 60,
@@ -74,5 +87,5 @@ export async function privateGroupFixture() {
     });
   }
 
-  return { ...f, request, groupArgs, create, seats, occurrence, accept, pay, account, approveFee };
+  return { ...f, request, groupArgs, create, seats, session, accept, pay, account, submitReceipt, approveFee };
 }
