@@ -5,6 +5,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { useStaffText } from '@/components/ar-staff-label';
 import { sessionFetch } from '@/components/session-fetch';
 import { useSiteLanguage } from '@/components/site-language';
+import { offerChoices } from '@/modules/private-groups/offers';
 import type { PrivateGroupLearner, PrivateGroupOptions } from '@/modules/private-groups/queries';
 import type { TutoringRequestView } from '@/modules/requests/queries';
 import { CairoInput, Select, instantField, money } from '../booking/shared';
@@ -22,7 +23,7 @@ export function PrivateGroupCreated({ view }: { view: 'admin' | 'service' }) {
 export function CreatePrivateGroup({ request, view, onCreated }: { request: TutoringRequestView; view: 'admin' | 'service'; onCreated: () => void }) {
   const t = useStaffText();
   const [open, setOpen] = useState(false);
-  if (request.state === 'matched') return <p className={styles.hint}>{t('This request already has a proposed session. To create a private group instead, set the next step back to reviewing first.')} <Link href={`/${view}/private-groups`}>{t('Follow up private groups')}</Link></p>;
+  if (request.state === 'matched') return <div className={styles.create}><p className={styles.hint}>{t('This request already has a proposed session. To create a private group instead, set the next step back to reviewing first.')} <Link href={`/${view}/private-groups`}>{t('Follow up private groups')}</Link></p></div>;
   return <details className={styles.create} onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{t('Create a private group for friends')}</summary>
     {open && <GroupForm request={request} onCreated={onCreated} />}
@@ -38,14 +39,14 @@ function GroupForm({ request, onCreated }: { request: TutoringRequestView; onCre
   const offer = options.data?.offers.find(item => item.offer_id === offerId);
   const tutors = options.data?.tutors.filter(tutor => offer && tutor.subject_ids.includes(offer.subject_id)) ?? [];
   const members: PrivateGroupLearner[] = [request.learner, ...friends];
-  const offers = [...(options.data?.offers ?? [])].sort((a, b) => Number(b.group_size === asked) - Number(a.group_size === asked));
+  const offers = offerChoices(options.data?.offers ?? [], asked);
 
   return <>
     <p className={styles.hint}>{t('Use this when friends already want to study together. Only they can see the session.')}</p>
     <PaymentReadState pending={!options.data} error={options.error} reload={options.reload} />
     <Select name="group_offer" label={t('Subject and group size')} value={offerId} onChange={value => { setOfferId(value); setTutorId(''); }}>
       <option value="">{t('Choose the subject and size')}</option>
-      {offers.map(item => <option key={item.offer_id} value={item.offer_id}>{item.subject} · {t('Group size')}: {item.group_size} · {money(item.price_minor, 'EGP', language)} {t('per student')}</option>)}
+      {offers.map(item => <option key={item.offer_id} value={item.offer_id}>{item.subject} · {t('Group size')}: {item.group_size} · {item.duration_minutes} {t('minutes')} · {money(item.price_minor, 'EGP', language)} {t('per student')}{item.reference && ` · ${item.reference}`}</option>)}
     </Select>
     <FriendPicker members={members} size={offer?.group_size ?? (asked || 4)}
       onAdd={friend => setFriends(current => [...current, friend])}
