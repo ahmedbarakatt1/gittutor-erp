@@ -1,6 +1,6 @@
 # Implementation status
 
-## Private group for friends on 24 December 2026 — local, not deployed
+## Private group for friends on 24–25 December 2026 — not deployed
 
 The owner approved this flow for groups only: friends who come together are placed in one group by staff, each pays a deposit and confirms, and whoever has not paid is followed up, never cancelled automatically. Individual sessions are unchanged. See [the design](superpowers/specs/2026-12-24-private-friends-group-design.md) and [the plan](superpowers/plans/2026-12-24-private-friends-group.md).
 
@@ -8,17 +8,23 @@ The owner approved this flow for groups only: friends who come together are plac
 - Staff create the group from a session request. Admin and customer service portals have a follow-up page. A learner's booking shows the payment date and the deposit.
 - Two defects found while checking were fixed with failing tests first: an unaccepted seat read as paid, and the amount to confirm read as zero before the price was accepted.
 
-Results, on a synthetic stack rebuilt from zero (188 migrations, 255 private RLS tables, 823 function boundaries):
+Results on 25 December, on a synthetic stack rebuilt from zero (188 migrations, 255 private RLS tables, 823 function boundaries):
 
-- Unit tests (698 in 105 files), lint, typecheck, `git diff --check` and the production build passed on the final code. The build ran in the disposable copy with Turbopack's root pointed at the parent checkout.
-- Integration: 436 tests passed in the full run. Its failures were four files that need the local PostgreSQL database; they passed once it was started. The private-group file, with the guardian journey added afterwards, passed 19 of 19.
-- Browser tests: 267 passed, 2 skipped, 1 failed. The CSV export test ran before the private storage bucket existed (the app creates it on first use, the test helper does not) and passed on rerun. This run preceded a last small fix on the follow-up page; no browser test covers that page yet.
-- A walkthrough in the browser covered the request, group creation, moving the date, a friend accepting the price and an admin releasing a place, in English and Arabic. Proposing the smaller group after a release is covered by an integration test through commit; it was not clicked through on the existing change form.
+- Unit tests (701 in 106 files), integration tests (459 in 127 files), lint, typecheck, `verify-pack`, evidence validation, `git diff --check` and the production build passed. The build ran in the disposable copy with Turbopack's root pointed at the parent checkout.
+- Browser tests: 268 passed, 2 skipped and 2 failed in the full run. Both failures were the new smaller-group test: earlier tests publish hundreds of policy versions, the change form lists the newest first, and the seed policy it chose was no longer listed. The test now publishes a current policy and passed on desktop and mobile against the same data. CI runs the full suite on the pushed commit.
+- On screen, desktop and mobile, in English and Arabic: staff released the unpaid friend, approved the fee for two and proposed the smaller group; both friends and the tutor accepted; each friend's EGP 12.50 difference was covered; an admin applied the change and the group was confirmed at EGP 575 each.
+- Two more defects found by that walkthrough, fixed with failing tests first: friends' booking and proposal pages showed the public 30-minute hold, confirmation-deadline and formation rules, and booking terms stayed in English on Arabic pages.
+
+Hosted state, read only on 25 December: production and the testing preview each have 181 of 188 migrations applied, with no remote-only migration. The seven pending are `20261212001500`, `20261220000100`, `20261220000200`, `20261221000100`, `20261221000200`, `20261224000100` and `20261224000200`. `20261220000200` retires the calendar functions, so the old worker stops before it is applied. `main` is not a protected branch, so the P0 evidence workflow cannot run yet.
+
+The older open review comments on the pull request were checked against this code. Hard-coded match prices, ignored seat capacity, reopening a confirmed match, string-patched upload functions, the manifest rewritten per chunk, the duplicated mail adapter and the Gmail production template are addressed by later changes. Closed requests' materials are now admin only; customer service still reads every open request's materials, with no per-case owner. The preview-only meeting pilot table and its two triggers are still in the migration chain.
 
 Limits:
 
 - Each friend needs an account, their own or through a guardian with booking access.
 - Customer service creates the group and moves the date. Removing a friend or cancelling the group is admin only. After a removal an admin approves the smaller group's fee and proposes the change on the existing screens.
+- The smaller group must be accepted by everyone, paid up by each friend and applied within the policy's amendment window (60 minutes in the synthetic policy), or it is proposed again. The approved policy should set a longer window.
+- After accepting, a friend's booking page does not say that a difference is owed; the payment screen does. An early apply only says that the available funds do not cover it.
 - Seats that are still unpaid when the session starts expire under the existing hold rule.
 - The deposit percentage and policy values are still drafts; local runs use the synthetic 50%.
 - Public group sessions keep their previous hold rule, so the decision about their hold minutes below still stands.

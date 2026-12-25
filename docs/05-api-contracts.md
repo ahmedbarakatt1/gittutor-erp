@@ -85,7 +85,7 @@ Routes under `/api/v1/private-groups`. A is admin, CS is customer service. Comma
 | `POST /{occurrence_id}/payment-due` | `extend_private_group_payment`, A/CS | `payment_due_at,expected_version` |
 | `POST /{occurrence_id}/cancel` | `cancel_private_group`, A | `reason,expected_version`. Refused with `CONSENT_REQUIRED` when money is held and `STATE_CONFLICT` while a receipt or a proposed change waits |
 
-While its seat is held, a learner's own booking also carries `payment_due_at` and `deposit_minor`. Removing one friend uses the existing enrollment cancellation.
+While its seat is held, a learner's own booking also carries `payment_due_at` and `deposit_minor`. Every learner booking in a private group also carries `private_group: true`, so its terms show the private-group rules. Removing one friend uses the existing enrollment cancellation.
 
 ### T02 onboarding read additions
 

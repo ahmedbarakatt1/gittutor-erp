@@ -48,7 +48,8 @@ Git Tutor does not assemble open groups. Friends arrive together under an agreem
 - The session is private. Public and student lists never show it, and reserving, joining its waitlist or transferring into it is refused as not found.
 - Seats and quotes stay valid until the session starts. Nothing is cancelled or released when the payment date passes: the follow-up list marks it and staff decide.
 - The group confirms under the rule above once every friend has accepted and paid and the exact tutor fee is approved. If the start arrives first, the usual expiry applies.
-- Admin or customer service may move the payment date. Only an admin removes a friend, using the seat cancellation. The others then need the smaller-group amendment above, at the higher seat price.
+- Admin or customer service may move the payment date. Only an admin removes a friend, using the seat cancellation. The others then need the smaller-group amendment above, at the higher seat price. It is applied only after each remaining friend's deposit covers the new price, within the policy's amendment window; after that window it is proposed again.
+- Friends' booking and proposal pages state these rules in place of the public hold, confirmation-deadline and formation rules.
 - Only an admin cancels the group, and only while no money is held and no receipt or proposed change waits. Otherwise the reviewed cancellation applies.
 
 ## 4. Holds, funding, withdrawals and no-shows

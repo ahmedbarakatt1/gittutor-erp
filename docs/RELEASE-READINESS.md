@@ -1,5 +1,9 @@
 # Release readiness
 
+## Candidate review, 25 December 2026 — HOLD
+
+The candidate adds the private group for friends. Local release checks passed with 188 migrations; see [implementation status](IMPLEMENTATION-STATUS.md) for counts and the one browser test corrected after the full run. Read only, production and the testing preview each have 181 migrations applied and 7 pending; nothing was changed or deployed. The release path is: review and merge into `main`, protect it, collect the [exact-build evidence](09-setup-release.md#evidence-for-the-offline-signer) there, have the independent issuer sign it with real provider pilots, then back up and apply the pending migrations with the matching web and worker. Commercial policies, prices, offers and a receiving account still need the owner.
+
 ## Candidate review, 24 December 2026 — HOLD
 
 Local release checks passed with 187 migrations; see [implementation status](IMPLEMENTATION-STATUS.md) for counts and scope. 37 of 41 P1 cases have named tests; GT-302, GT-304, GT-805 and GT-908 need owner decisions, as does the expiry of paid seats in unfilled groups. The first missing release gate is unchanged: a protected, exact-build evidence run on the reviewed revision, then independent signing with real provider pilots. Hosted state was not rechecked, and nothing was deployed.
