@@ -39,6 +39,21 @@ Testing preview updated on 25 December with the owner's approval, at revision `d
 
 Not done: the production migration and deployment, and everything listed as not done in the section below.
 
+### A request keeps its private group, 25 December 2026 — local only
+
+A local walkthrough found that a staff reply saved with the form's default next step took the group session off the request. A second group could then be created for the same friends, leaving each of them with two places and two deposits to pay. The testing preview still runs without this fix.
+
+- Migration `20261225000100_keep_private_group_on_its_request.sql`: while the request's learner holds a place in the private group the request points at, a review can reply or close it but cannot move it to another step or session. A new group is refused while one made for the request still holds places. A reply that keeps the group is not checked as a new proposal: those rules ask for 90 to 105 minutes, so a reply about a 60-minute group was refused.
+- The review form starts on the session the request already has, and the note where the create button would be sends staff to the follow-up page.
+- The migration does not repair a request that was already moved off its group, and does not remove a second group that already exists; an admin cancels one.
+
+Results, on a synthetic stack rebuilt from zero (189 migrations, 255 private RLS tables, 824 function boundaries):
+
+- Three new database tests and one new browser test failed before the change and pass after it.
+- Unit tests (701 in 106 files), integration tests (463 in 127 files), lint, typecheck, `verify-pack`, evidence validation, `git diff --check` and the production build passed.
+- Browser tests: 271 passed, 2 skipped and 1 failed in the full run. The failure is a timing race in the tutor username sign-in test, which this change does not touch: the page moves focus to the username field one frame after switching modes, and the password was typed into it. On repeat it passed 3 of 3 on desktop and 2 of 3 on mobile, where the third run met the activation rate limit caused by repeating it.
+- One earlier targeted run of the individual journey test failed once with `INVALID_TIME` while settling a tutor payout. It passed when rerun and in the full run.
+
 ## P1 acceptance work and release checks on 24 December 2026 — HOLD
 
 Changes since `7beaf21`:

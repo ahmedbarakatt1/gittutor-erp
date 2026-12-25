@@ -69,6 +69,8 @@ const arabic = {
   'Reply to the student or parent': 'الرد على الطالب أو ولي الأمر',
   'This message is visible to the customer. Include their next step.': 'العميل هيشوف الرسالة دي. وضّح له الخطوة الجاية.',
   'Proposed session': 'الحصة المقترحة',
+  'Current session': 'الحصة الحالية',
+  'Keep this next step to reply without removing the proposed session. A private group’s session stays while the student holds a place in it.': 'سيب «الخطوة الجاية» زي ما هي عشان ترد من غير ما الحصة تتشال. وحصة الجروب الخاص مش بتتشال طول ما الطالب ليه مكان فيها.',
   'Choose a scheduled session': 'اختار حصة من الجدول',
   'Learner already has a place': 'الطالب حاجز مكان بالفعل',
   'The customer reviews the exact quote and books separately.': 'العميل بيراجع عرض السعر النهائي وبيحجز بنفسه في خطوة منفصلة.',

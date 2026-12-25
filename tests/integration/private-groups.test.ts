@@ -354,6 +354,64 @@ describe('private group for friends who come together', () => {
     await guardian.auth.signOut({ scope: 'local' });
   });
 
+  const requestLink = async (requestId: string) => (await f.database.query(
+    'select state, version, matched_occurrence_id, customer_reply from app_private.tutoring_requests where id=$1', [requestId])).rows[0];
+  const review = (requestId: string, version: number, state: string, occurrenceId: string | null, reply = 'Your group session is ready.') =>
+    f.reviewer.rpc('review_tutoring_request', {
+      p_request_id: requestId, p_state: state, p_customer_reply: reply, p_occurrence_id: occurrenceId,
+      p_expected_version: version, p_idempotency_key: randomUUID(),
+    });
+  const groupCount = async (requestId: string) =>
+    (await f.database.query('select count(*)::int n from app_private.private_groups where request_id=$1', [requestId])).rows[0].n as number;
+
+  // Days of their own, past the ones the helper counter and the guardian test use.
+  const onDay = (offset: number) => {
+    const times = f.interval(offset);
+    return { p_start_at: times.start_at, p_end_at: times.end_at, p_payment_due_at: new Date(Date.parse(times.start_at) - 7_200_000).toISOString() };
+  };
+
+  test('a reply keeps the private group session and cannot take it off the request', async () => {
+    const requestId = await f.request();
+    const { occurrence_id: occurrenceId } = await f.create(requestId, onDay(41));
+    const before = await requestLink(requestId);
+    const another = String((await f.occurrence('group', f.interval(42))).occurrence_id);
+    for (const [state, occurrence] of [['reviewing', null], ['needs_information', null], ['matched', another]] as const) {
+      expect((await review(requestId, before.version, state, occurrence)).error?.message).toBe('STATE_CONFLICT');
+    }
+    expect(await requestLink(requestId)).toEqual(before);
+    // The group session is shorter than the sessions staff may newly propose; keeping it is still allowed.
+    expect((await review(requestId, before.version, 'matched', occurrenceId)).error).toBeNull();
+    expect(await requestLink(requestId)).toEqual({ ...before, version: before.version + 1, customer_reply: 'Your group session is ready.' });
+    expect((await review(requestId, before.version + 1, 'closed', null, 'Closed on request.')).error).toBeNull();
+  });
+
+  test('a request whose group session was already removed cannot get a second group', async () => {
+    const requestId = await f.request();
+    await f.create(requestId, onDay(43));
+    // What a reply could leave behind before the session was protected.
+    await f.database.query("update app_private.tutoring_requests set state='reviewing', matched_occurrence_id=null, version=version+1 where id=$1", [requestId]);
+    expect((await f.reviewer.rpc('create_private_group', f.groupArgs(requestId, onDay(44)))).error?.message).toBe('STATE_CONFLICT');
+    expect(await groupCount(requestId)).toBe(1);
+  });
+
+  test('once the requester is released the request can move, but the friends keep the only group', async () => {
+    const requestId = await f.request();
+    const { occurrence_id: occurrenceId } = await f.create(requestId, onDay(45));
+    await release((await f.seats(occurrenceId))[0]);
+    const before = await requestLink(requestId);
+    expect((await review(requestId, before.version, 'reviewing', null, 'We will look for another time.')).error).toBeNull();
+    expect((await f.reviewer.rpc('create_private_group', f.groupArgs(requestId, onDay(46)))).error?.message).toBe('STATE_CONFLICT');
+    expect(await groupCount(requestId)).toBe(1);
+  });
+
+  test('a group in which nobody holds a place does not block a new one', async () => {
+    const requestId = await f.request();
+    const { occurrence_id: occurrenceId } = await f.create(requestId, onDay(47));
+    for (const seat of await f.seats(occurrenceId)) await release(seat);
+    expect((await f.reviewer.rpc('create_private_group', f.groupArgs(requestId, onDay(48)))).error).toBeNull();
+    expect(await groupCount(requestId)).toBe(2);
+  });
+
   test('staff pick from sellable group offers and approved tutors without fee details', async () => {
     const options = await f.reviewer.rpc('get_private_group_options', {});
     expect(options.error).toBeNull();

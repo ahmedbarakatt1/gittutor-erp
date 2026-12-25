@@ -23,7 +23,7 @@ export function PrivateGroupCreated({ view }: { view: 'admin' | 'service' }) {
 export function CreatePrivateGroup({ request, view, onCreated }: { request: TutoringRequestView; view: 'admin' | 'service'; onCreated: () => void }) {
   const t = useStaffText();
   const [open, setOpen] = useState(false);
-  if (request.state === 'matched') return <div className={styles.create}><p className={styles.hint}>{t('This request already has a proposed session. To create a private group instead, set the next step back to reviewing first.')} <Link href={`/${view}/private-groups`}>{t('Follow up private groups')}</Link></p></div>;
+  if (request.state === 'matched') return <div className={styles.create}><p className={styles.hint}>{t('This request already has a proposed session. If its private group was created, follow it up on the private groups page. To create a group instead of an ordinary proposed session, set the next step back to reviewing first.')} <Link href={`/${view}/private-groups`}>{t('Follow up private groups')}</Link></p></div>;
   return <details className={styles.create} onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{t('Create a private group for friends')}</summary>
     {open && <GroupForm request={request} onCreated={onCreated} />}

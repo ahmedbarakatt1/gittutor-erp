@@ -1153,7 +1153,7 @@
   "Private groups": "جروبات الأصحاب",
   "Private group created. Each friend can now accept the price and pay the deposit.": "الجروب اتعمل. كل واحد يقدر دلوقتي يوافق على السعر ويدفع العربون.",
   "Follow up private groups": "متابعة جروبات الأصحاب",
-  "This request already has a proposed session. To create a private group instead, set the next step back to reviewing first.": "الطلب ده متقترح له حصة بالفعل. لو عايز تعمل جروب خاص بدالها، رجّع «الخطوة الجاية» لـ«مراجعة المواد» الأول.",
+  "This request already has a proposed session. If its private group was created, follow it up on the private groups page. To create a group instead of an ordinary proposed session, set the next step back to reviewing first.": "الطلب ده متقترح له حصة بالفعل. لو الجروب الخاص بتاعه اتعمل، تابعه من صفحة «جروبات الأصحاب». ولو دي حصة عادية متقترحة وعايز تعمل جروب بدالها، رجّع «الخطوة الجاية» لـ«مراجعة المواد» الأول.",
   "Create a private group for friends": "اعمل جروب خاص للأصحاب",
   "Use this when friends already want to study together. Only they can see the session.": "استخدمه لما أصحاب يكونوا عايزين يذاكروا مع بعض. محدش غيرهم هيشوف الحصة.",
   "Subject and group size": "المادة وعدد الجروب",
