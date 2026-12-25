@@ -1,6 +1,6 @@
 # Shared testing preview
 
-Open [Git Tutor](https://gittutor-erp-rho.vercel.app) or [sign in](https://gittutor-erp-rho.vercel.app/login) on any device. The web app and background worker run on the hosted pilot. The selected deployment runs independently of the operator's laptop.
+Open [Git Tutor](https://gittutor-erp-rho.vercel.app) or [sign in](https://gittutor-erp-rho.vercel.app/login) on any device. The web app and background worker are deployed to the hosted pilot and run independently of the operator's laptop. On 25 December 2026 the worker was stopped, most likely by the hosting plan's monthly quota, so emails, file checks and exports wait until it runs again.
 
 ## Signing in and testing
 
@@ -18,7 +18,7 @@ Sign in with an assigned tutor account, open [Quizzes and grades](https://gittut
 
 ## Contact and meeting accounts
 
-The [public support page](https://gittutor-erp-rho.vercel.app/support) links to Git Tutor on TikTok, Instagram and WhatsApp with recognizable icons. Phone and WhatsApp use +20 15 08823452. Staff reply in the WhatsApp business app. Administrators use [Integrations](https://gittutor-erp-rho.vercel.app/admin/integrations) to manage organizer accounts. Adding a Google account requires that organizer to complete consent.
+The [public support page](https://gittutor-erp-rho.vercel.app/support) links to Git Tutor on TikTok, Instagram and WhatsApp with recognizable icons. Phone and WhatsApp use +20 15 08823452. Staff reply in the WhatsApp business app. The assigned tutor pastes each session's meeting link on their schedule. Automatic Google Calendar meetings are retired; [Integrations](https://gittutor-erp-rho.vercel.app/admin/integrations) covers the Drive connection, file scan recovery and manual WhatsApp.
 
 ## Operating references
 

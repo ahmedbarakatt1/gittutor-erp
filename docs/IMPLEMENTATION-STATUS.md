@@ -1,6 +1,6 @@
 # Implementation status
 
-## Private group for friends on 24–25 December 2026 — not deployed
+## Private group for friends on 24–25 December 2026 — on the testing preview, not in production
 
 The owner approved this flow for groups only: friends who come together are placed in one group by staff, each pays a deposit and confirms, and whoever has not paid is followed up, never cancelled automatically. Individual sessions are unchanged. See [the design](superpowers/specs/2026-12-24-private-friends-group-design.md) and [the plan](superpowers/plans/2026-12-24-private-friends-group.md).
 
@@ -15,7 +15,7 @@ Results on 25 December, on a synthetic stack rebuilt from zero (188 migrations, 
 - On screen, desktop and mobile, in English and Arabic: staff released the unpaid friend, approved the fee for two and proposed the smaller group; both friends and the tutor accepted; each friend's EGP 12.50 difference was covered; an admin applied the change and the group was confirmed at EGP 575 each.
 - Two more defects found by that walkthrough, fixed with failing tests first: friends' booking and proposal pages showed the public 30-minute hold, confirmation-deadline and formation rules, and booking terms stayed in English on Arabic pages.
 
-Hosted state, read only on 25 December: production and the testing preview each have 181 of 188 migrations applied, with no remote-only migration. The seven pending are `20261212001500`, `20261220000100`, `20261220000200`, `20261221000100`, `20261221000200`, `20261224000100` and `20261224000200`. `20261220000200` retires the calendar functions, so the old worker stops before it is applied. `main` is not a protected branch, so the P0 evidence workflow cannot run yet.
+Hosted state before the preview update, read only on 25 December: production and the testing preview each had 181 of 188 migrations applied, with no remote-only migration. The seven pending are `20261212001500`, `20261220000100`, `20261220000200`, `20261221000100`, `20261221000200`, `20261224000100` and `20261224000200`. `20261220000200` retires the calendar functions, so the old worker stops before it is applied. `main` is not a protected branch, so the P0 evidence workflow cannot run yet.
 
 The older open review comments on the pull request were checked against this code. Hard-coded match prices, ignored seat capacity, reopening a confirmed match, string-patched upload functions, the manifest rewritten per chunk, the duplicated mail adapter and the Gmail production template are addressed by later changes. Closed requests' materials are now admin only; customer service still reads every open request's materials, with no per-case owner. The preview-only meeting pilot table and its two triggers are still in the migration chain.
 
@@ -29,7 +29,15 @@ Limits:
 - The deposit percentage and policy values are still drafts; local runs use the synthetic 50%.
 - Public group sessions keep their previous hold rule, so the decision about their hold minutes below still stands.
 
-Not done: the hosted migration and deployment, and everything listed as not done in the section below.
+Testing preview updated on 25 December with the owner's approval, at revision `d865d1a`, whose two CI jobs had passed:
+
+- Before writing: a database backup in an ignored private folder, checked readable with `pg_restore` (not a restore rehearsal), and the seven migrations applied inside a rolled-back transaction with record counts unchanged.
+- The web build was staged without the public address and checked, the worker was set to zero, the seven migrations were applied (188 of 188), then the build was promoted and the worker setting cleared. Record counts were unchanged, no private table is readable or writable by the public roles, and the worker function grants stayed restricted.
+- On `gittutor-erp-rho.vercel.app` afterwards: health, home, sign-in, support, offers, subjects and signup returned 200, signed-out administration pages redirected, `/api/v1/private-groups` answered `AUTH_REQUIRED`, and the new deployment (`dpl_H8ghJKiCrFAKf35hnRT8NC4XZKCD`) logged no errors right after promotion. Nobody signed in, so the group flow has not been walked through there.
+- The background worker is deployed but stopped, as it already was before this update. The likely cause is the Hobby plan's monthly worker quota ([Vercel limits](https://vercel.com/docs/daemons/limits)), which stops workers until the first of the next month (UTC) or an upgrade. Emails, file checks and exports on the preview wait until it runs; no job was waiting on 25 December.
+- The previous web build calls calendar functions that no longer exist, so fix forward and do not roll it back.
+
+Not done: the production migration and deployment, and everything listed as not done in the section below.
 
 ## P1 acceptance work and release checks on 24 December 2026 — HOLD
 
