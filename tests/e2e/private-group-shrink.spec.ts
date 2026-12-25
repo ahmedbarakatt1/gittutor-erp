@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { catalogFixtureIds } from '../../tools/catalog-seed';
@@ -5,6 +6,7 @@ import { expectSignedInAccount } from '../helpers/browser-auth';
 import { prepareAmendmentReceipt, reserveFutureAmendment } from '../helpers/financial-booking';
 import { GROUP3_DEPOSIT, GROUP3_PRICE, privateGroupFixture } from '../helpers/private-groups';
 import { loadLocalSupabase } from '../helpers/supabase';
+import { policyFixture } from '../unit/policy-vectors';
 
 const baseURL = 'http://127.0.0.1:3000';
 // Two friends pay 575 each once the third leaves, so the 50% deposit rises from 275 to 287.50.
@@ -46,6 +48,11 @@ test('a friend who did not pay is released and the other two accept, pay the dif
   await f.approveFee(occurrenceId);
   await f.pay(seats[0].id, 0);
   await f.pay(seats[1].id, 1);
+  // The change form lists the newest policies first. Publish a current group-of-two policy, so the
+  // test does not depend on finding the seed one among every version earlier tests have published.
+  const seed = (await f.database.query('select content from app_private.policy_versions where id=$1', [catalogFixtureIds.group2_policy])).rows[0].content;
+  const policy = await f.rpc('create_policy_draft', { p_kind: 'booking', p_scope: 'group', p_content: { ...policyFixture('group'), ...seed }, p_idempotency_key: randomUUID() });
+  await f.rpc('approve_policy_version', { p_policy_version_id: policy.resource_id, p_effective_at: new Date().toISOString(), p_approval_note: 'Synthetic current group-of-two policy', p_expected_version: 1, p_idempotency_key: randomUUID() });
   const contexts = await Promise.all(Array.from({ length: 5 }, () => browser.newContext({ baseURL, viewport: info.project.use.viewport })));
   const errors: string[] = [];
   try {
@@ -84,7 +91,7 @@ test('a friend who did not pay is released and the other two accept, pay the dif
     await admin.getByText('Propose a group change', { exact: true }).click();
     const change = admin.getByRole('form', { name: 'Create group-change proposal', exact: true });
     await change.locator('[name="target_tier"]').selectOption('2');
-    await change.locator('[name="replacement_policy"]').selectOption(catalogFixtureIds.group2_policy);
+    await change.locator('[name="replacement_policy"]').selectOption(String(policy.resource_id));
     await change.locator('[name="fee_agreement"]').selectOption({ index: 1 });
     await change.getByLabel('Responses expire at', { exact: true }).fill(cairoInput(Date.now() + 3_600_000));
     await change.locator('[name="reason"]').fill('Two friends continue');
