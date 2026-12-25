@@ -5,7 +5,7 @@ import { meetingStatusSchema, occurrenceStateSchema } from './public-occurrence'
 import { packageProposalInputSchema } from '../packages/proposal-contract';
 
 export type BookingRpcClient=IdentityRpcClient;
-const codes=new Set(['AUTH_REQUIRED','SESSION_REVOKED','VERIFIED_ACCOUNT_REQUIRED','FORBIDDEN','CONSENT_REQUIRED','OWNER_REQUIRED','NOT_FOUND','VALIDATION_ERROR','AMOUNT_OUT_OF_RANGE','INVALID_TIME','VERSION_CONFLICT','IDEMPOTENCY_CONFLICT','CAPACITY_CONFLICT','SCHEDULE_CONFLICT','INSUFFICIENT_FUNDS','INSUFFICIENT_ENTITLEMENT','POLICY_INCOMPLETE','STATE_CONFLICT','WINDOW_CLOSED','DEPENDENCY_UNAVAILABLE','RETRYABLE_CONFLICT']);
+const codes=new Set(['AUTH_REQUIRED','SESSION_REVOKED','VERIFIED_ACCOUNT_REQUIRED','FORBIDDEN','CONSENT_REQUIRED','OWNER_REQUIRED','NOT_FOUND','VALIDATION_ERROR','AMOUNT_OUT_OF_RANGE','INVALID_TIME','VERSION_CONFLICT','IDEMPOTENCY_CONFLICT','CAPACITY_CONFLICT','DUPLICATE_ENROLLMENT','SCHEDULE_CONFLICT','INSUFFICIENT_FUNDS','INSUFFICIENT_ENTITLEMENT','POLICY_INCOMPLETE','STATE_CONFLICT','WINDOW_CLOSED','DEPENDENCY_UNAVAILABLE','RETRYABLE_CONFLICT']);
 export class BookingRpcError extends Error{constructor(public readonly code:string,public readonly field_errors?:{conflicting_occurrence_ids:string[]}){super(code);this.name='BookingRpcError';}}
 const conflictDetails=z.object({conflicting_occurrence_ids:z.array(z.uuid()).max(100)}).strict();
 export async function bookingRpc(client:BookingRpcClient,name:string,args?:Record<string,unknown>){
@@ -65,7 +65,7 @@ export const bookingCommands={
   approve_operation_proposal:{input:z.object({p_proposal_id:id,p_terms_hash:hash,p_decision:z.enum(['approved','rejected']),p_reason:reason,...write}).strict(),output:finish({approval_id:id,state:proposalStateSchema})},
   revise_cancellation_proposal:{input:z.object({p_proposal_id:id,p_tutor_compensation_minor:minor,p_package_dispositions:z.array(z.object({enrollment_id:id,released_credit_quanta:minor,extinguished_credit_quanta:minor}).strict()).max(4).optional(),p_reason:reason,...write}).strict(),output:finish({proposal_id:id,terms_hash:hash,expires_at:instant,required_actions:z.array(z.string()),replaces_proposal_id:id})},
   cancel_enrollment:{input:z.object({p_enrollment_id:id,p_reason:reason,p_remedy_proposal_id:id.nullable(),...write}).strict(),output:finish({state:enrollmentStateSchema,remedy_id:id.nullable()})},
-  reschedule_occurrence:{input:z.object({p_occurrence_id:id,...schedule,p_reason:reason,p_accepted_proposal_id:id.nullable(),...write}).strict(),output:finish({meeting_status:meetingStatusSchema,calendar_job_id:id})},
+  reschedule_occurrence:{input:z.object({p_occurrence_id:id,...schedule,p_reason:reason,p_accepted_proposal_id:id.nullable(),...write}).strict(),output:finish({meeting_status:meetingStatusSchema,calendar_job_id:id.nullable()})},
   cancel_occurrence:{input:z.object({p_occurrence_id:id,p_reason:reason,p_remedy_proposal_id:id.nullable(),...write}).strict(),output:finish({state:occurrenceStateSchema,affected_enrollment_ids:ids})},
   transfer_enrollment:{input:z.object({p_enrollment_id:id,p_destination_occurrence_id:id,p_accepted_proposal_id:id,...write}).strict(),output:finish({state:enrollmentStateSchema,new_enrollment_id:id,charge_adjustment_ids:ids})},
 } as const;

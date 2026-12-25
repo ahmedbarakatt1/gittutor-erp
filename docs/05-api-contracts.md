@@ -28,8 +28,8 @@ Use 201 for creation, 200 for committed changes or replay, and 202 for durable q
 
 | GET route | RPC and scope | Allowed filters and returned fields |
 |---|---|---|
-| `/public/offers` | `list_public_offers`, public | `offer_id, subject_id, format, from, to`. Offer ID, title, subject, format, approved duration, public price/currency, availability, policy summary/version. Page also returns `subjects: [{subject_id,title,slug}]`: distinct currently eligible catalog subjects, sorted by title/ID and independent of filters/cursor, so discovery does not enumerate every offer page. |
-| `/public/tutors/{id}` | `get_public_tutor`, public | Tutor ID, approved display name, subjects, bio, approved photo reference |
+| `/public/offers` | `list_public_offers`, U | `offer_id, subject_id, format, from, to`. Offer ID, title, subject, format, approved duration, public price/currency, availability, policy summary/version. Page also returns `subjects: [{subject_id,title,slug}]`: distinct currently eligible catalog subjects, sorted by title/ID and independent of filters/cursor, so discovery does not enumerate every offer page. |
+| `/public/tutors/{id}` | `get_public_tutor`, U | Tutor ID, approved display name, subjects, bio, approved photo reference |
 | `/me` | `get_my_account`, U/V | Account ID, verified status, own current roles, locale, authorized learner IDs. V receives only guest status |
 | `/me/enrollments` | `list_my_enrollments`, L | `learner_id,from,to,state`. Authorized own/linked learner seats and customer booking DTOs |
 | `/me/packages` | `list_my_packages`, L | `learner_id`. Contract, coverage rule, expiry, available/reserved/consumed credit-quanta and own carrying-value statement |
@@ -66,11 +66,26 @@ Customer/public DTOs exclude tutor fees/ranges, margin, payout destinations, int
 
 ### T04 booking implementation mapping
 
-The exact supplemental booking schemas, scoped projections and transactional boundary are defined in [the T04 booking contract](T04-BOOKING-CONTRACT.md). They add named learner selection, explicit waitlist consent and departure, capacity edits, proposal decline, and exact fee target/purpose. Quote terms retain a separate revision from operational changes. Proposal reads use an explicitly authorized `customer`, `tutor` or `admin` view, defaulting to customer fields even for accounts with multiple roles. Public availability extends the existing offer projection without another anonymous RPC. Confirmation and financial amendments remain unavailable until the T04–T06 integration checkpoint.
+The exact supplemental booking schemas, scoped projections and transactional boundary are defined in [the T04 booking contract](T04-BOOKING-CONTRACT.md). They add named learner selection, explicit waitlist consent and departure, capacity edits, proposal decline, and exact fee target/purpose. Quote terms retain a separate revision from operational changes. Proposal reads use an explicitly authorized `customer`, `tutor` or `admin` view, defaulting to customer fields even for accounts with multiple roles. Verified accounts read availability from the published offer projection. Confirmation and financial amendments remain unavailable until the T04–T06 integration checkpoint.
 
 ### T03 catalog implementation mapping
 
-T03 catalog mapping: `kind` is `booking` and commercial `scope` is `group` or `private`; deployment environment and synthetic provenance are server-owned. Pricing references in policy content resolve the same immutable pricing-bundle UUID, with compensation stored privately. A nested package contract inherits its owning policy UUID as `package_policy_version_id`; the server derives that identity and rejects a different supplied value. Draft offers may reference compatible drafts so package eligibility can name the actual offer before approval. Publication requires complete approved records and enforces environment/provenance gates. `GET /offers` adds the admin-only `list_admin_offers` projection for draft/approved record selection. The public offer read accepts an exact `offer_id` filter for detail pages; public subjects derive from published offer projections without adding anonymous RPC grants. Customer terms hashes cover customer-visible fields only.
+T03 catalog mapping: `kind` is `booking` and commercial `scope` is `group` or `private`; deployment environment and synthetic provenance are server-owned. Pricing references in policy content resolve the same immutable pricing-bundle UUID, with compensation stored privately. A nested package contract inherits its owning policy UUID as `package_policy_version_id`; the server derives that identity and rejects a different supplied value. Draft offers may reference compatible drafts so package eligibility can name the actual offer before approval. Publication requires complete approved records and enforces environment/provenance gates. `GET /offers` adds the admin-only `list_admin_offers` projection for draft/approved record selection. The signed-in offer read accepts an exact `offer_id` filter for detail pages. Signed-out Subjects displays generic descriptions. Customer terms hashes cover customer-visible fields only.
+
+### Private groups for friends
+
+Routes under `/api/v1/private-groups`. A is admin, CS is customer service. Commands need `Idempotency-Key`; answers are `no-store`.
+
+| Route | Function, roles | Input and answer |
+|---|---|---|
+| `GET /` | `list_private_groups`, A/CS | `cursor,limit`. Forming private groups with each seat's learner name, price, acceptance, deposit, receipt and lateness, plus `fee_approved` and `change_pending`. No tutor fee or margin |
+| `GET /options` | `get_private_group_options`, A/CS | Sellable group offers and approved tutors, without fees |
+| `POST /find-learners` | `find_private_group_learners`, A/CS | `email`. Exact verified email of a learner or a guardian with booking access. A read sent as POST so the address stays out of URLs |
+| `POST /` | `create_private_group`, A/CS | `request_id,offer_id,tutor_id,start_at,end_at,learner_ids,payment_due_at`. Returns the occurrence and enrollment IDs |
+| `POST /{occurrence_id}/payment-due` | `extend_private_group_payment`, A/CS | `payment_due_at,expected_version` |
+| `POST /{occurrence_id}/cancel` | `cancel_private_group`, A | `reason,expected_version`. Refused with `CONSENT_REQUIRED` when money is held and `STATE_CONFLICT` while a receipt or a proposed change waits |
+
+While its seat is held, a learner's own booking also carries `payment_due_at` and `deposit_minor`. Every learner booking in a private group also carries `private_group: true`, so its terms show the private-group rules. Removing one friend uses the existing enrollment cancellation.
 
 ### T02 onboarding read additions
 
@@ -117,7 +132,10 @@ Each POST maps to the named `api` RPC. Required common headers and version field
 | `/amendments/{id}/accept` | `accept_group_amendment`, affected L/T | `terms_hash` | `accepted_at` |
 | `/amendments/{id}/commit` | `commit_group_amendment`, A | none | `occurrence_version,charge_adjustment_ids` |
 | `/enrollments/{id}/cancel` | `cancel_enrollment`, L/A | `reason,remedy_proposal_id` | `state,remedy_id` |
-| `/occurrences/{id}/reschedule` | `reschedule_occurrence`, A | `start_at,end_at,time_zone,reason,accepted_proposal_id` | `meeting_status,calendar_job_id` |
+| `/occurrences/{id}/reschedule` | `reschedule_occurrence`, A | `start_at,end_at,time_zone,reason,accepted_proposal_id` | `meeting_status,calendar_job_id` (legacy job field null; no sync) |
+| `/occurrences/{id}/meeting/link` | `set_instructor_meet_link`, assigned tutor | `meet_url,expected_version` | Save HTTPS URL or clear with an empty string |
+| `/occurrences/{id}/meeting` | `get_occurrence_meeting` | `view,learner_id` | Status only; no join URL |
+| `/occurrences/{id}/meeting/access` | `get_meeting_access` | `view,learner_id` | Recheck assignment or own active enrollment before returning URL |
 | `/occurrences/{id}/cancel` | `cancel_occurrence`, A | `reason,remedy_proposal_id` | `state,affected_enrollment_ids` |
 | `/operation-proposals` | `create_operation_proposal`, authorized affected L/T/A | `kind,target_id,requested_terms,reason` using a kind-specific schema | `proposal_id,terms_hash,expires_at,required_actions` |
 | `/operation-proposals/{id}/accept` | `accept_operation_proposal`, affected L/T | `terms_hash` | `accepted_at` |
@@ -163,7 +181,7 @@ Channels are `instapay` and `vodafone_cash`. Statement import and manual transfe
 
 Receipt submission always identifies its charge. An enrollment ID is required for an enrollment charge and absent for a standalone package-purchase charge. Derive the authorized learner/payer scope from that charge. An allocation may invoke the internal confirmation rule when all saved policy, agreement, quote, capacity and funding predicates succeed. Otherwise preserve the successful allocation and return the unresolved confirmation reason. Customer service cannot override those predicates. Refund destination approval verifies the original payer and funding lineage independently from the requested destination.
 
-T05's exact package extensions are defined in [the package contract](T05-PACKAGE-CONTRACT.md) and [database boundary](T05-DATABASE-BOUNDARY.md). They add payment-scoped learner names and approved package-contract selection, explicit approved grant-policy references, version checks on grant/reserve/renew/restore, scoped paginated lot/movement/coverage/lineage histories, held-reservation release, same-learner transfers, administrative reconciliation and typed package coverage/conversion proposals. Purchase acceptance uses a distinct package-only terms hash. New contracts explicitly select `full_settled_charge` activation and `elapsed_24_hour_days` expiry. Pending purchased entitlement, usable bonus/carried entitlement and issued debt remain separately projected. All new reads require authentication; the two anonymous catalog interfaces remain unchanged.
+T05's exact package extensions are defined in [the package contract](T05-PACKAGE-CONTRACT.md) and [database boundary](T05-DATABASE-BOUNDARY.md). They add payment-scoped learner names and approved package-contract selection, explicit approved grant-policy references, version checks on grant/reserve/renew/restore, scoped paginated lot/movement/coverage/lineage histories, held-reservation release, same-learner transfers, administrative reconciliation and typed package coverage/conversion proposals. Purchase acceptance uses a distinct package-only terms hash. New contracts explicitly select `full_settled_charge` activation and `elapsed_24_hour_days` expiry. Pending purchased entitlement, usable bonus/carried entitlement and issued debt remain separately projected. Package and catalog record reads require authentication.
 
 Refund `source_type` is `charge` or `unapplied_credit`. For `charge`, `source_id` is the eligible charge and the command resolves its actual settled allocation lineage. For `unapplied_credit`, `source_id` is the original incoming transfer and the command derives its customer-owned, currently unallocated amount. Lock the source and its remedy/refund reservations before approval. An unapplied 5000 surplus refund reduces cash and unapplied credit once while preserving the 50000 charge, its allocated payment and earned tuition. Own-payment reads expose the permitted refund source reference and currently eligible amount.
 

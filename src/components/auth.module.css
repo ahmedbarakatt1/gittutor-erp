@@ -1,12 +1,6 @@
-.authPage { min-block-size: 100svh; padding: 36px 6vw; }
+.authPage { min-block-size: 100svh; display: flex; flex-direction: column; align-items: flex-start; padding: 1rem var(--page-gutter); }
 .brand { display: inline-flex; flex-shrink: 0; text-decoration: none; }
 
-.authLayout { max-inline-size: 1100px; margin-inline: auto; padding-block: 76px; display: grid; grid-template-columns: 1fr 1fr; gap: 110px; align-items: start; }
-.authAside { padding-block-start: 46px; }
-.authAside h2 { font-size: 3rem; line-height: 1.12; max-inline-size: 13ch; }
-.authAside p { color: var(--muted); margin-block-start: 28px; max-inline-size: 36ch; }
-.authPanel { background: var(--surface); padding: 38px; border-radius: var(--radius-surface); }
-.authPanel h1 { font-size: 2rem; }
 .description { color: var(--muted); margin-block-start: 14px; }
 .form { margin-block-start: 30px; display: grid; gap: 22px; }
 .field { min-inline-size: 0; }
@@ -17,9 +11,8 @@
 .field textarea { resize: vertical; }
 .field select:focus-visible, .field textarea:focus-visible, .checkGroup input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .field input[aria-invalid='true'] { border-color: #ae2427; }
-.passwordRow { display: grid; gap: 8px; }
-.passwordRow button { justify-self: end; padding: 4px 0; min-block-size: 32px; background: transparent; border: 0; text-decoration: underline; text-underline-offset: 4px; font-size: 14px; color: var(--muted); }
 .hint { color: var(--muted); font-size: 14px; margin-block-start: 8px; }
+.field > .hint { font-size: 1rem; line-height: 1.5; margin-block-start: .375rem; max-inline-size: 60ch; }
 .fieldError { color: #9c2024; font-size: 14px; margin-block-start: 8px; }
 .error { border: 1px solid #c46c65; background: #fff4ee; border-radius: 6px; padding: 14px; color: #852024; }
 .error p { font-size: 16px; }
@@ -27,30 +20,106 @@
 .primary { min-block-size: 50px; border: 0; border-radius: var(--radius-control); background: var(--brand); color: white; padding: 12px 22px; font-weight: 750; text-decoration: none; text-align: center; display: inline-block; }
 .primary:hover { background: var(--brand-hover); }
 .primary:disabled { background: #686960; cursor: wait; }
-.alternative { margin-block-start: 26px; font-size: 16px; }
-.alternative a { font-weight: 700; display: inline-block; margin-inline-start: 5px; }
-.verification { max-inline-size: 580px; margin: 80px auto; }
-.verification h1 { font-size: 2.5rem; }
-.verification p { margin-block: 24px; }
-.portal { min-block-size: 100svh; }
-.portalHeader { min-block-size: 88px; border-block-end: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 5vw; }
-.portalIdentity { display: flex; align-items: center; gap: 28px; }
-.workspaceName { color: var(--muted); font-size: 14px; border-inline-start: 1px solid var(--border); padding-inline-start: 28px; }
+.verification {
+  inline-size: min(100%, 36rem);
+  margin: auto;
+  padding: clamp(1rem, 5vw, 2.5rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-block-start: .375rem solid var(--accent);
+  border-radius: var(--radius-surface);
+  overflow-wrap: anywhere;
+}
+.verification h1 { font-size: clamp(1.875rem, 4vw, 2.5rem); }
+.verification .fieldError { font-size: 1rem; }
+/* The session-ended page has no surrounding account shell. */
+body > .verification { inline-size: min(calc(100% - 2rem), 36rem); margin-block: clamp(1rem, 15svh, 10rem); }
+body > .verification::before {
+  content: '';
+  display: block;
+  inline-size: 4rem;
+  block-size: 4rem;
+  background: url('/brand/git-tutor-instagram.jpg') center / contain no-repeat;
+  border-radius: var(--radius-control);
+  margin-block-end: 1.25rem;
+}
+.verification > p { margin-block: var(--heading-gap) 0; line-height: 1.65; }
+.verification > .primary { margin-block-start: 1.5rem; }
+.portal {
+  --portal-section-gap: clamp(1.25rem, 2.5vw, 2rem);
+  --portal-width: 1380px;
+  --portal-inset: max(1.5rem, calc((100% - var(--portal-width)) / 2 + 1.5rem));
+  min-block-size: 100svh;
+}
+.portal :global(.language-bar) > :global(.container) { max-inline-size: none; padding-inline: var(--portal-inset); }
+.portalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem var(--portal-inset);
+  color: var(--canvas);
+  background: var(--ink);
+  border-block-end: 3px solid var(--brand);
+}
+.portalIdentity { display: flex; align-items: center; gap: .875rem; min-inline-size: 0; }
+.portalIdentity img { inline-size: 52px; block-size: 52px; }
+.workspaceName { display: grid; gap: .125rem; font-size: 1.25rem; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; }
+.workspaceName bdi { color: var(--accent); font-size: .9rem; font-weight: 650; text-align: match-parent; }
+.portalHeader > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .25rem 1.5rem;
+  max-inline-size: 56%;
+}
+.portalHeader summary { padding-block: .625rem; min-block-size: 44px; cursor: pointer; font-size: .95rem; }
+.portalHeader summary:hover { color: var(--accent); }
+.portalHeader .signout { color: inherit; border-color: var(--border); min-block-size: 44px; border-radius: var(--radius-control); }
+.portalHeader .signout:hover { background: var(--canvas); color: var(--ink); }
+.portalHeader :focus-visible { outline-color: var(--accent); outline-offset: 3px; }
+.portalHeader .fieldError { color: var(--accent); margin: 0; flex-basis: 100%; }
 .signout { background: transparent; color: var(--ink); border: 1px solid #8a8c83; border-radius: 6px; padding: 8px 16px; min-block-size: 42px; font-weight: 650; }
 .signout:hover { background: var(--tint); }
 .signout:disabled { opacity: .6; cursor: wait; }
-.portalLayout { display: grid; grid-template-columns: 200px minmax(0, 1fr); max-inline-size: 1380px; margin-inline: auto; }
-.portalNav { padding: 40px 24px; border-inline-end: 1px solid var(--border); }
-.portalNav a { display: block; padding: 11px 14px; border-radius: 6px; text-decoration: none; font-size: 15px; }
-.portalNav a[aria-current='page'] { color: var(--brand-hover); background: #f3e6dc; font-weight: 750; }
-.portalMain { padding: 50px 56px; min-inline-size: 0; }
-.portalMain h1 { font-size: 2.5rem; }
+.portalLayout { display: grid; grid-template-columns: clamp(13rem, 18vw, 15.5rem) minmax(0, 1fr); max-inline-size: var(--portal-width); min-block-size: calc(100svh - 123px); margin-inline: auto; }
+.portalMain { padding: clamp(1.5rem, 3vw, 2.75rem) clamp(1.5rem, 3vw, 3rem) 3rem; min-inline-size: 0; }
+.portalIntro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block-end: 1.25rem;
+  margin-block-end: var(--portal-section-gap);
+  border-block-end: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.notebook { flex: none; inline-size: clamp(6rem, 10vw, 9rem); block-size: auto; }
+.portalIntro h1 { font-size: clamp(2rem, 3.25vw, 2.875rem); font-weight: 800; line-height: 1.14; }
+.portalIntro .description { margin-block-start: .625rem; max-inline-size: 38rem; line-height: 1.6; text-wrap: pretty; }
 .portalMain h2 { font-size: 1.5rem; }
-.accountGrid { margin-block-start: 36px; background: white; border-radius: 12px; padding: 28px; }
-.accountGrid dl { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-block: 22px 0; }
-.accountGrid dt { font-size: 14px; color: var(--muted); margin-block-end: 5px; }
-.accountGrid dd { margin: 0; overflow-wrap: anywhere; }
-.accountReference { font-size: 14px; font-variant-numeric: tabular-nums; }
+.accountGrid {
+  margin-block: var(--portal-section-gap);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-inline-start: .375rem solid var(--brand);
+  border-radius: var(--radius-surface);
+}
+.accountTitle { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; }
+.accountTitle .status { font-weight: 700; font-size: .95rem; }
+.accountGrid dl {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: .875rem clamp(1rem, 2vw, 2rem);
+  border-block-start: 1px dashed var(--border);
+  padding-block-start: 1rem;
+  margin-block: 1rem 0;
+}
+.accountGrid dt { font-size: .9rem; line-height: 1.5; color: var(--muted); margin-block-end: .25rem; }
+.accountGrid dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.accountGrid .accountReference { font-size: .95rem; font-weight: 550; font-variant-numeric: tabular-nums; text-align: match-parent; }
 .metricGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem 1.5rem; margin-block: 1.5rem; }
 .metricGrid > div { min-inline-size: 0; padding-block-start: .75rem; border-block-start: 1px solid var(--border); }
 .metricGrid dt { color: var(--muted); font-size: .9rem; }
@@ -63,28 +132,24 @@
 .filterFields > button { justify-self: start; }
 .status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #285c40; }
 .status svg { inline-size: 18px; block-size: 18px; }
-.section { margin-block-start: 40px; }
-.section > p { margin-block-start: 12px; color: var(--muted); max-inline-size: 70ch; }
-.learnerList { list-style: none; margin-block-start: 18px; }
-.learnerList li { padding-block: 15px; border-block-end: 1px solid var(--border); display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+.section { margin-block-start: var(--portal-section-gap); }
+.accountTools { margin-block-start: var(--portal-section-gap); border-block: 1px solid var(--border); }
+.accountTools > summary { min-block-size: 48px; padding-block: .75rem; font-weight: 750; cursor: pointer; }
+.accountTools > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.accountTools[open] { padding-block-end: var(--row-space); }
+.accountTools > .workflow:first-of-type { margin-block-start: 0; }
+.section > p { margin-block-start: var(--heading-gap); color: var(--muted); max-inline-size: 65ch; }
+.learnerList { list-style: none; margin-block-start: .5rem; }
+.learnerList li { padding-block: .625rem; border-block-end: 1px solid var(--border); display: flex; align-items: baseline; gap: .25rem 1.25rem; flex-wrap: wrap; }
 .learnerList span { color: var(--muted); font-size: 14px; }
 .learnerList strong { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-.futureList { list-style: none; margin-block-start: 20px; }
-.futureList li { padding-block: 18px; border-block-start: 1px solid var(--border); display: grid; grid-template-columns: 180px 1fr; gap: 24px; }
-.futureList button { text-align: start; border: 0; background: none; color: var(--muted); font-weight: 650; padding: 0; cursor: default; align-self: start; }
-.futureList p { font-size: 14px; color: var(--muted); }
-.staff .portalHeader { min-block-size: 72px; background: white; padding-block: 14px; }
-.staff .portalNav { background: var(--tint); padding-block: 28px; }
-.staff .portalMain { padding-block: 34px; }
-.staff .portalMain h1 { font-size: 2rem; }
-.staff .accountGrid { padding: 24px; margin-block-start: 24px; }
-.staff .section { margin-block-start: 28px; }
-.staff .futureList li { padding-block: 14px; }
+.staff .portalIntro h1 { font-size: clamp(2rem, 3vw, 2.5rem); }
 .formFields { min-inline-size: 0; border: 0; padding: 0; margin: 0; display: grid; gap: 22px; }
 .formFields:disabled { opacity: .75; }
 .workflow { margin-block-start: 38px; border-block-start: 1px solid var(--border); padding-block-start: 30px; }
+.portal .workflow { margin-block-start: var(--portal-section-gap); padding-block-start: var(--row-space); }
 .workflow > p, .workflowColumns > section > p, .advanced > p { margin-block-start: 12px; color: var(--muted); max-inline-size: 70ch; }
-.workflowColumns { display: grid; grid-template-columns: 1fr 1fr; gap: 42px; margin-block-start: 30px; }
+.workflowColumns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: var(--portal-section-gap); margin-block-start: var(--portal-section-gap); }
 .workflowColumns > section { min-inline-size: 0; }
 .workflowColumns .form { margin-block-start: 20px; }
 .checkGroup { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
@@ -104,7 +169,7 @@
 .saved dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
 .saved button { margin-block-start: 12px; }
 .loading { background: var(--tint); padding: 20px; border-radius: 8px; color: var(--muted); margin-block-start: 20px; }
-.applicationPage { max-inline-size: 680px; margin: 56px auto; }
+.applicationPage { inline-size: min(100%, 42.5rem); margin: auto; padding-block: var(--section-space); }
 .applicationPage h1 { font-size: 2.5rem; }
 .applicationSignIn { margin-block-start: 30px; }
 .applicationSignIn > p { margin-block-end: 20px; }
@@ -124,31 +189,30 @@
 .workflow > .signout { margin-block-start: 18px; }
 .recordPicker { margin-block-start: 22px; }
 .advanced > .signout, .workflowColumns > section > .signout { margin-block-start: 18px; }
-@media (max-width: 1000px) { .authLayout { gap: 48px; } .authAside h2 { font-size: 2.5rem; } .portalMain { padding: 36px 28px; } }
+@media (max-width: 52rem) {
+  .portal { --portal-inset: var(--page-gutter); }
+  .portalLayout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .portalMain { padding-inline: var(--page-gutter); }
+}
+@media (max-width: 40rem) {
+  .portalHeader { gap: .625rem; padding-block: .5rem; }
+  .portalIdentity { gap: .625rem; }
+  .portalIdentity img { inline-size: 44px; block-size: 44px; }
+  .workspaceName { font-size: 1rem; }
+  .portalHeader > div:last-child { gap: 0; max-inline-size: 44%; }
+  .portalHeader summary { text-align: end; font-size: .875rem; }
+  .portalHeader .signout { padding-inline: .625rem; }
+  .notebook { display: none; }
+  .portalIntro { padding-block-end: 1rem; }
+}
+@media (max-width: 25rem) {
+  .portalHeader { flex-wrap: wrap; }
+  .portalHeader > div:last-child { max-inline-size: 100%; inline-size: 100%; justify-content: space-between; gap: .375rem; }
+}
 @media (max-width: 700px) {
-  .authPage { padding: 26px 22px; }
-  .authLayout { grid-template-columns: 1fr; padding-block: 38px; gap: 36px; }
-  .authAside { order: 2; padding: 0 4px; }
-  .authAside h2 { font-size: 1.5rem; max-inline-size: 25ch; }
-  .authAside p { margin-block-start: 16px; }
-  .authPanel { padding: 26px 22px; }
-  .authPanel h1 { font-size: 1.75rem; }
-  .alternative a { margin-inline-start: 0; }
-  .verification { margin-block: 48px; }
-  .verification h1 { font-size: 2rem; }
-  .portalHeader { padding: 20px 22px; align-items: flex-start; }
-  .portalIdentity { align-items: flex-start; flex-direction: column; gap: 9px; }
-  .workspaceName { padding: 0; border: 0; }
-  .portalLayout { grid-template-columns: 1fr; }
-  .portalNav, .staff .portalNav { padding: 14px 22px; display: flex; gap: 12px; border-inline-end: 0; border-block-end: 1px solid var(--border); flex-wrap: nowrap; overflow-x: auto; max-inline-size: 100%; }
-  .portalNav a { flex: 0 0 auto; white-space: nowrap; }
-  .portalMain { padding: 34px 22px; }
-  .portalMain h1 { font-size: 2rem; }
-  .accountGrid, .staff .accountGrid { padding: 22px; }
-  .accountGrid dl { grid-template-columns: 1fr; gap: 20px; }
-  .futureList li { grid-template-columns: 1fr; gap: 6px; }
-  .workflowColumns { grid-template-columns: 1fr; gap: 36px; }
-  .applicationPage { margin-block: 40px; }
+  .portalMain { padding-block: 1.25rem 2.25rem; }
+  .accountGrid dl { grid-template-columns: 1fr 1fr; }
+  .accountGrid dl > div:first-child { grid-column: 1 / -1; }
   .applicationPage h1 { font-size: 2rem; }
   .reviewLayout { grid-template-columns: 1fr; }
 }

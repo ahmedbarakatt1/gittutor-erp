@@ -12,14 +12,14 @@ The implementation provides a responsive public website and four portal experien
 
 | ID | Required behavior | Completion evidence |
 |---|---|---|
-| R01 | Public home, subjects, tutors, private/group offers, pricing, how it works, FAQs, support, tutor application and policy pages. Responsive, accessible, externalized copy and RTL-capable layout. | A visitor browses and enters a correctly priced booking journey on desktop and mobile. |
+| R01 | Visitors can browse generic subjects, published prices, FAQs, support, tutor application and policy information. Reading available sessions, published offer details and tutor profiles requires a verified account. Responsive, accessible, externalized copy and RTL-capable layout. | A visitor browses, signs in and enters a correctly priced booking journey on desktop and mobile. |
 | R02 | Verified account identity, admin-assigned staff roles, linked guardian consent and per-record authorization. | Separate accounts pass allowed-action and denied-object tests, including revocation. |
 | R03 | Versioned offers, group tiers, private pricing, exact tutor agreements and role-scoped projections. | Quotes and internal calculations match the supplied tiers. Customer outputs pass sensitive-field tests. |
 | R04 | Tutor availability, private reservations, group formation, holds, confirmation and waitlists. | Concurrent final-seat requests yield one reservation. Changes retain the agreed policy. |
 | R05 | Package purchases, eligible products, entitlement reservations, consumption, restoration and renewal transfers. | Credit quantity and value reconcile through cancellation and partial delivery. |
 | R06 | InstaPay/Vodafone Cash instructions, payer-uploaded receipts, independent incoming-credit evidence and claimed CS review. | One verified allocation updates a balance once and preserves the review evidence. |
 | R07 | Partial payments, overpayments, customer credit, refund approval, settlement and reversals. | Money conservation and related booking/entitlement outcomes pass tests. |
-| R08 | Calendar availability, one meeting per occurrence, automatic Google Meet provisioning, rescheduling and countdown. | Provisioning failures are recoverable and reminder schedules track the latest occurrence version. |
+| R08 | Local availability, schedule, countdown and manual session link. | The assigned instructor saves, replaces or removes one HTTPS link per lesson. The portal checks the current assignment or the learner’s own confirmed seat again on Join. No Calendar OAuth, event synchronization or automatic room creation. A copied link remains under the external host’s control. |
 | R09 | Private learner preparation uploads and shared tutor resources, safe file processing and access expiry. | Classmates cannot read private submissions. Authorized access changes take effect on the documented download path. |
 | R10 | Planned and actual times, per-learner attendance, submitted completion, approval and correction history. | One approved completion creates the required delivery events and financial postings. |
 | R11 | Tutor profile, subjects, availability, own fee agreements, earnings, payout methods and settlement history. | Tutor balances equal earnings plus adjustments less settled allocations. |
@@ -55,7 +55,7 @@ Approval atomically rechecks permission, ownership, versions and allocation capa
 
 ### Tutor delivery and pay
 
-An invited tutor completes their profile, teaching subjects, verified contact channels and availability. They see assigned occurrences and learner preparation materials. The session workspace includes the roster, time remaining, Meet readiness and their own exact agreed fee.
+An invited tutor completes their profile, teaching subjects, verified contact channels and availability. They see assigned occurrences and learner preparation materials. The session workspace includes the roster, time remaining, session link controls and their own exact agreed fee.
 
 After teaching, the tutor records actual delivery and attendance, then submits completion. Operations approval creates the earned fee according to the saved agreement. The tutor statement displays original earning entries, dated adjustments, payout attempts, settled payments and outstanding balance. A proposed payout destination becomes usable after internal verification.
 

@@ -44,7 +44,7 @@ function inside(root: string, target: string): boolean {
 /** Validates recorded evidence, never executes tests or changes catalogue status. */
 export function validateEvidenceManifest(
   manifest: unknown,
-  options: { rootDir: string; now?: Date },
+  options: { rootDir: string; now?: Date; release?: boolean },
 ): EvidenceValidation {
   const errors: EvidenceIssue[] = [];
   let passed = 0;
@@ -167,6 +167,14 @@ export function validateEvidenceManifest(
     if (!object(artifact) || artifact.schema_version !== 1 || !Array.isArray(artifact.test_results)) {
       issue("ARTIFACT_INVALID", at, "Expected a version 1 run report with test_results.");
       continue;
+    }
+    if (options.release && item.priority === "P0") {
+      if (artifact.clean_worktree !== true) {
+        issue("UNCLEAN_RUN", at, "Release evidence must record a clean checkout.");
+      }
+      if (artifact.test_results.some((row) => !object(row) || row.status !== "passed")) {
+        issue("INCOMPLETE_RUN", at, "Every acceptance result in a release run must pass.");
+      }
     }
     for (const field of metadataFields) {
       if (!Object.hasOwn(artifact, field) || artifact[field] !== evidence[field]) {

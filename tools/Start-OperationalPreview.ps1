@@ -45,7 +45,6 @@ $env:WORKER_DATABASE_URL = $previewConfig.worker_database_url
 $env:SECRET_ENCRYPTION_KEY = $previewConfig.secret_encryption_key
 $env:SECRET_ENCRYPTION_KEY_ID = 'v1'
 $env:EMAIL_ADAPTER = 'fake'
-$env:CALENDAR_ADAPTER = 'fake'
 $env:WHATSAPP_ADAPTER = 'fake'
 $env:FILE_SCAN_ADAPTER = 'fake'
 $env:PAYMENT_RECONCILIATION_ADAPTER = 'manual'

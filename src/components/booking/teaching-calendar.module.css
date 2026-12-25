@@ -1,0 +1,15 @@
+.calendar { margin-block: 2rem; container-type: inline-size; color: var(--ink); }
+.header, .header nav { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.header { justify-content: space-between; margin-block-end: 1rem; }
+.header h2, .header p, .day h3 { margin: 0; }
+.header p, .empty { color: var(--muted); }
+.header nav a { padding-block: .6rem; color: var(--brand); font-weight: 650; text-underline-offset: .2em; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); padding: 0; margin: 0; list-style: none; }
+.day { background: var(--surface, white); padding: .6rem; min-block-size: 8rem; }
+.day h3 { border-block-end: 1px solid var(--border); padding-block-end: .5rem; font-size: 1rem; }
+.day time[aria-current=date] { color: var(--brand); text-decoration: underline; text-underline-offset: .25em; }
+.lesson { display: grid; gap: .15rem; background: var(--tint); color: var(--ink); border-inline-start: .2rem solid var(--brand); padding: .45rem; margin-block-start: .55rem; text-decoration: none; overflow-wrap: anywhere; }
+.lesson strong { font-variant-numeric: tabular-nums; }
+.lesson:hover, .lesson:focus-visible { text-decoration: underline; }
+.empty { display: block; margin-block-start: .6rem; font-size: .85rem; }
+@container (max-width: 46rem) { .week { grid-template-columns: 1fr; } .day { min-block-size: 0; display: grid; grid-template-columns: minmax(5rem, 1fr) 3fr; align-items: start; gap: .35rem .75rem; } .day h3 { grid-row: 1 / span 1; border: 0; } .lesson, .empty { grid-column: 2; margin: 0; } }

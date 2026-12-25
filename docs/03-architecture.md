@@ -12,7 +12,7 @@ Implements R01–R18 using the shared vocabulary in [00-contract-spine.md](00-co
 | `src/modules/booking` | Availability, occurrences, quotes, holds, group amendments |
 | `src/modules/packages` | Purchases, lots, credit-quanta movements, renewal and remedies |
 | `src/modules/payments` | Evidence, cases, transfers, allocations, refunds, accounting postings |
-| `src/modules/teaching` | Attendance, actual delivery, completion, calendar requirements |
+| `src/modules/teaching` | Attendance, actual delivery, completion, schedule and session links |
 | `src/modules/tutor_pay` | Fee agreements, earnings, destinations, payout reservations |
 | `src/modules/files` | Upload authorization, quarantine, scan results, authorized downloads |
 | `src/modules/crm` | Identity review, follow-up ownership, imports, scoped snapshot exports |
@@ -29,7 +29,7 @@ Each domain owns its validation schemas, DTOs, commands and query adapters. Rout
 
 Public pages use only sanitized catalog and tutor-profile reads. Signed-in pages and `/api/v1` routes use a per-request Supabase SSR client carrying the user's verified access token. Verify identity through `getClaims()`, refresh cookies through the framework's supported proxy integration, and retain the refreshed response cookies and cache headers. Protected HTML, API responses and file responses use `Cache-Control: private, no-store`. The application then checks current database authorization. [Supabase SSR client documentation](https://supabase.com/docs/guides/auth/server-side/creating-a-client)
 
-Expose only the `api` PostgreSQL schema through the Data API. `app_private` owns operational records and `finance_private` owns money, compensation and sensitive destinations. Base tables receive zero `anon` or `authenticated` grants. The two anonymous exceptions are `api.list_public_offers` and `api.get_public_tutor`. Every other exposed function has a named authenticated grant, verified actor and object authorization. [Supabase API security](https://supabase.com/docs/guides/api/securing-your-api)
+Expose only the `api` PostgreSQL schema through the Data API. `app_private` owns operational records and `finance_private` owns money, compensation and sensitive destinations. Base tables receive zero `anon` or `authenticated` grants. Signed-out visitors read generic subject descriptions and published prices from the website. Catalog records, including session availability and tutor profiles, require a verified active account. No API function grants execution to the anonymous database role. [Supabase API security](https://supabase.com/docs/guides/api/securing-your-api)
 
 Website FAQs are published static content. Visitor chat uses a scoped Supabase anonymous Auth session, which carries the PostgreSQL `authenticated` role. Its support RPCs permit only that account's own anonymous thread. Booking, relationship, file, financial and staff commands require a verified non-anonymous account. Inspect anonymous status explicitly alongside role checks. Linking a chat to a learner requires verified account ownership and a single-use thread challenge.
 
@@ -58,7 +58,7 @@ Provider message/event IDs deduplicate callbacks. A timeout after a possible ext
 
 | Partial failure | User-visible result | Recovery action |
 |---|---|---|
-| Booking committed, Meet pending | Confirmed booking with meeting preparation status | Retry/reconcile existing calendar event |
+| Booking committed, instructor link missing | Confirmed booking without Join | Assigned instructor saves the HTTPS link |
 | Payment evidence saved, scan pending | Evidence processing | Worker completes scan or requests replacement |
 | Settled money, expired seat | Payment recorded, booking decision required | Capacity recheck or approved funds remedy |
 | Email failure | Business action saved, delivery attention required | Owner corrects verified destination and requests logged resend |

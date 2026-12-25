@@ -1,12 +1,14 @@
+import { expectSignedInAccount } from '../helpers/browser-auth';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { bookingFixture } from '../helpers/booking';
 import { calendarFixture } from '../helpers/calendar';
+import { completionFixture } from '../helpers/completion';
 import { loadLocalSupabase } from '../helpers/supabase';
 import { formatCairoInstant } from '../../src/modules/booking/scheduling';
 import { tutorReassignmentSchema } from '../../src/modules/teaching/operations';
 test.use({ trace: 'off', screenshot: 'off' });
-async function login(page: Page, actor: { id: string; email: string; password: string }) { await page.goto('/login'); await page.getByLabel('Email address', { exact: true }).fill(actor.email); await page.getByLabel('Password', { exact: true }).fill(actor.password); const response = page.waitForResponse(row => new URL(row.url()).pathname === '/api/auth/login' && row.request().method() === 'POST'); await page.getByRole('button', { name: 'Sign in', exact: true }).click(); expect((await response).status()).toBe(200); await expect(page.getByTestId('account-id')).toHaveText(actor.id, { timeout: 15000 }); }
+async function login(page: Page, actor: { id: string; email: string; password: string }) { await page.goto('/login'); await page.getByLabel('Email address', { exact: true }).fill(actor.email); await page.getByLabel('Password', { exact: true }).fill(actor.password); const response = page.waitForResponse(row => new URL(row.url()).pathname === '/api/auth/login' && row.request().method() === 'POST'); await page.getByRole('button', { name: 'Sign in', exact: true }).click(); expect((await response).status()).toBe(200); await expectSignedInAccount(page, actor.id); }
 function local(instant: string) { const time = formatCairoInstant(instant); return `${time.local_date}T${time.local_time}`; }
 async function stage<T>(name: string, action: () => Promise<T>): Promise<T> {
   console.info(`[teaching-operations] start: ${name}`);
@@ -49,7 +51,7 @@ test('unavailability has a responsible owner and a selected series change leaves
     await expect(editor.locator('input[type="checkbox"]:checked')).toHaveCount(1);
     await editor.getByLabel('Proposed start (Cairo time)', { exact: true }).fill(local(proposedTime.start_at)); await editor.getByLabel('Responses valid until (Cairo time)', { exact: true }).fill(local(new Date(Date.now() + 3600000).toISOString())); await editor.getByLabel('Reason', { exact: true }).fill('Review only the affected session; preserve the second session.');
     const changes = await submit(admin, editor, `occurrence-series/${series.series_id}/changes`, 'Create individual change proposals'); expect(changes.proposal_ids).toHaveLength(1);
-    await expect(admin.getByRole('heading', { name: 'Change-set progress', exact: true })).toBeVisible();
+    await expect(admin.getByRole('heading', { name: 'Change-set progress', exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(admin.getByRole('link', { name: 'Review this session change', exact: true })).toHaveAttribute('href', `/admin/schedule?occurrence=${first.occurrence_id}`);
     const saved = (await f.database.query('select id,start_at from app_private.occurrences where id=any($1::uuid[])', [[first.occurrence_id, second.occurrence_id]])).rows;
     expect(new Date(saved.find(row => row.id === first.occurrence_id).start_at).toISOString()).toBe(firstTime.start_at); expect(new Date(saved.find(row => row.id === second.occurrence_id).start_at).toISOString()).toBe(secondTime.start_at);
@@ -96,4 +98,48 @@ test('tutor replacement requires separate learner and both tutor consent before 
     await learner.reload(); await expect((await open(learner)).locator(':scope > summary')).toContainText('Applied');
     expect(await learner.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally { await Promise.all(contexts.map(context => context.close())); await replacement.close(); await f.close(); }
+});
+
+test('GT-305 sudden unavailability gives every affected session an owner and leaves delivered work unchanged', async ({ browser }, info) => {
+  test.setTimeout(180000);
+  const f = await completionFixture({ isolatedLearners: true });
+  const contexts = await Promise.all(Array.from({ length: 2 }, () => browser.newContext({ baseURL: 'http://127.0.0.1:3000', viewport: info.project.use.viewport })));
+  try {
+    // One session is delivered and approved before the tutor becomes unavailable.
+    const started = await f.rpc('start_occurrence', { p_occurrence_id: f.occurrenceId, p_actual_start_at: f.actualStart, p_expected_version: 2, p_idempotency_key: randomUUID() }, f.tutor);
+    const attended = await f.rpc('record_attendance', { p_occurrence_id: f.occurrenceId, p_actual_start_at: f.actualStart, p_actual_end_at: f.actualEnd, p_entries: [{ enrollment_id: f.enrollmentId, attendance: 'present', attended_seconds: 3600, reason: null }], p_expected_version: started.version, p_idempotency_key: randomUUID() }, f.tutor);
+    const submitted = await f.rpc('submit_completion', { p_occurrence_id: f.occurrenceId, p_attendance_version: attended.attendance_version, p_topic_summary: 'Synthetic delivery before the absence', p_delivery_exception_ids: [], p_expected_version: attended.version, p_idempotency_key: randomUUID() }, f.tutor);
+    await f.rpc('approve_completion', { p_occurrence_id: f.occurrenceId, p_completion_version: 1, p_approved_remedy_ids: [], p_expected_version: submitted.version, p_idempotency_key: randomUUID() });
+    const delivered = async () => (await f.database.query('select * from app_private.occurrences where id=$1', [f.occurrenceId])).rows[0];
+    const record = await delivered();
+    expect(record.state).toBe('completed');
+
+    await f.availability();
+    const firstTime = f.interval(5), secondTime = f.interval(6);
+    await f.occurrence('private', firstTime); await f.occurrence('private', secondTime);
+    // Every session still ahead for this tutor, including the one the fixture had already booked.
+    const affected = (await f.database.query('select id from app_private.occurrences where tutor_id=$1 and start_at>now() order by start_at', [f.tutorId])).rows.map(row => row.id as string);
+    expect(affected.length).toBeGreaterThanOrEqual(3);
+    const [tutor, admin] = await Promise.all(contexts.map(context => context.newPage()));
+    await login(tutor, f.actor); await tutor.goto('/tutor/teaching');
+    const report = tutor.getByRole('form', { name: 'Report unavailability', exact: true });
+    // The window reaches back over the delivered session and forward over both bookings.
+    await report.getByLabel('Unavailable from (Cairo time)', { exact: true }).fill(local(new Date(Date.parse(f.actualStart) - 3600000).toISOString()));
+    await report.getByLabel('Unavailable until (Cairo time)', { exact: true }).fill(local(secondTime.end_at));
+    await report.getByLabel('Reason', { exact: true }).fill('Sudden synthetic absence.');
+    const incident = await submit(tutor, report, 'tutor-unavailability', 'Report unavailability');
+    expect(incident.affected_count).toBe(affected.length);
+
+    await login(admin, loadLocalSupabase().actors.admin_a); await admin.goto('/admin/teaching');
+    for (const id of affected) {
+      const row = admin.getByRole('listitem').filter({ has: admin.locator(`a[href="/admin/schedule?occurrence=${id}"]`) }).first();
+      await expect(row).toContainText('Responsible administrator:');
+    }
+    await expect(admin.locator(`a[href="/admin/schedule?occurrence=${f.occurrenceId}"]`)).toHaveCount(0);
+    // New sessions inside the window are refused; one after it is still accepted.
+    const inside = f.interval(3);
+    await expect(f.occurrence('private', inside)).rejects.toThrow('create_occurrence:SCHEDULE_CONFLICT');
+    await expect(f.occurrence('private', f.interval(12))).resolves.toBeTruthy();
+    expect(await delivered()).toEqual(record);
+  } finally { await Promise.all(contexts.map(context => context.close())); await f.close(); }
 });

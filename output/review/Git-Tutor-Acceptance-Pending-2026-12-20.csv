@@ -1,0 +1,145 @@
+﻿Case,Priority,Task,Layer,Acceptance requirement,Catalogue status (not a suite result),Planned test path,Planned path exists,Test ID references only (not proof),Historical map only (not proof)
+GT-1603,P0,T01,unit,Fixture and acceptance manifests remain synthetic and traceable,not_run,tests/unit/acceptance-manifests.test.ts,no,tests/unit/evidence.test.ts:8; tests/unit/evidence.test.ts:28; tests/unit/evidence.test.ts:35; tests/unit/evidence.test.ts:44; tests/unit/evidence.test.ts:144,docs/T01-T06-ACCEPTANCE-MAP.md:24
+GT-1604,P0,T01,sql_integration,Synthetic seeding is repeatable and idempotent,not_run,tests/integration/synthetic-seeding.test.ts,no,tests/integration/booking-concurrency.test.ts:199; tests/integration/catalog-privacy.test.ts:83; tests/integration/outbox.test.ts:46; tests/unit/evidence.test.ts:141,docs/T01-T06-ACCEPTANCE-MAP.md:25
+GT-1605,P0,T01,sql_integration,Clean migrations enforce the private database boundary,not_run,tests/integration/migration-security.test.ts,yes,tests/integration/migration-security.test.ts:9; tests/integration/outbox.test.ts:102,docs/T01-T06-ACCEPTANCE-MAP.md:26
+GT-101,P0,T02,http_authorization,Guardian claims an unlinked student,not_run,tests/integration/object-authorization.test.ts,no,tests/integration/identity.test.ts:105,docs/T01-T06-ACCEPTANCE-MAP.md:32; docs/T01-T06-ACCEPTANCE-MAP.md:36
+GT-102,P0,T02,http_authorization,Guardian consent expires or is revoked,not_run,tests/integration/object-authorization.test.ts,no,tests/integration/identity.test.ts:115,docs/T01-T06-ACCEPTANCE-MAP.md:33; docs/T01-T06-ACCEPTANCE-MAP.md:34
+GT-103,P0,T02,http_authorization,Guardian books for two siblings,not_run,tests/integration/object-authorization.test.ts,no,tests/integration/identity.test.ts:115,docs/T01-T06-ACCEPTANCE-MAP.md:33; docs/T01-T06-ACCEPTANCE-MAP.md:34
+GT-104,P0,T02,http_authorization,Guardian forwards a student invitation,not_run,tests/integration/object-authorization.test.ts,no,tests/integration/identity.test.ts:131; tests/integration/identity.test.ts:145; tests/integration/identity.test.ts:230,docs/T01-T06-ACCEPTANCE-MAP.md:35
+GT-105,P0,T02,http_authorization,Student opens another member’s link,not_run,tests/integration/object-authorization.test.ts,no,tests/integration/identity.test.ts:105,docs/T01-T06-ACCEPTANCE-MAP.md:32; docs/T01-T06-ACCEPTANCE-MAP.md:36
+GT-106,P0,T02,http_authorization,Staff access changes mid-session,not_run,tests/integration/object-authorization.test.ts,no,tests/integration/identity.test.ts:152; tests/integration/identity.test.ts:161,docs/T01-T06-ACCEPTANCE-MAP.md:37
+GT-1213,P0,T02,http_authorization,Customers cannot bypass sanitized DTOs through database or RPC access,not_run,tests/integration/database-and-rpc-authorization.test.ts,no,tests/integration/identity.test.ts:93; tests/integration/identity.test.ts:166; tests/integration/identity.test.ts:179; tests/integration/identity.test.ts:244; tests/integration/identity.test.ts:318,docs/T01-T06-ACCEPTANCE-MAP.md:26; docs/T01-T06-ACCEPTANCE-MAP.md:38
+GT-1607,P0,T02,http_authorization,Public tutor application cannot grant privileged membership,not_run,tests/integration/tutor-applications.test.ts,no,tests/e2e/role-access.spec.ts:369; tests/integration/identity.test.ts:186; tests/integration/identity.test.ts:203,docs/T01-T06-ACCEPTANCE-MAP.md:39
+GT-1201,P0,T03,unit,Two-person tier uses exact seat and occurrence amounts,not_run,tests/unit/pricing.test.ts,yes,tests/unit/pricing.test.ts:8,docs/T01-T06-ACCEPTANCE-MAP.md:45; docs/T01-T06-ACCEPTANCE-MAP.md:46
+GT-1202,P0,T03,unit,Three-person tier preserves fee endpoints and exact approved fee,not_run,tests/unit/pricing.test.ts,yes,tests/unit/pricing.test.ts:8; tests/unit/pricing.test.ts:11,docs/T01-T06-ACCEPTANCE-MAP.md:45; docs/T01-T06-ACCEPTANCE-MAP.md:46
+GT-1203,P0,T03,unit,Four-person tier preserves fee endpoints and exact approved fee,not_run,tests/unit/pricing.test.ts,yes,tests/integration/catalog-privacy.test.ts:174; tests/unit/pricing.test.ts:8; tests/unit/pricing.test.ts:11,docs/T01-T06-ACCEPTANCE-MAP.md:45; docs/T01-T06-ACCEPTANCE-MAP.md:46; docs/T01-T06-ACCEPTANCE-MAP.md:47
+GT-1204,P0,T03,unit,Unsupported group tier fails without a fallback price,not_run,tests/unit/pricing.test.ts,yes,tests/integration/catalog-privacy.test.ts:174; tests/unit/pricing.test.ts:17; tests/unit/pricing.test.ts:20,docs/T01-T06-ACCEPTANCE-MAP.md:47; docs/T01-T06-ACCEPTANCE-MAP.md:48
+GT-1205,P0,T03,sql_integration,Range alone cannot approve the occurrence tutor fee,not_run,tests/integration/fee-agreements.test.ts,no,tests/unit/pricing.test.ts:14,docs/T01-T06-ACCEPTANCE-MAP.md:49
+GT-1211,P0,T03,sql_integration,Published price versions preserve previously accepted quotes,not_run,tests/integration/pricing-versions.test.ts,no,tests/integration/catalog-privacy.test.ts:100; tests/integration/catalog-privacy.test.ts:184,docs/T01-T06-ACCEPTANCE-MAP.md:46; docs/T01-T06-ACCEPTANCE-MAP.md:50
+GT-1212,P0,T03,http_authorization,Every customer output excludes tutor fees and margins,not_run,tests/integration/customer-field-confidentiality.test.ts,no,tests/integration/catalog-privacy.test.ts:100; tests/unit/pricing.test.ts:24,docs/T01-T06-ACCEPTANCE-MAP.md:46; docs/T01-T06-ACCEPTANCE-MAP.md:51
+GT-1602,P0,T03,http_authorization,Catalog records require sign-in and expose only approved complete offers,not_run,tests/integration/catalog-privacy.test.ts,yes,tests/integration/catalog-privacy.test.ts:121,docs/T01-T06-ACCEPTANCE-MAP.md:52
+GT-1608,P0,T03,http_authorization,Tutor profile edits preserve the approved public projection,not_run,tests/integration/approved-tutor-profiles.test.ts,no,tests/integration/catalog-privacy.test.ts:134,docs/T01-T06-ACCEPTANCE-MAP.md:53; docs/T07-T09-T13-ACCEPTANCE-MAP.md:64
+GT-1206,P0,T04,sql_integration,Forming group changes from two to three under a versioned proposal,not_run,tests/integration/group-amendments.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:69
+GT-1207,P0,T04,sql_integration,Forming group changes from three to four under a versioned proposal,not_run,tests/integration/group-amendments.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:70
+GT-1208,P0,T04,sql_integration,Confirmed dropout honors the selected price guarantee,not_run,tests/integration/group-amendments.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:71
+GT-1609,P0,T04,sql_concurrency,Availability edits serialize with confirmed teaching commitments,not_run,tests/integration/availability-concurrency.test.ts,no,tests/integration/booking-concurrency.test.ts:56; tests/integration/booking-concurrency.test.ts:120,docs/T01-T06-ACCEPTANCE-MAP.md:72
+GT-201,P0,T04,sql_concurrency,Two students request one private slot,not_run,tests/integration/booking-concurrency.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:59
+GT-202,P0,T04,sql_concurrency,Two students claim the last seat,not_run,tests/integration/booking-concurrency.test.ts,yes,tests/integration/booking-concurrency.test.ts:22,docs/T01-T06-ACCEPTANCE-MAP.md:60
+GT-203,P0,T04,sql_concurrency,Same student retries a group booking,not_run,tests/integration/booking-concurrency.test.ts,yes,tests/integration/booking-concurrency.test.ts:30,docs/T01-T06-ACCEPTANCE-MAP.md:61
+GT-204,P0,T04,sql_concurrency,Private and group teaching times overlap,not_run,tests/integration/booking-concurrency.test.ts,yes,tests/integration/booking-concurrency.test.ts:39,docs/T01-T06-ACCEPTANCE-MAP.md:59; docs/T01-T06-ACCEPTANCE-MAP.md:62
+GT-303,P0,T04,sql_concurrency,Two staff reschedule one meeting,not_run,tests/integration/scheduling.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:67
+GT-1301,P0,T05,sql_integration,Package grant creates entitlement and unearned obligation,not_run,tests/integration/package-ledger.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:78
+GT-1302,P0,T05,sql_concurrency,Concurrent package reservations cannot overspend the last credit,not_run,tests/integration/package-concurrency.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:79
+GT-1303,P0,T05,sql_integration,Reservation retry reuses the original entitlement movement,not_run,tests/integration/package-ledger.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:80
+GT-1304,P0,T05,recovery,Expired hold releases reserved credit once,not_run,tests/integration/package-expiry-recovery.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:81
+GT-1305,P0,T05,sql_concurrency,Completed attendance consumes the reserved credit exactly once,not_run,tests/integration/package-concurrency.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:82
+GT-1306,P0,T05,sql_integration,Cancellation before delivery releases credit under the selected policy,not_run,tests/integration/package-remedies.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:83
+GT-1307,P0,T05,sql_integration,Post-consumption correction preserves the original credit event,not_run,tests/integration/package-remedies.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:84
+GT-1308,P0,T05,sql_integration,Approved half delivery uses exact credit and fee quantities,not_run,tests/integration/partial-delivery.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:85
+GT-1309,P0,T05,sql_integration,Partial delivery without an approved remedy remains pending,not_run,tests/integration/partial-delivery.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:86
+GT-1310,P0,T05,sql_concurrency,Renewal transfer moves quantity and value atomically once,not_run,tests/integration/package-transfers.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:87
+GT-1311,P0,T05,sql_concurrency,Transfer cannot exceed available unreserved credit,not_run,tests/integration/package-transfers.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:88
+GT-1312,P0,T05,sql_integration,Package lineage rejects cycles and unauthorized owner changes,not_run,tests/integration/package-transfers.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:89
+GT-1313,P0,T05,sql_integration,Renewed label cannot discard remaining delivery obligations,not_run,tests/integration/package-ledger.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:90
+GT-1315,P0,T05,unit,Non-divisible package value reconciles at final consumption,not_run,tests/unit/package-value-allocation.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:91
+GT-1316,P0,T05,sql_integration,Expired package follows the stored eligibility policy,not_run,tests/integration/package-eligibility.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:92
+GT-1317,P0,T05,sql_concurrency,Cancellation and completion serialize on the same package reservation,not_run,tests/integration/package-concurrency.test.ts,yes,tests/integration/package-concurrency.test.ts:8,docs/T01-T06-ACCEPTANCE-MAP.md:93
+GT-1318,P0,T05,sql_integration,Package coverage mode prevents phantom debt from discounted full credits,not_run,tests/integration/package-coverage-modes.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:94
+GT-1209,P0,T06,sql_integration,Voluntary replacement terms append one atomic customer and fee amendment,not_run,tests/integration/group-amendments.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:113
+GT-1210,P0,T06,unit,Configured half deposit uses the selected fixture policy,not_run,tests/unit/deposit-policy.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:114
+GT-1314,P0,T06,sql_concurrency,Cash refund and restored credit share one remedy value cap,not_run,tests/integration/package-refund-concurrency.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:115
+GT-1401,P0,T06,sql_concurrency,Concurrent review claims produce one case owner,not_run,tests/integration/review-queue-concurrency.test.ts,no,tests/integration/payment-sources.test.ts:35,docs/T01-T06-ACCEPTANCE-MAP.md:116
+GT-1402,P0,T06,sql_integration,Expired or stale review claims cannot resolve the case,not_run,tests/integration/review-queue.test.ts,no,tests/integration/payment-authority.test.ts:5,docs/T01-T06-ACCEPTANCE-MAP.md:117
+GT-1404,P0,T06,http_authorization,Quarantined or unscanned evidence cannot authorize payment,not_run,tests/integration/receipt-evidence-security.test.ts,no,tests/integration/payment-sources.test.ts:44,docs/T01-T06-ACCEPTANCE-MAP.md:101; docs/T01-T06-ACCEPTANCE-MAP.md:119
+GT-1407,P0,T06,sql_integration,External transfer identity includes channel and receiving account,not_run,tests/integration/transfer-identities.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:122
+GT-1408,P0,T06,sql_concurrency,Concurrent allocations cannot exceed the settled transfer remainder,not_run,tests/integration/allocation-concurrency.test.ts,no,tests/integration/payment-concurrency.test.ts:5,docs/T01-T06-ACCEPTANCE-MAP.md:103; docs/T01-T06-ACCEPTANCE-MAP.md:123
+GT-1409,P0,T06,sql_integration,Authorized split payment preserves separate learner balances,not_run,tests/integration/payment-allocation-plans.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:124
+GT-1410,P0,T06,sql_integration,Unmatched settled cash remains separate from booking approval,not_run,tests/integration/unmatched-transfer-ledger.test.ts,no,tests/integration/payment-sources.test.ts:13,docs/T01-T06-ACCEPTANCE-MAP.md:100; docs/T01-T06-ACCEPTANCE-MAP.md:125
+GT-1411,P0,T06,recovery,Review resolution and its outbox commit together,not_run,tests/integration/reconciliation-recovery.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:126
+GT-1412,P0,T06,sql_concurrency,Reversal and allocation races conserve net funds,not_run,tests/integration/allocation-reversal-concurrency.test.ts,yes,tests/integration/allocation-reversal-concurrency.test.ts:6,docs/T01-T06-ACCEPTANCE-MAP.md:111; docs/T01-T06-ACCEPTANCE-MAP.md:127
+GT-1505,P0,T06,sql_integration,Refunding overpayment reduces cash and credit without changing tuition,not_run,tests/integration/customer-credit-refunds.test.ts,no,tests/integration/refund-cash.test.ts:8,docs/T01-T06-ACCEPTANCE-MAP.md:128
+GT-501,P0,T06,sql_integration,Money arrives with no attached receipt,not_run,tests/integration/receipt-reconciliation.test.ts,no,tests/integration/payment-sources.test.ts:13,docs/T01-T06-ACCEPTANCE-MAP.md:100; docs/T01-T06-ACCEPTANCE-MAP.md:125
+GT-502,P0,T06,http_authorization,Staff attaches proof for a student,not_run,tests/integration/receipt-reconciliation.test.ts,no,tests/integration/payment-sources.test.ts:44,docs/T01-T06-ACCEPTANCE-MAP.md:101
+GT-503,P0,T06,sql_integration,Screenshot arrives without a settled transfer,not_run,tests/integration/receipt-reconciliation.test.ts,no,tests/integration/payment-allocations.test.ts:68,docs/T01-T06-ACCEPTANCE-MAP.md:102
+GT-504,P0,T06,sql_concurrency,One reference appears on two bookings,not_run,tests/integration/receipt-reconciliation.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:103
+GT-505,P0,T06,sql_concurrency,Two agents match one transfer,not_run,tests/integration/receipt-reconciliation.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:104
+GT-509,P0,T06,sql_integration,Proof appears plausible but details conflict,not_run,tests/integration/receipt-reconciliation.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:108
+GT-601,P0,T06,sql_integration,Payment credited to the wrong seat,not_run,tests/integration/refunds-and-corrections.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:109
+GT-602,P0,T06,sql_concurrency,A group seat needs a refund,not_run,tests/integration/refunds-and-corrections.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:110
+GT-603,P0,T06,sql_integration,Bank reverses a settled transfer,not_run,tests/integration/refunds-and-corrections.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:111
+GT-804,P0,T06,recovery,Provider outage delays payment verification,not_run,tests/integration/completion-and-history.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:112
+GT-401,P0,T07,provider_contract,Meet creation times out after success,not_run,tests/integration/calendar.contract.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:15
+GT-403,P0,T07,provider_contract,A group member leaves the roster,not_run,tests/integration/calendar.contract.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:17; docs/T07-T09-T13-ACCEPTANCE-MAP.md:19
+GT-404,P0,T07,provider_contract,Upload contains unsafe or oversized content,not_run,tests/integration/private-files.contract.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:18
+GT-405,P0,T07,http_authorization,Instructor is replaced after file sharing,not_run,tests/integration/private-files.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:19
+GT-1214,P0,T08,sql_integration,Approved fee corrections append one adjustment entry,not_run,tests/integration/fee-adjustments.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:36
+GT-1501,P0,T08,sql_integration,Cancelled occurrence with money already paid creates a resolution obligation,not_run,tests/integration/cancelled-session-settlement.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:37
+GT-1502,P0,T08,sql_integration,Future booking cannot establish attendance or acquisition,not_run,tests/integration/completion-time-boundaries.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:38
+GT-1503,P0,T08,provider_contract,Unknown payout is reconciled before any additional send,not_run,tests/integration/payout-outcome.contract.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:39
+GT-1504,P0,T08,sql_integration,Finance report reconciles to the primary ledger,not_run,tests/integration/primary-ledger-reconciliation.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:40
+GT-1506,P0,T08,sql_integration,Tutor advances do not hide another tutor payable,not_run,tests/integration/finance-report-controls.test.ts,yes,tests/integration/finance-report-controls.test.ts:32,docs/T07-T09-T13-ACCEPTANCE-MAP.md:41
+GT-604,P0,T08,sql_concurrency,Group attendance posts more than once,not_run,tests/integration/tutor-settlement.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:27
+GT-607,P0,T08,http_authorization,Payout destination or method changes,not_run,tests/integration/tutor-settlement.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:30
+GT-608,P0,T08,recovery,Payout transfer times out mid-send,not_run,tests/integration/tutor-settlement.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:31; docs/T07-T09-T13-ACCEPTANCE-MAP.md:39
+GT-801,P0,T08,sql_integration,A meeting is marked complete,not_run,tests/integration/completion-and-history.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:32
+GT-802,P0,T08,sql_integration,Attendance is disputed after completion,not_run,tests/integration/completion-and-history.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:33
+GT-807,P0,T08,sql_integration,Daily close exposes an unexplained variance,not_run,tests/integration/finance-report-controls.test.ts,yes,tests/integration/finance-report-controls.test.ts:10,docs/T07-T09-T13-ACCEPTANCE-MAP.md:35
+GT-901,P0,T09,e2e,An operation changes session or payment status,not_run,tests/e2e/transactional-email.spec.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:50
+GT-902,P0,T09,http_authorization,Guardian access changes after email queuing,not_run,tests/integration/transactional-email.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:51
+GT-903,P0,T09,e2e,A group change emails the roster,not_run,tests/e2e/transactional-email.spec.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:52
+GT-905,P0,T09,e2e,Customer changes their email mid-booking,not_run,tests/e2e/transactional-email.spec.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:54
+GT-1509,P0,T10,sql_integration,Exports preserve non-additive occurrence fees and conversion ratios,not_run,tests/integration/crm-exports.test.ts,yes,tests/unit/cohorts.test.ts:62,
+GT-702,P0,T10,sql_integration,Two customers share a phone,not_run,tests/integration/crm-exports.test.ts,yes,,
+GT-704,P0,T10,http_authorization,Staff exports beyond their permission,not_run,tests/e2e/crm.spec.ts,yes,,
+GT-705,P0,T10,unit,Customer field starts with a formula,not_run,tests/unit/customer-register-and-exports.test.ts,yes,tests/unit/customer-register-and-exports.test.ts:3,
+GT-1102,P0,T11,sql_concurrency,A human takes over the conversation,not_run,tests/integration/support-handoff.test.ts,no,,
+GT-1103,P0,T11,provider_contract,An outbound reply misses the service window,not_run,tests/integration/support-handoff.contract.test.ts,no,,
+GT-1104,P0,T11,http_authorization,Recipient withdraws consent ahead of dispatch,not_run,tests/integration/support-handoff.test.ts,no,,
+GT-1105,P0,T11,http_authorization,Shared number requests a student’s private details,not_run,tests/integration/support-handoff.test.ts,no,,
+GT-1003,P0,T12,sql_integration,One guardian enquires for two siblings,not_run,tests/integration/analytics.test.ts,yes,tests/integration/analytics.test.ts:84; tests/integration/analytics.test.ts:104,
+GT-1507,P0,T12,sql_integration,Later inquiries preserve the original cohort and lifetime student status,not_run,tests/integration/analytics.test.ts,yes,,
+GT-1606,P0,T13,http_authorization,Production rejects synthetic fixtures and unverified provider readiness,not_run,tests/integration/production-readiness.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:64
+GT-806,P0,T13,recovery,Restore follows a database outage,not_run,tests/integration/restore-and-replay.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:20; docs/T07-T09-T13-ACCEPTANCE-MAP.md:63
+GT-1601,P1,T01,e2e,Public website remains responsive and bilingual-ready,not_run,tests/e2e/public-website.spec.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:23
+GT-205,P1,T04,sql_concurrency,Seat hold expires during checkout,not_run,tests/integration/booking-concurrency.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:63
+GT-206,P1,T04,sql_integration,One group member cancels their seat,not_run,tests/integration/booking-concurrency.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:64
+GT-207,P1,T04,sql_integration,Admin reduces capacity below confirmed seats,not_run,tests/integration/booking-concurrency.test.ts,yes,,docs/T01-T06-ACCEPTANCE-MAP.md:65
+GT-304,P1,T04,sql_integration,One student requests another group time,not_run,tests/integration/scheduling.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:68
+GT-1406,P1,T06,sql_integration,Ambiguous reconciliation remains owned and unresolved,not_run,tests/integration/review-exceptions.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:121
+GT-506,P1,T06,sql_integration,Customer sends several partial payments,not_run,tests/integration/receipt-reconciliation.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:105
+GT-507,P1,T06,sql_integration,Transfer exceeds the seat fee,not_run,tests/integration/receipt-reconciliation.test.ts,no,tests/integration/payment-allocations.test.ts:10,docs/T01-T06-ACCEPTANCE-MAP.md:106
+GT-508,P1,T06,sql_integration,Customer replaces an unreadable receipt,not_run,tests/integration/receipt-reconciliation.test.ts,no,,docs/T01-T06-ACCEPTANCE-MAP.md:107
+GT-301,P1,T07,unit,Local time skips or repeats,not_run,tests/unit/scheduling.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:11
+GT-302,P1,T07,unit,Student reschedules near a cutoff,not_run,tests/unit/scheduling.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:12
+GT-305,P1,T07,e2e,Instructor is suddenly unavailable,not_run,tests/e2e/scheduling.spec.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:13
+GT-306,P1,T07,sql_integration,Series changes after some meetings finish,not_run,tests/integration/scheduling.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:14
+GT-402,P1,T07,provider_contract,Calendar authorization expires before class,not_run,tests/integration/calendar.contract.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:16
+GT-406,P1,T07,recovery,Network drops during preparation upload,not_run,tests/integration/private-files.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:20
+GT-407,P1,T07,http_authorization,Student uploads a private group question,not_run,tests/integration/private-files.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:21
+GT-605,P1,T08,sql_integration,Instructor rate changes after booking,not_run,tests/integration/tutor-settlement.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:28
+GT-606,P1,T08,sql_integration,Instructor receives a partial payout,not_run,tests/integration/tutor-settlement.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:29
+GT-803,P1,T08,http_authorization,A session summary reaches the wrong audience,not_run,tests/integration/completion-and-history.test.ts,no,tests/integration/learning-records.test.ts:9,docs/T07-T09-T13-ACCEPTANCE-MAP.md:34
+GT-307,P1,T09,recovery,Reminder is queued before rescheduling,not_run,tests/integration/notification-recovery.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:48
+GT-805,P1,T09,recovery,Notification delivery repeatedly fails,not_run,tests/integration/notification-recovery.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:49
+GT-904,P1,T09,recovery,An operation emits duplicate email events,not_run,tests/integration/notification-recovery.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:53
+GT-906,P1,T09,recovery,A required notice hard bounces,not_run,tests/integration/notification-recovery.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:55
+GT-907,P1,T09,provider_contract,Provider delivery callbacks arrive out of order,not_run,tests/integration/transactional-email.contract.test.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:56
+GT-908,P1,T09,e2e,Customer opts out of marketing,not_run,tests/e2e/transactional-email.spec.ts,no,,docs/T07-T09-T13-ACCEPTANCE-MAP.md:57
+GT-107,P1,T10,sql_integration,Returning customer changes contact details,not_run,tests/integration/crm-exports.test.ts,yes,tests/integration/crm-exports.test.ts:48,
+GT-701,P1,T10,sql_concurrency,Booking and CRM updates arrive together,not_run,tests/integration/crm-exports.test.ts,yes,tests/integration/crm-exports.test.ts:42,
+GT-706,P1,T10,sql_integration,Records change during paginated export,not_run,tests/integration/crm-exports.test.ts,yes,,
+GT-707,P1,T10,http_authorization,An export link is forwarded,not_run,tests/e2e/crm.spec.ts,yes,,
+GT-1101,P1,T11,e2e,The bot cannot resolve an inquiry,not_run,tests/e2e/support-handoff.spec.ts,no,,
+GT-1106,P1,T11,sql_concurrency,Two agents claim the same handoff,not_run,tests/integration/support-handoff.test.ts,no,,
+GT-1107,P1,T11,e2e,Handoff arrives when agents are offline,not_run,tests/e2e/support-handoff.spec.ts,no,,
+GT-1108,P1,T11,provider_contract,WhatsApp webhooks repeat or arrive late,not_run,tests/integration/support-handoff.contract.test.ts,no,,
+GT-1001,P1,T12,unit,One lead sends several inquiries,not_run,tests/unit/cohorts.test.ts,yes,tests/unit/cohorts.test.ts:12,
+GT-1002,P1,T12,unit,Lead inquiry crosses a reporting cutoff,not_run,tests/unit/cohorts.test.ts,yes,,
+GT-1004,P1,T12,sql_integration,Attendance or payment events replay,not_run,tests/integration/analytics.test.ts,yes,tests/unit/cohorts.test.ts:39,
+GT-1005,P1,T12,unit,Returning student attends a new campaign session,not_run,tests/unit/cohorts.test.ts,yes,tests/unit/cohorts.test.ts:17,
+GT-1006,P1,T12,unit,The lead lacks tracked campaign identifiers,not_run,tests/unit/cohorts.test.ts,yes,tests/unit/cohorts.test.ts:28,
+GT-1007,P1,T12,unit,Overlapping campaigns receive late engagement events,not_run,tests/unit/cohorts.test.ts,yes,tests/unit/cohorts.test.ts:33,
+GT-1008,P1,T12,unit,A cohort has no new students,not_run,tests/unit/cohorts.test.ts,yes,tests/unit/cohorts.test.ts:49,
+GT-1508,P1,T12,unit,Unknown provenance and verified organic remain different buckets,not_run,tests/unit/cohorts.test.ts,yes,,
+GT-208,P2,T04,e2e,A waitlisted seat becomes available,not_run,tests/e2e/booking-concurrency.spec.ts,yes,tests/e2e/booking-concurrency.spec.ts:59,docs/T01-T06-ACCEPTANCE-MAP.md:66
+GT-703,P2,T10,sql_integration,Support archives an inactive customer,not_run,tests/integration/crm-exports.test.ts,yes,,
