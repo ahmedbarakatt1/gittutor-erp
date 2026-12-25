@@ -39,9 +39,9 @@ Testing preview updated on 25 December with the owner's approval, at revision `d
 
 Not done: the production migration and deployment, and everything listed as not done in the section below.
 
-### A request keeps its private group, 25 December 2026 — local only
+### A request keeps its private group, 25 December 2026 — on the testing preview, not in production
 
-A local walkthrough found that a staff reply saved with the form's default next step took the group session off the request. A second group could then be created for the same friends, leaving each of them with two places and two deposits to pay. The testing preview still runs without this fix.
+A local walkthrough found that a staff reply saved with the form's default next step took the group session off the request. A second group could then be created for the same friends, leaving each of them with two places and two deposits to pay.
 
 - Migration `20261225000100_keep_private_group_on_its_request.sql`: while the request's learner holds a place in the private group the request points at, a review can reply or close it but cannot move it to another step or session. A new group is refused while one made for the request still holds places. A reply that keeps the group is not checked as a new proposal: those rules ask for 90 to 105 minutes, so a reply about a 60-minute group was refused.
 - The review form starts on the session the request already has, and the note where the create button would be sends staff to the follow-up page.
@@ -53,6 +53,13 @@ Results, on a synthetic stack rebuilt from zero (189 migrations, 255 private RLS
 - Unit tests (701 in 106 files), integration tests (463 in 127 files), lint, typecheck, `verify-pack`, evidence validation, `git diff --check` and the production build passed.
 - Browser tests: 271 passed, 2 skipped and 1 failed in the full run. The failure is a timing race in the tutor username sign-in test, which this change does not touch: the page moves focus to the username field one frame after switching modes, and the password was typed into it. On repeat it passed 3 of 3 on desktop and 2 of 3 on mobile, where the third run met the activation rate limit caused by repeating it.
 - One earlier targeted run of the individual journey test failed once with `INVALID_TIME` while settling a tutor payout. It passed when rerun and in the full run.
+
+Testing preview updated on 25 December with the owner's approval, at revision `3bb557e`. The revision is not pushed, so CI has not run on it.
+
+- A database backup was written to an ignored private folder and read back with `pg_restore` (not a restore rehearsal). The migration was applied inside a rolled-back transaction, then for real (189 of 189). Record counts were unchanged, no private table is readable or writable by the public roles, and the worker function grants stayed restricted.
+- The preview held no private group, so no request there had been affected.
+- The web build was staged without the public address, checked and promoted. `gittutor-erp-rho.vercel.app` serves it (`dpl_61sd3mU3p9XVWsFNEmvtK4zhVTcU`): health, home, sign-in, support, offers, subjects and signup returned 200, the signed-out administration page redirected, and `/api/v1/private-groups` answered `AUTH_REQUIRED`, and no error was logged right after promotion. Nobody signed in, so the reply behaviour has not been walked through there.
+- The deployed worker is still stopped, as before this update. Production was not touched.
 
 ## P1 acceptance work and release checks on 24 December 2026 — HOLD
 
