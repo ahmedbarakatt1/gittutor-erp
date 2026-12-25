@@ -405,10 +405,12 @@ if p_input->>'purpose'='initial' and app_private.is_private_group(occ.id) then
  select * into occ from app_private.occurrences where id=occ.id;
  version:=occ.version;
 end if;$n$, 1),
-    -- A held private seat tells its learner the payment date, and nothing about the others.
+    -- A private seat says which terms apply to it; while held it also tells its learner the payment date, and nothing about the others.
     ('app_private.booking_enrollment_dto(uuid)',
      $o$return app_private.booking_enrollment_dto_before_transfer(p_id)||jsonb_build_object('transfer_link',link);$o$,
      $n$return app_private.booking_enrollment_dto_before_transfer(p_id)||jsonb_build_object('transfer_link',link)
+  ||coalesce((select jsonb_build_object('private_group',true) from app_private.enrollments e
+      join app_private.private_groups g on g.occurrence_id=e.occurrence_id where e.id=p_id),'{}'::jsonb)
   ||coalesce((select jsonb_build_object('payment_due_at',g.payment_due_at,
         -- The deposit is quoted here because funding reports nothing until the price is accepted.
         'deposit_minor',app_private.booking_deposit(q.customer_price_minor,app_private.policy_content(q.policy_version_id)))

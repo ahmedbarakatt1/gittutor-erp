@@ -118,6 +118,10 @@ describe('private group for friends who come together', () => {
     expect((await f.session(group.occurrenceId)).state).toBe('confirmed');
     expect(await states(group.occurrenceId)).toEqual(['confirmed', 'confirmed', 'confirmed']);
     expect(await listed(group.occurrenceId)).toBeUndefined();
+    // A confirmed seat keeps the private-group terms although its payment date is gone.
+    const seat = await f.rpc('get_enrollment', { p_enrollment_id: group.seatIds[0] }, f.students[0]);
+    expect(seat).toMatchObject({ private_group: true });
+    expect(seat).not.toHaveProperty('payment_due_at');
   });
 
   test('approving the tutor fee last confirms a fully paid group', async () => {
@@ -197,11 +201,14 @@ describe('private group for friends who come together', () => {
     expect(Date.parse(private_seat.payment_due_at as string)).toBe(due.getTime());
     // The amount is shown before the price is accepted, while no charge exists yet.
     expect(private_seat.deposit_minor).toBe(GROUP3_DEPOSIT);
+    // The page chooses the private-group terms from this, not from the payment date, which ends with the hold.
+    expect(private_seat.private_group).toBe(true);
     for (const friend of f.learners.slice(1, 3)) expect(JSON.stringify(private_seat)).not.toContain(friend);
     const open = String((await f.occurrence('private')).occurrence_id);
     await f.reserve(open, 0);
     const ordinary = (await mine()).find(item => (item.occurrence as { occurrence_id: string }).occurrence_id === open)!;
     expect(ordinary).not.toHaveProperty('payment_due_at');
+    expect(ordinary).not.toHaveProperty('private_group');
   });
 
   test('staff find a friend by the exact email of the learner or their guardian', async () => {

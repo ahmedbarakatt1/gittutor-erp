@@ -129,7 +129,7 @@ function Reservation({ item, title, onSaved }: { item: CustomerEnrollment; title
   const showRoomFirst = confirmed && occurrence.state !== 'completed' && occurrence.state !== 'cancelled';
   const showQuoteFirst = item.is_provisional || (held && !quote.accepted_at);
   const format = occurrence.format === 'group' ? copy.groupCapacity(occurrence.capacity) : copy.private;
-  const terms = <OfferTerms terms={quote.customer_policy} policyId={quote.policy_version_id} />;
+  const terms = <OfferTerms terms={quote.customer_policy} policyId={quote.policy_version_id} language={uiLanguage} privateGroup={item.private_group} />;
   const room = <MeetingPanel occurrenceId={occurrence.occurrence_id} learnerId={learner.learner_id} displayedSchedule={{ start: occurrence.start_at, end: occurrence.end_at }} />;
   const details = <QuoteDetails item={item} pendingTransfer={pendingTransfer} />;
 
@@ -167,7 +167,7 @@ function Reservation({ item, title, onSaved }: { item: CustomerEnrollment; title
     </section>}
     {item.pending_proposals.length > 0 && <section className={detail.proposals}>
       <h2>{copy.changes}</h2>
-      {item.pending_proposals.map(ref => <CustomerProposal key={ref.proposal_id} id={ref.proposal_id} kind={ref.kind} learnerId={learner.learner_id} />)}
+      {item.pending_proposals.map(ref => <CustomerProposal key={ref.proposal_id} id={ref.proposal_id} kind={ref.kind} learnerId={learner.learner_id} privateGroup={item.private_group} />)}
     </section>}
     {transfer && !item.pending_proposals.some(ref => ref.proposal_id === transfer.proposal_id) &&
       <CustomerProposal id={transfer.proposal_id} kind="enrollment_transfer" learnerId={learner.learner_id} />}

@@ -23,7 +23,7 @@ const textByLanguage = {
 };
 
 
-export function CustomerTerms({ terms }: { terms: CustomerProposalTerms }) {
+export function CustomerTerms({ terms, privateGroup }: { terms: CustomerProposalTerms; privateGroup?: boolean }) {
   const uiLanguage = useSiteLanguage();
   const { copy } = textByLanguage[uiLanguage];
 
@@ -38,13 +38,13 @@ export function CustomerTerms({ terms }: { terms: CustomerProposalTerms }) {
     {terms.restored_credit_quanta !== null && terms.restored_credit_quanta > 0 && <div><dt>{copy.restoredCredits}</dt><dd>{formatCreditQuanta(terms.restored_credit_quanta, uiLanguage === 'ar' ? 'ar-EG' : 'en-EG')}</dd></div>}
     {terms.released_credit_quanta > 0 && <><div><dt>{copy.releasedCredits}</dt><dd>{formatCreditQuanta(terms.released_credit_quanta, uiLanguage === 'ar' ? 'ar-EG' : 'en-EG')}</dd></div>{terms.released_value_minor !== null && <div><dt>{copy.releasedCreditValue}</dt><dd>{money(terms.released_value_minor, 'EGP', uiLanguage)}</dd></div>}</>}
     {terms.extinguished_credit_quanta > 0 && <><div><dt>{copy.extinguishedCredits}</dt><dd>{formatCreditQuanta(terms.extinguished_credit_quanta, uiLanguage === 'ar' ? 'ar-EG' : 'en-EG')}</dd></div><div><dt>{copy.extinguishedCreditValue}</dt><dd>{money(terms.extinguished_value_minor, 'EGP', uiLanguage)}</dd></div></>}
-  </dl>{terms.extinguished_credit_quanta > 0 && <p className={styles.notice}>{copy.cancellationCreditNotice}</p>}<OfferTerms terms={terms.customer_policy} policyId={terms.policy_version_id} headingId={headingId} /></>;
+  </dl>{terms.extinguished_credit_quanta > 0 && <p className={styles.notice}>{copy.cancellationCreditNotice}</p>}<OfferTerms terms={terms.customer_policy} policyId={terms.policy_version_id} headingId={headingId} language={uiLanguage} privateGroup={privateGroup} /></>;
 }
 
-export function CustomerProposal(props: { id: string; learnerId: string; kind?: 'operation' | 'amendment' | 'enrollment_transfer' }) {
+export function CustomerProposal(props: { id: string; learnerId: string; kind?: 'operation' | 'amendment' | 'enrollment_transfer'; privateGroup?: boolean }) {
   return props.kind === 'enrollment_transfer' ? <CustomerTransferReview id={props.id} learnerId={props.learnerId} /> : <BookingCustomerProposal {...props} kind={props.kind} />;
 }
-function BookingCustomerProposal({ id: initialId, learnerId, kind = 'operation' }: { id: string; learnerId: string; kind?: 'operation' | 'amendment' }) {
+function BookingCustomerProposal({ id: initialId, learnerId, kind = 'operation', privateGroup }: { id: string; learnerId: string; kind?: 'operation' | 'amendment'; privateGroup?: boolean }) {
   const uiLanguage = useSiteLanguage();
   const { packageCopy, copy } = textByLanguage[uiLanguage];
 
@@ -54,7 +54,7 @@ function BookingCustomerProposal({ id: initialId, learnerId, kind = 'operation' 
   if (record.data?.kind === 'package_coverage' || record.data?.kind === 'package_conversion') return <details className={styles.detail} data-proposal-id={id}><summary>{packageCopy.reviewProposal} · {record.data.kind === 'package_coverage' ? packageCopy.coverageTitle : packageCopy.conversion} · {packageCopy.states[record.data.state]}</summary><PackageProposalReview id={id} learnerId={learnerId} view="customer" onSaved={record.reload} embedded /></details>;
   const proposal = record.data?.view === 'customer' ? record.data : undefined;
   const financialPending = proposal && proposal.terms.remedy !== 'none' && proposal.terms.remedy_amount_minor === null;
-  return <details className={styles.detail} data-proposal-id={id}><summary>{copy.reviewChange}</summary><ReadState pending={!proposal} {...record} />{proposal && <div key={`${id}-${proposal.version}-${proposal.accepted_at}`}><h3>{copy.proposal}</h3><p>{copy.proposalDescription}</p><p>{copy.states[proposal.state] || proposal.state}</p>{proposal.superseded_by_proposal_id && <p><button type="button" className={formStyles.signout} onClick={() => setId(proposal.superseded_by_proposal_id!)}>{copy.reviewReplacement}</button></p>}{proposal.replaces_proposal_id && <p>{copy.replacementNotice}</p>}<p>{copy.proposalExpires}: <CairoTimestamp value={proposal.expires_at} /></p><CustomerTerms terms={proposal.terms} /><p>{copy.pendingApproval}</p>{financialPending && <p className={styles.notice}>{copy.financialPending}</p>}
+  return <details className={styles.detail} data-proposal-id={id}><summary>{copy.reviewChange}</summary><ReadState pending={!proposal} {...record} />{proposal && <div key={`${id}-${proposal.version}-${proposal.accepted_at}`}><h3>{copy.proposal}</h3><p>{copy.proposalDescription}</p><p>{copy.states[proposal.state] || proposal.state}</p>{proposal.superseded_by_proposal_id && <p><button type="button" className={formStyles.signout} onClick={() => setId(proposal.superseded_by_proposal_id!)}>{copy.reviewReplacement}</button></p>}{proposal.replaces_proposal_id && <p>{copy.replacementNotice}</p>}<p>{copy.proposalExpires}: <CairoTimestamp value={proposal.expires_at} /></p><CustomerTerms terms={proposal.terms} privateGroup={privateGroup} /><p>{copy.pendingApproval}</p>{financialPending && <p className={styles.notice}>{copy.financialPending}</p>}
       {proposal.accepted_at ? <p className={formStyles.saved}>{copy.proposalAccepted}</p> : ['proposed', 'accepted'].includes(proposal.state) && <IdentityForm action={`${route}/${id}/accept`} payload={() => ({ terms_hash: proposal.terms_hash, expected_version: proposal.version })} submitLabel={copy.proposalAccept} successMessage={copy.proposalAccepted} disabled={!proposal.can_accept} resettable={false} onSaved={record.reload}><Check name="proposal_consent" label={copy.proposalConsent} /></IdentityForm>}
       {['proposed', 'accepted'].includes(proposal.state) && <IdentityForm action={`${route}/${id}/decline`} payload={form => ({ reason: String(form.get('reason')).trim(), expected_version: proposal.version })} submitLabel={copy.decline} successMessage={copy.declined} resettable={false} onSaved={record.reload}><TextField name="reason" label={copy.reason} maxLength={2000} /></IdentityForm>}
     </div>}</details>;
