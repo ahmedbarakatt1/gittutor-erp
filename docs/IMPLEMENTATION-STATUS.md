@@ -1,5 +1,11 @@
 # Implementation status
 
+## GitHub checks and older review threads, 29 December 2026
+
+- The branch was pushed on 25 December at `12b47f0` (the preview revision `3bb557e` plus its record). Both GitHub checks passed on it: Local application verification (run 51844274048), which includes the database and browser tests, and Private worker on ARM (run 51844274068).
+- The draft pull request still lists nine open review threads dated 18 November. Each was read against the current code. Eight were addressed on 19 November or later: matching uses published price and policy versions with a versioned 90–105 minute rule, full sessions are excluded, customer service loses access to closed requests, a confirmed match cannot be moved, the file upload functions are declared in full, the chunk cleanup list is reused, both mail providers share one SMTP module, and the production template selects Mailjet. The ninth asks to keep the Meet pilot out of the migration chain. It was kept on purpose (see "PDF quizzes, private grades and PR review"), and its records can only be created in test or development.
+- No thread has been replied to or resolved on GitHub. Nothing was deployed.
+
 ## Private group for friends on 24–25 December 2026 — on the testing preview, not in production
 
 The owner approved this flow for groups only: friends who come together are placed in one group by staff, each pays a deposit and confirms, and whoever has not paid is followed up, never cancelled automatically. Individual sessions are unchanged. See [the design](superpowers/specs/2026-12-24-private-friends-group-design.md) and [the plan](superpowers/plans/2026-12-24-private-friends-group.md).
@@ -54,7 +60,7 @@ Results, on a synthetic stack rebuilt from zero (189 migrations, 255 private RLS
 - Browser tests: 271 passed, 2 skipped and 1 failed in the full run. The failure is a timing race in the tutor username sign-in test, which this change does not touch: the page moves focus to the username field one frame after switching modes, and the password was typed into it. On repeat it passed 3 of 3 on desktop and 2 of 3 on mobile, where the third run met the activation rate limit caused by repeating it.
 - One earlier targeted run of the individual journey test failed once with `INVALID_TIME` while settling a tutor payout. It passed when rerun and in the full run.
 
-Testing preview updated on 25 December with the owner's approval, at revision `3bb557e`. The revision is not pushed, so CI has not run on it.
+Testing preview updated on 25 December with the owner's approval, at revision `3bb557e`.
 
 - A database backup was written to an ignored private folder and read back with `pg_restore` (not a restore rehearsal). The migration was applied inside a rolled-back transaction, then for real (189 of 189). Record counts were unchanged, no private table is readable or writable by the public roles, and the worker function grants stayed restricted.
 - The preview held no private group, so no request there had been affected.
