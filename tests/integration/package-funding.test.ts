@@ -60,13 +60,18 @@ test('exact full named entitlements confirm the target roster atomically without
     expect((await f.database.query('select state,version from app_private.occurrences where id=$1', [hold.occurrenceId])).rows[0]).toEqual({ state: 'forming', version: 2 });
     expect((await f.database.query('select count(*)::int n from app_private.booking_commitments where occurrence_id=$1', [hold.occurrenceId])).rows[0].n).toBe(0);
     const result = await f.rpc('confirm_occurrence', args);
-    expect(result).toMatchObject({ state: 'confirmed', confirmed_enrollment_ids: expect.arrayContaining([hold.enrollmentId, seat.enrollment_id]), meeting_status: 'pending' });
+    expect(result).toMatchObject({ state: 'confirmed', confirmed_enrollment_ids: expect.arrayContaining([hold.enrollmentId, seat.enrollment_id]) });
     expect(await f.rpc('confirm_occurrence', args)).toEqual(result);
     expect(await preview()).toMatchObject({ state: 'already_confirmed', reason: 'ELIGIBLE' });
     expect((await f.database.query('select state from app_private.enrollments where occurrence_id=$1', [hold.occurrenceId])).rows.every(row => row.state === 'confirmed')).toBe(true);
     const snapshots = (await f.database.query('select roster,pricing_version_id from app_private.booking_commitments where occurrence_id=$1', [hold.occurrenceId])).rows;
     expect(snapshots).toHaveLength(1); expect(snapshots[0].roster).toHaveLength(2); expect(snapshots[0].pricing_version_id).toBe(pricing);
-    const jobs = (await f.database.query("select count(*)::int n from app_private.domain_events e join app_private.outbox_jobs j on j.event_id=e.id where e.aggregate_id=$1 and j.purpose='calendar.sync' and e.event_type='occurrence_confirmed'", [hold.occurrenceId])).rows[0];
-    expect(jobs.n).toBe(1);
+    const version = (await f.database.query('select version from app_private.occurrences where id=$1', [hold.occurrenceId])).rows[0].version;
+    for (const [client, view] of [[f.learner, 'customer'], [f.students[1], 'customer'], [f.tutor, 'tutor']] as const) {
+      const meeting = await f.rpc('get_occurrence_meeting', { p_occurrence_id: hold.occurrenceId, p_view: view, p_learner_id: null }, client);
+      expect(meeting).toMatchObject({ occurrence_version: version, meeting_generation: version, integration_state: 'manual', meeting_status: 'not_requested', can_join: false, join_path: null, reason: 'INSTRUCTOR_LINK_REQUIRED' });
+      expect(meeting).not.toHaveProperty('join_url');
+    }
+    expect((await f.database.query("select count(*)::int n from app_private.domain_events e join app_private.outbox_jobs j on j.event_id=e.id where e.aggregate_id=$1 and j.purpose='calendar.sync'", [hold.occurrenceId])).rows[0].n).toBe(0);
   } finally { await f.close(); }
 });

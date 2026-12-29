@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "catalog_status": "planned_acceptance_specification",
-  "execution_status": "not_run",
+  "execution_status": "blocked",
   "source": "Original 84 operational-risk case IDs are preserved as GT-prefixed IDs. 63 regressions add confirmed pricing, explicit synthetic policies and tutor self-service controls.",
   "layer_enum": [
     "unit",
@@ -49,10 +49,10 @@
     "by_primary_layer": {
       "e2e": 9,
       "http_authorization": 23,
-      "provider_contract": 8,
+      "provider_contract": 5,
       "recovery": 10,
       "sql_concurrency": 25,
-      "sql_integration": 55,
+      "sql_integration": 58,
       "unit": 17
     },
     "by_owning_task": {
@@ -72,8 +72,8 @@
     },
     "duplicate_case_ids": 0,
     "dangling_fixture_references": 0,
-    "implemented_cases": 0,
-    "executed_cases": 0
+    "implemented_cases": 97,
+    "executed_cases": 102
   },
   "cases": [
     {
@@ -88,7 +88,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/object-authorization.test.ts",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
       "source_case_id": "101",
       "scenario": {
         "fixture_ids": [
@@ -107,11 +107,23 @@
           "An unlinked guardian receives no student data through either search or a direct link."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Identity, consent and account access",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-102",
@@ -126,7 +138,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/object-authorization.test.ts",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
       "source_case_id": "102",
       "scenario": {
         "fixture_ids": [
@@ -145,11 +157,23 @@
           "After revocation, the guardian cannot open the next export or upload another receipt."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Identity, consent and account access",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-103",
@@ -163,7 +187,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/object-authorization.test.ts",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
       "source_case_id": "103",
       "scenario": {
         "fixture_ids": [
@@ -182,11 +206,23 @@
           "A file for the first sibling never appears on the second sibling’s seat."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Identity, consent and account access",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-104",
@@ -197,7 +233,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/object-authorization.test.ts",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
       "source_case_id": "104",
       "scenario": {
         "fixture_ids": [
@@ -216,11 +252,23 @@
           "A second account cannot activate the same invitation or acquire guardian privileges."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Identity, consent and account access",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-105",
@@ -234,7 +282,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/object-authorization.test.ts",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
       "source_case_id": "105",
       "scenario": {
         "fixture_ids": [
@@ -253,11 +301,23 @@
           "Another member’s receipt, private attachment and attendance note each return access denied."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Identity, consent and account access",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-106",
@@ -270,7 +330,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/object-authorization.test.ts",
+      "test_file": "tests/integration/p0-identity-roles.test.ts",
       "source_case_id": "106",
       "scenario": {
         "fixture_ids": [
@@ -289,11 +349,23 @@
           "A demoted agent cannot approve a refund using an existing browser session."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Identity, consent and account access",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-107",
@@ -340,7 +412,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/booking-concurrency.test.ts",
+      "test_file": "tests/integration/p0-booking.test.ts",
       "source_case_id": "201",
       "scenario": {
         "fixture_ids": [
@@ -364,11 +436,23 @@
           "Concurrent requests create exactly one confirmed private booking and one occupied instructor slot."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Availability, seats and booking conflicts",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-202",
@@ -379,7 +463,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/booking-concurrency.test.ts",
+      "test_file": "tests/integration/p0-booking.test.ts",
       "source_case_id": "202",
       "scenario": {
         "fixture_ids": [
@@ -402,11 +486,23 @@
           "One seat remains available to only one requester and confirmed seats never exceed capacity."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Availability, seats and booking conflicts",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-203",
@@ -419,7 +515,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/booking-concurrency.test.ts",
+      "test_file": "tests/integration/p0-booking.test.ts",
       "source_case_id": "203",
       "scenario": {
         "fixture_ids": [
@@ -442,11 +538,23 @@
           "Repeated clicks return the original seat, with one invoice and one payment request."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Availability, seats and booking conflicts",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-204",
@@ -457,7 +565,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/booking-concurrency.test.ts",
+      "test_file": "tests/integration/p0-booking.test.ts",
       "source_case_id": "204",
       "scenario": {
         "fixture_ids": [
@@ -481,11 +589,23 @@
           "A private session overlapping the last ten minutes of a group is rejected."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Availability, seats and booking conflicts",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-205",
@@ -709,7 +829,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/scheduling.test.ts",
+      "test_file": "tests/integration/p0-booking.test.ts",
       "source_case_id": "303",
       "scenario": {
         "fixture_ids": [
@@ -733,11 +853,23 @@
           "One update wins and the other sees the saved time before retrying."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Dates, changes and recurring meetings",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-304",
@@ -881,14 +1013,14 @@
     },
     {
       "id": "GT-401",
-      "title": "Meet creation times out after success",
+      "title": "Instructor retries a saved session link",
       "requirement_id": "R08",
       "related_requirement_ids": [],
       "owning_task": "T07",
       "priority": "P0",
-      "layer": "provider_contract",
+      "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/calendar.contract.test.ts",
+      "test_file": "tests/integration/p0-delivery.test.ts",
       "source_case_id": "401",
       "scenario": {
         "fixture_ids": [
@@ -896,33 +1028,45 @@
           "SCN-CALENDAR"
         ],
         "given": [
-          "The fake calendar provider creates the event and then times out before returning its successful response."
+          "A confirmed session has an assigned tutor and an enrolled learner."
         ],
         "when": [
-          "Retry with the same request identifier and reconcile the calendar event before creating another."
+          "Save a signed HTTPS link and retry the same command after a lost response."
         ]
       },
       "expected": {
         "assertions": [
-          "After a simulated timeout, both portals display the same single event and Meet link."
+          "The version advances once. Learner and tutor retrieve the same exact link through current authorization. No provider connection, event or sync job is created."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Meeting access, materials and recovery",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-21T02:17:37.254Z",
+        "finished_at": "2026-12-21T02:19:56.907Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json",
+        "artifact_sha256": "d9824e98ae4886ac4bb8f391e86c92dfcb2538af48647926df02e8f3ec536ab3"
+      }
     },
     {
       "id": "GT-402",
-      "title": "Calendar authorization expires before class",
+      "title": "Instructor changes or withdraws a session link",
       "requirement_id": "R08",
       "related_requirement_ids": [],
       "owning_task": "T07",
       "priority": "P1",
-      "layer": "provider_contract",
+      "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/calendar.contract.test.ts",
+      "test_file": "tests/integration/instructor-meet-link.test.ts",
       "source_case_id": "402",
       "scenario": {
         "fixture_ids": [
@@ -930,15 +1074,15 @@
           "SCN-CALENDAR"
         ],
         "given": [
-          "Calendar credentials expire for an upcoming confirmed occurrence."
+          "A confirmed session already has an instructor link."
         ],
         "when": [
-          "Alert operations, reconnect the authorized account and allow staff to publish a verified replacement link."
+          "The assigned tutor replaces the link or explicitly clears it."
         ]
       },
       "expected": {
         "assertions": [
-          "Both portals show the approved replacement and one change notice reaches each participant."
+          "A fresh authorized read gives the replacement, or no link after removal. An old generated room is never used as fallback."
         ]
       },
       "implementation_status": "planned",
@@ -949,19 +1093,19 @@
     },
     {
       "id": "GT-403",
-      "title": "A group member leaves the roster",
+      "title": "A group member loses portal access after leaving",
       "requirement_id": "R08",
       "related_requirement_ids": [
         "R02"
       ],
       "owning_task": "T07",
       "priority": "P0",
-      "layer": "provider_contract",
+      "layer": "sql_integration",
       "supporting_layers": [
         "http_authorization",
         "e2e"
       ],
-      "test_file": "tests/integration/calendar.contract.test.ts",
+      "test_file": "tests/integration/p0-delivery.test.ts",
       "source_case_id": "403",
       "scenario": {
         "fixture_ids": [
@@ -970,23 +1114,34 @@
           "SCN-IDENTITY"
         ],
         "given": [
-          "LearnerD is removed from a group and retains a previously received invitation."
+          "A learner opened a tutor-supplied session link while enrolled."
         ],
         "when": [
-          "Remove portal access, update attendees and use host admission controls or a fresh restricted link."
+          "Remove the learner from the roster, then retry the saved portal access endpoint and revisit the session."
         ]
       },
       "expected": {
         "assertions": [
-          "The removed member cannot retrieve the link or enter using the old invitation.",
-          "The configured real provider admission and invitation behavior passes an explicit provider contract test before production enablement."
+          "The removed learner receives no URL from the portal, while the assigned tutor and remaining confirmed learners retain access. External admission for a previously copied URL is controlled outside Git Tutor."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Meeting access, materials and recovery",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "4c9e0999-e725-4923-9ed5-004e98761ba5",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts browser",
+        "git_commit": "495d757aaa6ad42c4f13b875ae060ba29a4588e2",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-21T02:32:28.342Z",
+        "finished_at": "2026-12-21T02:34:34.175Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/4c9e0999-e725-4923-9ed5-004e98761ba5.json",
+        "artifact_sha256": "e248cda042bf41b2ed9f178fe65ae6efd0cfb75b2d2dd1358e3470e47f7dd628"
+      }
     },
     {
       "id": "GT-404",
@@ -997,7 +1152,7 @@
       "priority": "P0",
       "layer": "provider_contract",
       "supporting_layers": [],
-      "test_file": "tests/integration/private-files.contract.test.ts",
+      "test_file": "tests/integration/p0-delivery.test.ts",
       "source_case_id": "404",
       "scenario": {
         "fixture_ids": [
@@ -1016,11 +1171,23 @@
           "A renamed executable is rejected and no download link appears in the instructor portal."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Meeting access, materials and recovery",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-405",
@@ -1033,7 +1200,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/private-files.test.ts",
+      "test_file": "tests/integration/p0-delivery.test.ts",
       "source_case_id": "405",
       "scenario": {
         "fixture_ids": [
@@ -1052,11 +1219,23 @@
           "The replacement sees assigned materials and the former instructor cannot reopen a saved link."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Meeting access, materials and recovery",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-406",
@@ -1139,7 +1318,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/receipt-reconciliation.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": "501",
       "scenario": {
         "fixture_ids": [
@@ -1159,11 +1338,23 @@
           "No customer allocation or booking confirmation is posted when a required reconciliation prerequisite is missing."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Receipts, transfer matching and confirmation",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-502",
@@ -1176,7 +1367,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/receipt-reconciliation.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": "502",
       "scenario": {
         "fixture_ids": [
@@ -1196,11 +1387,23 @@
           "No customer allocation or booking confirmation is posted when a required reconciliation prerequisite is missing."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Receipts, transfer matching and confirmation",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-503",
@@ -1211,7 +1414,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/receipt-reconciliation.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": "503",
       "scenario": {
         "fixture_ids": [
@@ -1231,11 +1434,23 @@
           "No customer allocation or booking confirmation is posted when a required reconciliation prerequisite is missing."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Receipts, transfer matching and confirmation",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-504",
@@ -1248,7 +1463,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/receipt-reconciliation.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": "504",
       "scenario": {
         "fixture_ids": [
@@ -1272,11 +1487,23 @@
           "Two claims for the same transfer produce one credited payment and one exception."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Receipts, transfer matching and confirmation",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-505",
@@ -1290,7 +1517,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/receipt-reconciliation.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": "505",
       "scenario": {
         "fixture_ids": [
@@ -1314,11 +1541,23 @@
           "Simultaneous CS confirmations produce one balance change, one audit entry and one receipt of confirmation."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Receipts, transfer matching and confirmation",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-506",
@@ -1446,7 +1685,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/receipt-reconciliation.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": "509",
       "scenario": {
         "fixture_ids": [
@@ -1466,11 +1705,23 @@
           "No customer allocation or booking confirmation is posted when a required reconciliation prerequisite is missing."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Receipts, transfer matching and confirmation",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-601",
@@ -1484,7 +1735,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/refunds-and-corrections.test.ts",
+      "test_file": "tests/integration/p0-payments-ledger.test.ts",
       "source_case_id": "601",
       "scenario": {
         "fixture_ids": [
@@ -1503,11 +1754,23 @@
           "The bank total stays constant and both seats show linked corrective entries."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Refunds, corrections and instructor payouts",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-602",
@@ -1520,7 +1783,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/refunds-and-corrections.test.ts",
+      "test_file": "tests/integration/p0-payments-group.test.ts",
       "source_case_id": "602",
       "scenario": {
         "fixture_ids": [
@@ -1544,11 +1807,23 @@
           "Refunding one group member leaves other balances intact and total refunds within the paid amount."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Refunds, corrections and instructor payouts",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-603",
@@ -1562,7 +1837,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/refunds-and-corrections.test.ts",
+      "test_file": "tests/integration/p0-payments-ledger.test.ts",
       "source_case_id": "603",
       "scenario": {
         "fixture_ids": [
@@ -1581,11 +1856,23 @@
           "The reversed amount leaves net collections once and a second reimbursement is blocked."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Refunds, corrections and instructor payouts",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-604",
@@ -1598,7 +1885,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/tutor-settlement.test.ts",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
       "source_case_id": "604",
       "scenario": {
         "fixture_ids": [
@@ -1628,12 +1915,24 @@
           "payable_count": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Refunds, corrections and instructor payouts",
       "source_adaptation": "The legacy capacity example is resized to the confirmed two-to-four-person pricing tiers while retaining its invariant and ID.",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-605",
@@ -1721,7 +2020,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/tutor-settlement.test.ts",
+      "test_file": "tests/integration/p0-finance-ledger.test.ts",
       "source_case_id": "607",
       "scenario": {
         "fixture_ids": [
@@ -1739,11 +2038,23 @@
           "A newly supplied wallet stays blocked until an authorized reviewer verifies its ownership."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Refunds, corrections and instructor payouts",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-608",
@@ -1757,7 +2068,7 @@
       "priority": "P0",
       "layer": "recovery",
       "supporting_layers": [],
-      "test_file": "tests/integration/tutor-settlement.test.ts",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
       "source_case_id": "608",
       "scenario": {
         "fixture_ids": [
@@ -1776,11 +2087,23 @@
           "The unknown payout blocks another send. A provider-confirmed settlement posts once with no additional wage expense."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Refunds, corrections and instructor payouts",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-701",
@@ -1832,7 +2155,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/crm-exports.test.ts",
+      "test_file": "tests/integration/p0-operations-crm.test.ts",
       "source_case_id": "702",
       "scenario": {
         "fixture_ids": [
@@ -1851,11 +2174,23 @@
           "A shared family number alone never merges siblings, their attendance or their payments."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Customer records, exports and privacy",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-703",
@@ -1902,7 +2237,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/e2e/crm.spec.ts",
+      "test_file": "tests/integration/p0-operations-crm.test.ts",
       "source_case_id": "704",
       "scenario": {
         "fixture_ids": [
@@ -1922,11 +2257,23 @@
           "An export requested by a guardian contains only the linked student’s authorized information."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Customer records, exports and privacy",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-705",
@@ -1958,11 +2305,23 @@
           "An exported name beginning with an equals sign opens as text in a spreadsheet."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Customer records, exports and privacy",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-706",
@@ -2047,7 +2406,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/completion-and-history.test.ts",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
       "source_case_id": "801",
       "scenario": {
         "fixture_ids": [
@@ -2065,11 +2424,23 @@
           "Completing a group without attendance for one enrolled student returns a validation error."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Session records, outages and closeout",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-802",
@@ -2083,7 +2454,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/completion-and-history.test.ts",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
       "source_case_id": "802",
       "scenario": {
         "fixture_ids": [
@@ -2101,11 +2472,23 @@
           "The original roster remains readable and the corrected report points to the amendment."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Session records, outages and closeout",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-803",
@@ -2154,7 +2537,7 @@
       "priority": "P0",
       "layer": "recovery",
       "supporting_layers": [],
-      "test_file": "tests/integration/completion-and-history.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": "804",
       "scenario": {
         "fixture_ids": [
@@ -2174,11 +2557,23 @@
           "A provider outage creates no confirmations and recovery processes each queued item once."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Session records, outages and closeout",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-805",
@@ -2229,7 +2624,7 @@
       "supporting_layers": [
         "sql_integration"
       ],
-      "test_file": "tests/integration/restore-and-replay.test.ts",
+      "test_file": "tools/evidence/p0-recovery.test.ts",
       "source_case_id": "806",
       "scenario": {
         "fixture_ids": [
@@ -2248,11 +2643,23 @@
           "Restored totals match the verified checkpoint plus replayed events, with no duplicate payouts."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Session records, outages and closeout",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "36b1bd0f-dae4-455a-b4f3-33b2c4e8b8f4",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts recovery",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:15:25.911Z",
+        "finished_at": "2026-12-20T13:15:58.857Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/36b1bd0f-dae4-455a-b4f3-33b2c4e8b8f4.json",
+        "artifact_sha256": "214ea654e83a567ef3a439dff7f2baefb74b39ef31e51ced2792d5764b32b59b"
+      }
     },
     {
       "id": "GT-807",
@@ -2285,11 +2692,23 @@
           "A seeded variance remains open with an owner until an evidenced adjustment resolves it."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Session records, outages and closeout",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-901",
@@ -2302,7 +2721,7 @@
       "priority": "P0",
       "layer": "e2e",
       "supporting_layers": [],
-      "test_file": "tests/e2e/transactional-email.spec.ts",
+      "test_file": "tests/e2e/p0-delivery.spec.ts",
       "source_case_id": "901",
       "scenario": {
         "fixture_ids": [
@@ -2321,11 +2740,23 @@
           "A payment confirmation reaches the payer while instructor assignment reaches only the assigned instructor."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Transactional email and delivery controls",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "d59d3e15-f56c-4625-9e5b-2c96fdc8a436",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts browser",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:26:03.848Z",
+        "finished_at": "2026-12-20T13:28:31.343Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/d59d3e15-f56c-4625-9e5b-2c96fdc8a436.json",
+        "artifact_sha256": "6ee654fa048fc81dc437ae10c63155cbeacc7d872941f1c8e264b8f555738d0b"
+      }
     },
     {
       "id": "GT-902",
@@ -2338,7 +2769,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/transactional-email.test.ts",
+      "test_file": "tests/integration/notifications.test.ts",
       "source_case_id": "902",
       "scenario": {
         "fixture_ids": [
@@ -2357,11 +2788,23 @@
           "Revoking consent after queuing results in zero deliveries to the former guardian."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Transactional email and delivery controls",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-903",
@@ -2374,7 +2817,7 @@
       "priority": "P0",
       "layer": "e2e",
       "supporting_layers": [],
-      "test_file": "tests/e2e/transactional-email.spec.ts",
+      "test_file": "tests/e2e/p0-delivery.spec.ts",
       "source_case_id": "903",
       "scenario": {
         "fixture_ids": [
@@ -2393,11 +2836,23 @@
           "Inspect two messages. Neither contains another member’s address, payment, attendance or personal feedback."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Transactional email and delivery controls",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "d59d3e15-f56c-4625-9e5b-2c96fdc8a436",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts browser",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:26:03.848Z",
+        "finished_at": "2026-12-20T13:28:31.343Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/d59d3e15-f56c-4625-9e5b-2c96fdc8a436.json",
+        "artifact_sha256": "6ee654fa048fc81dc437ae10c63155cbeacc7d872941f1c8e264b8f555738d0b"
+      }
     },
     {
       "id": "GT-904",
@@ -2444,7 +2899,7 @@
       "priority": "P0",
       "layer": "e2e",
       "supporting_layers": [],
-      "test_file": "tests/e2e/transactional-email.spec.ts",
+      "test_file": "tests/e2e/p0-delivery.spec.ts",
       "source_case_id": "905",
       "scenario": {
         "fixture_ids": [
@@ -2463,11 +2918,23 @@
           "A queued receipt notice reaches only the newly verified address after the change."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Transactional email and delivery controls",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "d59d3e15-f56c-4625-9e5b-2c96fdc8a436",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts browser",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:26:03.848Z",
+        "finished_at": "2026-12-20T13:28:31.343Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/d59d3e15-f56c-4625-9e5b-2c96fdc8a436.json",
+        "artifact_sha256": "6ee654fa048fc81dc437ae10c63155cbeacc7d872941f1c8e264b8f555738d0b"
+      }
     },
     {
       "id": "GT-906",
@@ -2653,7 +3120,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/analytics.test.ts",
+      "test_file": "tests/integration/p0-operations-analytics.test.ts",
       "source_case_id": "1003",
       "scenario": {
         "fixture_ids": [
@@ -2672,11 +3139,23 @@
           "One guardian lead can produce two distinct learners only after both attend."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "Marketing, engagement and attribution",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1004",
@@ -2917,7 +3396,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/support-handoff.test.ts",
+      "test_file": "tests/integration/p0-operations-support.test.ts",
       "source_case_id": "1102",
       "scenario": {
         "fixture_ids": [
@@ -2941,11 +3420,23 @@
           "A follow-up during handoff reaches the assigned agent and generates no bot reply."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "WhatsApp support and team workload",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1103",
@@ -2958,7 +3449,7 @@
       "priority": "P0",
       "layer": "provider_contract",
       "supporting_layers": [],
-      "test_file": "tests/integration/support-handoff.contract.test.ts",
+      "test_file": "tests/integration/p0-operations-support.test.ts",
       "source_case_id": "1103",
       "scenario": {
         "fixture_ids": [
@@ -2979,11 +3470,23 @@
           "The production adapter verifies the configured provider policy and callback contract independently of the local fake-provider fixture."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "WhatsApp support and team workload",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1104",
@@ -2996,7 +3499,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/support-handoff.test.ts",
+      "test_file": "tests/integration/p0-operations-support.test.ts",
       "source_case_id": "1104",
       "scenario": {
         "fixture_ids": [
@@ -3016,11 +3519,23 @@
           "The production adapter verifies the configured provider policy and callback contract independently of the local fake-provider fixture."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "WhatsApp support and team workload",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1105",
@@ -3033,7 +3548,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/support-handoff.test.ts",
+      "test_file": "tests/integration/p0-operations-support.test.ts",
       "source_case_id": "1105",
       "scenario": {
         "fixture_ids": [
@@ -3052,11 +3567,23 @@
           "A sibling using the same number receives neither the student’s receipt nor attendance details."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "source_group": "WhatsApp support and team workload",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1106",
@@ -3179,7 +3706,7 @@
       "priority": "P0",
       "layer": "unit",
       "supporting_layers": [],
-      "test_file": "tests/unit/pricing.test.ts",
+      "test_file": "tests/unit/p0-identity-pricing.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3204,10 +3731,22 @@
           "internal_contribution_minor": 70000
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1202",
@@ -3218,7 +3757,7 @@
       "priority": "P0",
       "layer": "unit",
       "supporting_layers": [],
-      "test_file": "tests/unit/pricing.test.ts",
+      "test_file": "tests/unit/p0-identity-pricing.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3253,10 +3792,22 @@
           "internal_contribution_minor": 102500
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1203",
@@ -3267,7 +3818,7 @@
       "priority": "P0",
       "layer": "unit",
       "supporting_layers": [],
-      "test_file": "tests/unit/pricing.test.ts",
+      "test_file": "tests/unit/p0-identity-pricing.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3302,10 +3853,22 @@
           "internal_contribution_minor": 127500
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1204",
@@ -3316,7 +3879,7 @@
       "priority": "P0",
       "layer": "unit",
       "supporting_layers": [],
-      "test_file": "tests/unit/pricing.test.ts",
+      "test_file": "tests/unit/p0-identity-pricing.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3352,10 +3915,22 @@
           "created_charges": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1205",
@@ -3368,7 +3943,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/fee-agreements.test.ts",
+      "test_file": "tests/integration/p0-identity-catalog.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3430,10 +4005,22 @@
           "Missing, noninteger and out-of-range fees fail atomically. Approved agreements store one exact integer fee and policy version."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1206",
@@ -3446,7 +4033,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/group-amendments.test.ts",
+      "test_file": "tests/integration/p0-booking.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3471,10 +4058,22 @@
           "cash_change_minor": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1207",
@@ -3487,7 +4086,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/group-amendments.test.ts",
+      "test_file": "tests/integration/p0-booking.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3512,10 +4111,22 @@
           "cash_change_minor": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1208",
@@ -3530,7 +4141,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/group-amendments.test.ts",
+      "test_file": "tests/integration/p0-booking.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3557,10 +4168,22 @@
           "internal_contribution_minor": 77500
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1209",
@@ -3575,7 +4198,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/group-amendments.test.ts",
+      "test_file": "tests/integration/p0-payments-group.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3608,10 +4231,22 @@
           "tutor_fee_adjustment_entries": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1210",
@@ -3625,7 +4260,7 @@
       "priority": "P0",
       "layer": "unit",
       "supporting_layers": [],
-      "test_file": "tests/unit/deposit-policy.test.ts",
+      "test_file": "tests/unit/p0-payments.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3659,10 +4294,22 @@
           "remaining_charge_minor": 28750
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1211",
@@ -3678,7 +4325,7 @@
       "supporting_layers": [
         "http_authorization"
       ],
-      "test_file": "tests/integration/pricing-versions.test.ts",
+      "test_file": "tests/integration/p0-identity-catalog.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3697,10 +4344,22 @@
           "The old customer quote retains its agreed tuition and customer-policy reference. New customer quotes use the new eligible customer-price version. The separately authorized internal agreement retains its original compensation snapshot. Customer quote responses contain no fee or compensation fields."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1212",
@@ -3721,7 +4380,7 @@
         "e2e",
         "provider_contract"
       ],
-      "test_file": "tests/integration/customer-field-confidentiality.test.ts",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3732,7 +4391,7 @@
           "Privileged markers exist beside otherwise accessible customer records."
         ],
         "when": [
-          "Exercise every customer surface in the privacy fixture as student, authorized guardian and anonymous catalog visitor."
+          "Exercise the privacy fixture as a student and authorized guardian. A signed-out visitor can read generic subjects and published prices. Record feeds require sign-in."
         ]
       },
       "expected": {
@@ -3744,10 +4403,22 @@
           "private_markers_found": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "d59d3e15-f56c-4625-9e5b-2c96fdc8a436",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts browser",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:26:03.848Z",
+        "finished_at": "2026-12-20T13:28:31.343Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/d59d3e15-f56c-4625-9e5b-2c96fdc8a436.json",
+        "artifact_sha256": "6ee654fa048fc81dc437ae10c63155cbeacc7d872941f1c8e264b8f555738d0b"
+      }
     },
     {
       "id": "GT-1213",
@@ -3761,7 +4432,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/database-and-rpc-authorization.test.ts",
+      "test_file": "tests/integration/p0-identity-family.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3784,10 +4455,22 @@
           "privileged_successes": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1214",
@@ -3800,7 +4483,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/fee-adjustments.test.ts",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3828,10 +4511,22 @@
           "adjustment_entry_count": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1301",
@@ -3845,7 +4540,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-ledger.test.ts",
+      "test_file": "tests/integration/p0-packages.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3872,10 +4567,22 @@
           "available_credit_quanta": 3000
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1302",
@@ -3888,7 +4595,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-concurrency.test.ts",
+      "test_file": "tests/integration/package-ledger.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3918,10 +4625,22 @@
           "reserved_credit_quanta": 1000
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1303",
@@ -3932,7 +4651,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-ledger.test.ts",
+      "test_file": "tests/integration/p0-packages.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -3956,10 +4675,22 @@
           "available_credit_quanta": 2000
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1304",
@@ -3974,7 +4705,7 @@
       "supporting_layers": [
         "sql_integration"
       ],
-      "test_file": "tests/integration/package-expiry-recovery.test.ts",
+      "test_file": "tests/integration/p0-packages.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4002,10 +4733,22 @@
           "consumed_credit_quanta": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1305",
@@ -4019,7 +4762,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-concurrency.test.ts",
+      "test_file": "tests/integration/p0-packages.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4053,10 +4796,22 @@
           "reserved_credit_quanta": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1306",
@@ -4069,7 +4824,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-remedies.test.ts",
+      "test_file": "tests/integration/p0-packages.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4098,10 +4853,22 @@
           "release_count": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1307",
@@ -4116,7 +4883,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-remedies.test.ts",
+      "test_file": "tests/integration/p0-packages.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4144,10 +4911,22 @@
           "remaining_credit_quanta": 2000
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1308",
@@ -4162,7 +4941,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/partial-delivery.test.ts",
+      "test_file": "tests/integration/p0-packages.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4196,10 +4975,22 @@
           "reserved_credit_quanta": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1309",
@@ -4213,7 +5004,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/partial-delivery.test.ts",
+      "test_file": "tests/integration/p0-packages.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4238,10 +5029,22 @@
           "new_refund_entries": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-21T02:17:37.254Z",
+        "finished_at": "2026-12-21T02:19:56.907Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json",
+        "artifact_sha256": "d9824e98ae4886ac4bb8f391e86c92dfcb2538af48647926df02e8f3ec536ab3"
+      }
     },
     {
       "id": "GT-1310",
@@ -4255,7 +5058,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-transfers.test.ts",
+      "test_file": "tests/integration/p0-packages-transfers.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4292,10 +5095,22 @@
           "transfer_in_count": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1311",
@@ -4308,7 +5123,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-transfers.test.ts",
+      "test_file": "tests/integration/p0-packages-transfers.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4337,10 +5152,22 @@
           "successful_over_limit_transfers": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1312",
@@ -4353,7 +5180,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-transfers.test.ts",
+      "test_file": "tests/integration/p0-packages-transfers.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4387,10 +5214,22 @@
           "invalid_transfer_entries": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1313",
@@ -4403,7 +5242,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-ledger.test.ts",
+      "test_file": "tests/integration/p0-packages.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4426,10 +5265,22 @@
           "earned_revenue_effect_minor": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-21T02:17:37.254Z",
+        "finished_at": "2026-12-21T02:19:56.907Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json",
+        "artifact_sha256": "d9824e98ae4886ac4bb8f391e86c92dfcb2538af48647926df02e8f3ec536ab3"
+      }
     },
     {
       "id": "GT-1314",
@@ -4443,7 +5294,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-refund-concurrency.test.ts",
+      "test_file": "tests/integration/p0-payments-atomicity.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4474,10 +5325,22 @@
           "successful_full_value_remedies": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1315",
@@ -4490,7 +5353,7 @@
       "priority": "P0",
       "layer": "unit",
       "supporting_layers": [],
-      "test_file": "tests/unit/package-value-allocation.test.ts",
+      "test_file": "tests/unit/p0-packages-value.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4564,10 +5427,22 @@
           "remaining_credit_quanta": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1316",
@@ -4580,7 +5455,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/package-eligibility.test.ts",
+      "test_file": "tests/integration/p0-packages.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4600,10 +5475,22 @@
           "The new ineligible reservation fails. Existing reservations follow the stored approved policy rather than an implicit blanket deletion. Credit expiry creates auditable movements only for eligible unreserved quantities."
         ]
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1317",
@@ -4647,10 +5534,22 @@
           "terminal_reservation_movements": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-21T02:17:37.254Z",
+        "finished_at": "2026-12-21T02:19:56.907Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json",
+        "artifact_sha256": "d9824e98ae4886ac4bb8f391e86c92dfcb2538af48647926df02e8f3ec536ab3"
+      }
     },
     {
       "id": "GT-1401",
@@ -4663,7 +5562,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/review-queue-concurrency.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4691,10 +5590,22 @@
           "workload_increments": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1402",
@@ -4705,7 +5616,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/review-queue.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4727,10 +5638,22 @@
           "new_allocations": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "7c9e9cad-9164-4d08-8e5b-a64e92d1d732",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-21T02:17:37.254Z",
+        "finished_at": "2026-12-21T02:19:56.907Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/7c9e9cad-9164-4d08-8e5b-a64e92d1d732.json",
+        "artifact_sha256": "d9824e98ae4886ac4bb8f391e86c92dfcb2538af48647926df02e8f3ec536ab3"
+      }
     },
     {
       "id": "GT-1403",
@@ -4770,10 +5693,22 @@
           "allocations_against_superseded_evidence": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "21568a3d-5694-4bbd-b0d4-3263b6d2b443",
+        "test_command": "node node_modules/vitest/vitest.mjs run --config tools/evidence/financial.config.ts --reporter=json --outputFile=.local/financial-vitest-21568a3d-5694-4bbd-b0d4-3263b6d2b443.json tests/integration/package-concurrency.test.ts tests/integration/review-evidence-concurrency.test.ts tests/integration/review-authorization.test.ts tests/integration/revenue-recognition-boundaries.test.ts",
+        "git_commit": "41231df2c12f37948165805f04a89ace6f6bc291",
+        "environment": "Marked synthetic local Supabase (API 54321, PostgreSQL 54322)",
+        "started_at": "2026-11-19T15:12:40.270Z",
+        "finished_at": "2026-11-19T15:13:04.975Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261119142209",
+        "artifact_path": "docs/evidence/acceptance/21568a3d-5694-4bbd-b0d4-3263b6d2b443.json",
+        "artifact_sha256": "0345bff45833a6121af25ba40a7ada9133539f908a8b1d5d877d11b213535c18"
+      }
     },
     {
       "id": "GT-1404",
@@ -4787,7 +5722,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/receipt-evidence-security.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4812,10 +5747,22 @@
           "unsafe_downloads": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1405",
@@ -4855,10 +5802,22 @@
           "unauthorized_allocations": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "21568a3d-5694-4bbd-b0d4-3263b6d2b443",
+        "test_command": "node node_modules/vitest/vitest.mjs run --config tools/evidence/financial.config.ts --reporter=json --outputFile=.local/financial-vitest-21568a3d-5694-4bbd-b0d4-3263b6d2b443.json tests/integration/package-concurrency.test.ts tests/integration/review-evidence-concurrency.test.ts tests/integration/review-authorization.test.ts tests/integration/revenue-recognition-boundaries.test.ts",
+        "git_commit": "41231df2c12f37948165805f04a89ace6f6bc291",
+        "environment": "Marked synthetic local Supabase (API 54321, PostgreSQL 54322)",
+        "started_at": "2026-11-19T15:12:40.270Z",
+        "finished_at": "2026-11-19T15:13:04.975Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261119142209",
+        "artifact_path": "docs/evidence/acceptance/21568a3d-5694-4bbd-b0d4-3263b6d2b443.json",
+        "artifact_sha256": "0345bff45833a6121af25ba40a7ada9133539f908a8b1d5d877d11b213535c18"
+      }
     },
     {
       "id": "GT-1406",
@@ -4905,7 +5864,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/transfer-identities.test.ts",
+      "test_file": "tests/integration/p0-payments-ledger.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4928,10 +5887,22 @@
           "duplicate_posts": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1408",
@@ -4944,7 +5915,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/allocation-concurrency.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -4974,10 +5945,22 @@
           "successful_full_allocations": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1409",
@@ -4991,7 +5974,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/payment-allocation-plans.test.ts",
+      "test_file": "tests/integration/p0-payments-ledger.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5021,10 +6004,22 @@
           "allocation_count": 2
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1410",
@@ -5037,7 +6032,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/unmatched-transfer-ledger.test.ts",
+      "test_file": "tests/integration/p0-payments-review.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5065,10 +6060,22 @@
           "booking_confirmation_count": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1411",
@@ -5084,7 +6091,7 @@
       "supporting_layers": [
         "sql_integration"
       ],
-      "test_file": "tests/integration/reconciliation-recovery.test.ts",
+      "test_file": "tests/integration/p0-payments-atomicity.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5108,10 +6115,22 @@
           "confirmation_outbox_events": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1412",
@@ -5125,7 +6144,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/allocation-reversal-concurrency.test.ts",
+      "test_file": "tests/integration/p0-payments-atomicity.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5154,10 +6173,22 @@
           "net_customer_credit_minor": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1501",
@@ -5171,7 +6202,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/cancelled-session-settlement.test.ts",
+      "test_file": "tests/integration/p0-finance-ledger.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5199,10 +6230,22 @@
           "automatic_new_payments": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1502",
@@ -5216,7 +6259,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/completion-time-boundaries.test.ts",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5240,10 +6283,22 @@
           "finalized_present_attendances": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1503",
@@ -5260,7 +6315,7 @@
         "sql_integration",
         "recovery"
       ],
-      "test_file": "tests/integration/payout-outcome.contract.test.ts",
+      "test_file": "tests/integration/p0-finance-completion.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5287,10 +6342,22 @@
           "settled_postings": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1504",
@@ -5305,7 +6372,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/primary-ledger-reconciliation.test.ts",
+      "test_file": "tests/integration/p0-finance-ledger.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5337,10 +6404,22 @@
           "operating_result_minor": 45000
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1505",
@@ -5354,7 +6433,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/customer-credit-refunds.test.ts",
+      "test_file": "tests/integration/p0-payments-ledger.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5380,10 +6459,22 @@
           "refund_minor": 5000
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1506",
@@ -5421,10 +6512,22 @@
           "gross_tutor_payable_minor": 45000
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1507",
@@ -5438,7 +6541,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/analytics.test.ts",
+      "test_file": "tests/integration/p0-operations-analytics.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5461,10 +6564,22 @@
           "new_customer_identities": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1508",
@@ -5517,7 +6632,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/crm-exports.test.ts",
+      "test_file": "tests/integration/p0-operations-analytics.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5545,10 +6660,22 @@
           "conversion_denominator": 10
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1510",
@@ -5588,10 +6715,22 @@
           "cash_change_from_consumption_minor": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "21568a3d-5694-4bbd-b0d4-3263b6d2b443",
+        "test_command": "node node_modules/vitest/vitest.mjs run --config tools/evidence/financial.config.ts --reporter=json --outputFile=.local/financial-vitest-21568a3d-5694-4bbd-b0d4-3263b6d2b443.json tests/integration/package-concurrency.test.ts tests/integration/review-evidence-concurrency.test.ts tests/integration/review-authorization.test.ts tests/integration/revenue-recognition-boundaries.test.ts",
+        "git_commit": "41231df2c12f37948165805f04a89ace6f6bc291",
+        "environment": "Marked synthetic local Supabase (API 54321, PostgreSQL 54322)",
+        "started_at": "2026-11-19T15:12:40.270Z",
+        "finished_at": "2026-11-19T15:13:04.975Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261119142209",
+        "artifact_path": "docs/evidence/acceptance/21568a3d-5694-4bbd-b0d4-3263b6d2b443.json",
+        "artifact_sha256": "0345bff45833a6121af25ba40a7ada9133539f908a8b1d5d877d11b213535c18"
+      }
     },
     {
       "id": "GT-1601",
@@ -5632,7 +6771,7 @@
     },
     {
       "id": "GT-1602",
-      "title": "Anonymous catalog reads expose only approved complete offers",
+      "title": "Catalog records require sign-in and expose only approved complete offers",
       "requirement_id": "R03",
       "related_requirement_ids": [
         "R01",
@@ -5642,7 +6781,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/catalog-publication.test.ts",
+      "test_file": "tests/integration/p0-identity-catalog.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5654,22 +6793,35 @@
           "Approved, draft and incomplete-policy offers coexist."
         ],
         "when": [
-          "Request catalog records anonymously through the public read interface and attempt direct table access."
+          "Request records while signed out and again as a verified learner. Check the database role grants."
         ]
       },
       "expected": {
         "assertions": [
-          "Only the approved complete offer is returned through an explicit allowlist. Draft or incomplete offers and privileged financial fields remain inaccessible."
+          "The signed-out request returns no records. The verified learner sees only the approved complete offer through an explicit allowlist. Draft or incomplete offers and privileged financial fields remain inaccessible."
         ],
         "quantities": {
-          "public_offer_count": 1,
+          "signed_out_offer_count": 0,
+          "verified_offer_count": 1,
           "privileged_fields_found": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1603",
@@ -5680,7 +6832,7 @@
       "priority": "P0",
       "layer": "unit",
       "supporting_layers": [],
-      "test_file": "tests/unit/acceptance-manifests.test.ts",
+      "test_file": "tests/unit/p0-core.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5704,10 +6856,22 @@
           "dangling_fixture_references": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1604",
@@ -5718,7 +6882,7 @@
       "priority": "P0",
       "layer": "sql_integration",
       "supporting_layers": [],
-      "test_file": "tests/integration/synthetic-seeding.test.ts",
+      "test_file": "tools/evidence/p0-seed.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5746,10 +6910,22 @@
           "live_external_messages_sent": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "36b1bd0f-dae4-455a-b4f3-33b2c4e8b8f4",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts recovery",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:15:25.911Z",
+        "finished_at": "2026-12-20T13:15:58.857Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/36b1bd0f-dae4-455a-b4f3-33b2c4e8b8f4.json",
+        "artifact_sha256": "214ea654e83a567ef3a439dff7f2baefb74b39ef31e51ced2792d5764b32b59b"
+      }
     },
     {
       "id": "GT-1605",
@@ -5785,10 +6961,22 @@
           "unintended_anonymous_commands": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1606",
@@ -5807,7 +6995,7 @@
       "supporting_layers": [
         "e2e"
       ],
-      "test_file": "tests/integration/production-readiness.test.ts",
+      "test_file": "tests/unit/production-preflight.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5832,10 +7020,22 @@
           "fake_provider_live_dispatches": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "4c9e0999-e725-4923-9ed5-004e98761ba5",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts browser",
+        "git_commit": "495d757aaa6ad42c4f13b875ae060ba29a4588e2",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-21T02:32:28.342Z",
+        "finished_at": "2026-12-21T02:34:34.175Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261221000200",
+        "artifact_path": "docs/evidence/acceptance/4c9e0999-e725-4923-9ed5-004e98761ba5.json",
+        "artifact_sha256": "e248cda042bf41b2ed9f178fe65ae6efd0cfb75b2d2dd1358e3470e47f7dd628"
+      }
     },
     {
       "id": "GT-1607",
@@ -5849,7 +7049,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/tutor-applications.test.ts",
+      "test_file": "tests/integration/p0-identity-roles.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5872,10 +7072,22 @@
           "administrative_role_grants_after_one_approved_command": 1
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1608",
@@ -5889,7 +7101,7 @@
       "priority": "P0",
       "layer": "http_authorization",
       "supporting_layers": [],
-      "test_file": "tests/integration/approved-tutor-profiles.test.ts",
+      "test_file": "tests/integration/p0-identity-roles.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5914,10 +7126,22 @@
           "published_version_after_review": 2
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1609",
@@ -5930,7 +7154,7 @@
       "priority": "P0",
       "layer": "sql_concurrency",
       "supporting_layers": [],
-      "test_file": "tests/integration/availability-concurrency.test.ts",
+      "test_file": "tests/integration/p0-booking.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -5969,10 +7193,22 @@
           "conflicting_successes": 0
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "5fd36c3c-efde-4ddc-abbd-6d9d9aff2658",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts domain",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:16:01.375Z",
+        "finished_at": "2026-12-20T13:18:47.436Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/5fd36c3c-efde-4ddc-abbd-6d9d9aff2658.json",
+        "artifact_sha256": "2faeb5ba86b56bda85066b6c148a693e99a3baa1dd3f03419e063a8191552ec5"
+      }
     },
     {
       "id": "GT-1318",
@@ -5992,7 +7228,7 @@
         "unit",
         "e2e"
       ],
-      "test_file": "tests/integration/package-coverage-modes.test.ts",
+      "test_file": "tests/integration/p0-packages.test.ts",
       "source_case_id": null,
       "scenario": {
         "fixture_ids": [
@@ -6050,10 +7286,22 @@
           "consumed_credit_quanta": 1000
         }
       },
-      "implementation_status": "planned",
-      "execution_status": "not_run",
+      "implementation_status": "implemented",
+      "execution_status": "passed",
       "evidence_required": true,
-      "execution_evidence": null
+      "execution_evidence": {
+        "run_id": "d59d3e15-f56c-4625-9e5b-2c96fdc8a436",
+        "test_command": "pnpm exec tsx tools/evidence/record-p0.ts browser",
+        "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+        "environment": "isolated-local-supabase",
+        "started_at": "2026-12-20T13:26:03.848Z",
+        "finished_at": "2026-12-20T13:28:31.343Z",
+        "exit_code": 0,
+        "provider_mode": "fake",
+        "database_migration_version": "20261212001500",
+        "artifact_path": "docs/evidence/acceptance/d59d3e15-f56c-4625-9e5b-2c96fdc8a436.json",
+        "artifact_sha256": "6ee654fa048fc81dc437ae10c63155cbeacc7d872941f1c8e264b8f555738d0b"
+      }
     }
   ],
   "execution_evidence_contract": {

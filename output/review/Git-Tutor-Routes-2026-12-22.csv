@@ -1,0 +1,102 @@
+pattern,type,entry,built,signed_out_destination,signed_in_destination,checked_by,limits
+/,page,src/app/page.tsx,yes,/,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin,page,src/app/admin/page.tsx,yes,/login,/admin,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/access,page,src/app/admin/access/page.tsx,yes,/login,/admin/access,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/campaigns,page,src/app/admin/campaigns/page.tsx,yes,/login,/admin/finance#marketing-budget,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/catalog,page,src/app/admin/catalog/page.tsx,yes,/login,/admin/catalog,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/customers,page,src/app/admin/customers/page.tsx,yes,/login,/admin/customers,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/exports,page,src/app/admin/exports/page.tsx,yes,/login,/admin/exports,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/finance,page,src/app/admin/finance/page.tsx,yes,/login,/admin/finance,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/integrations,page,src/app/admin/integrations/page.tsx,yes,/login,/admin/integrations,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/notifications,page,src/app/admin/notifications/page.tsx,yes,/login,/admin/notifications,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/notifications-operations,page,src/app/admin/notifications-operations/page.tsx,yes,/login,/admin/notifications-operations,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/packages,page,src/app/admin/packages/page.tsx,yes,/login,/admin/packages,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/pay,page,src/app/admin/pay/page.tsx,yes,/login,/admin/pay,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/payments,page,src/app/admin/payments/page.tsx,yes,/login,/admin/payments,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/payments/imports/[id],page,src/app/admin/payments/imports/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/payments/reconciliation,page,src/app/admin/payments/reconciliation/page.tsx,yes,/login,/admin/payments/reconciliation,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/payments/reviews,page,src/app/admin/payments/reviews/page.tsx,yes,/login,/admin/payments/reviews,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/payments/reviews/[id],page,src/app/admin/payments/reviews/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/payments/transfers/[id],page,src/app/admin/payments/transfers/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/refunds,page,src/app/admin/refunds/page.tsx,yes,/login,/admin/refunds,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/refunds/[id],page,src/app/admin/refunds/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/requests,page,src/app/admin/requests/page.tsx,yes,/login,/admin/requests,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/schedule,page,src/app/admin/schedule/page.tsx,yes,/login,/admin/schedule,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/sessions,page,src/app/admin/sessions/page.tsx,yes,/login,/admin/sessions,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/students,page,src/app/admin/students/page.tsx,yes,/login,/admin/students,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/support,page,src/app/admin/support/page.tsx,yes,/login,/admin/support,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/teaching,page,src/app/admin/teaching/page.tsx,yes,/login,/admin/teaching,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/team,page,src/app/admin/team/page.tsx,yes,/login,/admin/team,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/admin/workflow,page,src/app/admin/workflow/page.tsx,yes,/login,/admin/workflow,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/api/auth/[action],handler,src/app/api/auth/[action]/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/cron/request-drive,handler,src/app/api/cron/request-drive/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/cron/worker,handler,src/app/api/cron/worker/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/drive/connect,handler,src/app/api/drive/connect/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/drive/google/callback,handler,src/app/api/drive/google/callback/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/[...path],handler,src/app/api/v1/[...path]/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/analytics/[...path],handler,src/app/api/v1/analytics/[...path]/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/crm/[[...path]],handler,src/app/api/v1/crm/[[...path]]/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/exports/[[...path]],handler,src/app/api/v1/exports/[[...path]]/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/files/[id]/content,handler,src/app/api/v1/files/[id]/content/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/files/[id]/drive,handler,src/app/api/v1/files/[id]/drive/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/learning-records/[occurrenceId],handler,src/app/api/v1/learning-records/[occurrenceId]/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/me,handler,src/app/api/v1/me/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/notifications/[[...path]],handler,src/app/api/v1/notifications/[[...path]]/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/requests/[[...path]],handler,src/app/api/v1/requests/[[...path]]/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/support/[[...path]],handler,src/app/api/v1/support/[[...path]]/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/workflow-import,handler,src/app/api/v1/workflow-import/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/v1/workflow-operations,handler,src/app/api/v1/workflow-operations/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/webhooks/email,handler,src/app/api/webhooks/email/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/webhooks/resend,handler,src/app/api/webhooks/resend/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/api/webhooks/whatsapp,handler,src/app/api/webhooks/whatsapp/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/apply-to-teach,page,src/app/apply-to-teach/page.tsx,yes,/apply-to-teach,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/auth/activate-tutor,page,src/app/auth/activate-tutor/page.tsx,yes,/auth/activate-tutor,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/auth/callback,handler,src/app/auth/callback/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/auth/recover,page,src/app/auth/recover/page.tsx,yes,/auth/recover,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/auth/session-ended,page,src/app/auth/session-ended/page.tsx,yes,/auth/session-ended,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/auth/set-password,page,src/app/auth/set-password/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/auth/verify,page,src/app/auth/verify/page.tsx,yes,/auth/verify,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/healthz,handler,src/app/healthz/route.ts,yes,not in page sweep,not in fixed portal sweep,Next.js build manifest,Compiled route pattern only; not every method or subpath tested
+/learn,page,src/app/learn/page.tsx,yes,/login,/learn,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/bookings,page,src/app/learn/bookings/page.tsx,yes,/login,/learn/bookings,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/bookings/[id],page,src/app/learn/bookings/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/exports,page,src/app/learn/exports/page.tsx,yes,/login,/learn/exports,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/files,page,src/app/learn/files/page.tsx,yes,/login,/learn/files,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/grades,page,src/app/learn/grades/page.tsx,yes,/login,/learn/grades,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/notifications,page,src/app/learn/notifications/page.tsx,yes,/login,/learn/notifications,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/packages,page,src/app/learn/packages/page.tsx,yes,/login,/learn/packages,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/packages/[id],page,src/app/learn/packages/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/payments,page,src/app/learn/payments/page.tsx,yes,/login,/learn/payments,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/payments/[id],page,src/app/learn/payments/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/payments/charges/[id],page,src/app/learn/payments/charges/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/payments/enrollment-transfer-consents/[id],page,src/app/learn/payments/enrollment-transfer-consents/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/payments/plans/[id],page,src/app/learn/payments/plans/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/payments/transfers/[id],page,src/app/learn/payments/transfers/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/refunds,page,src/app/learn/refunds/page.tsx,yes,/login,/learn/refunds,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/refunds/[id],page,src/app/learn/refunds/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/requests,page,src/app/learn/requests/page.tsx,yes,/login,/learn/requests,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/learn/support,page,src/app/learn/support/page.tsx,yes,/login,/learn/support,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/login,page,src/app/login/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/offers,page,src/app/offers/page.tsx,yes,/offers,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/offers/[id],page,src/app/offers/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/service,page,src/app/service/page.tsx,yes,/login,/service,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/service/customers,page,src/app/service/customers/page.tsx,yes,/login,/service/customers,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/service/notifications,page,src/app/service/notifications/page.tsx,yes,/login,/service/notifications,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/service/payments,page,src/app/service/payments/page.tsx,yes,/login,/service/payments,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/service/payments/[id],page,src/app/service/payments/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/service/payments/imports/[id],page,src/app/service/payments/imports/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/service/payments/incoming,page,src/app/service/payments/incoming/page.tsx,yes,/login,/service/payments/incoming,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/service/payments/transfers/[id],page,src/app/service/payments/transfers/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/service/requests,page,src/app/service/requests/page.tsx,yes,/login,/service/requests,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/service/support,page,src/app/service/support/page.tsx,yes,/login,/service/support,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/signup,page,src/app/signup/page.tsx,yes,/signup,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/subjects,page,src/app/subjects/page.tsx,yes,/subjects,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/support,page,src/app/support/page.tsx,yes,/support,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/tutor,page,src/app/tutor/page.tsx,yes,/login,/tutor,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/tutor/exports,page,src/app/tutor/exports/page.tsx,yes,/login,/tutor/exports,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/tutor/notifications,page,src/app/tutor/notifications/page.tsx,yes,/login,/tutor/notifications,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/tutor/pay,page,src/app/tutor/pay/page.tsx,yes,/login,/tutor/pay,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/tutor/quizzes,page,src/app/tutor/quizzes/page.tsx,yes,/login,/tutor/quizzes,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/tutor/schedule,page,src/app/tutor/schedule/page.tsx,yes,/login,/tutor/schedule,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/tutor/teaching,page,src/app/tutor/teaching/page.tsx,yes,/login,/tutor/teaching,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out
+/tutors/[id],page,src/app/tutors/[id]/page.tsx,yes,/login,not in fixed portal sweep,page-access.spec.ts / desktop + mobile,Navigation only; dynamic pages use a sample ID when signed out

@@ -21,13 +21,34 @@ export function customerReturnPath(value: unknown): string | undefined {
   const booking = bookingReturnPath(value);
   if (booking) return booking;
   if (typeof value !== 'string' || value.length > 500 || /\s/.test(value)) return undefined;
-  if (value === '/learn/payments' || value === '/learn/refunds') return value;
+  const catalog = /^\/(offers|tutors)\/([^/?#]+)$/.exec(value);
+  if (catalog) return z.uuid().safeParse(catalog[2]).success ? value : undefined;
+  if (/^\/learn\/requests(?:\?[^?#]*)?$/.test(value)) {
+    const params = new URLSearchParams(value.split('?')[1] || '');
+    if (new Set(params.keys()).size !== params.size || [...params.keys()].some(key => !['topic', 'request'].includes(key))) return undefined;
+    const result = new URLSearchParams();
+    if (params.has('topic')) {
+      const topic = params.get('topic')!.trim();
+      if (!topic || topic.length > 160 || /[\x00-\x1f\x7f]/.test(topic)) return undefined;
+      result.set('topic', topic);
+    }
+    if (params.has('request')) {
+      const request = z.uuid().safeParse(params.get('request'));
+      if (!request.success) return undefined;
+      result.set('request', request.data);
+    }
+    return `/learn/requests${result.size ? `?${result}` : ''}`;
+  }
+  if (['/learn/payments', '/learn/refunds', '/learn/grades', '/learn/support', '/learn/notifications', '/learn/exports'].includes(value)) return value;
+  if (value === '/learn/files') return value;
+  const files = /^\/learn\/files\?enrollment=([^&#?]+)$/.exec(value);
+  if (files) return z.uuid().safeParse(files[1]).success ? value : undefined;
   const payment = /^(\/learn\/(?:refunds|payments(?:\/(?:charges|transfers|plans|enrollment-transfer-consents))?))\/([^/?#]+)$/.exec(value);
   if (payment) return z.uuid().safeParse(payment[2]).success ? value : undefined;
-  const detail = /^\/learn\/packages\/([^/?#]+)$/.exec(value);
+  const detail = /^\/learn\/(bookings|packages)\/([^/?#]+)$/.exec(value);
   if (detail) {
-    const id = z.uuid().safeParse(detail[1]);
-    return id.success ? `/learn/packages/${id.data}` : undefined;
+    const id = z.uuid().safeParse(detail[2]);
+    return id.success ? `/learn/${detail[1]}/${id.data}` : undefined;
   }
   if (!/^\/learn\/packages(?:\?[^?#]*)?$/.test(value)) return undefined;
   const params = new URLSearchParams(value.split('?')[1] || '');

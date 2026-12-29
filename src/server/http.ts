@@ -1,6 +1,8 @@
 import { z } from "zod";
-export const loginInput = z.object({ email: z.email().max(254), password: z.string().min(1).max(256) }).strict();
-export const signupInput = loginInput.extend({ password: z.string().min(12).max(256) });
+import { tutorUsername } from '@/modules/identity/tutor-username';
+const emailLogin = z.object({ email: z.email().max(254), password: z.string().min(1).max(256) }).strict();
+export const loginInput = z.union([emailLogin, emailLogin.omit({ email: true }).extend({ username: tutorUsername })]);
+export const signupInput = emailLogin.extend({ password: z.string().min(12).max(256) });
 
 /** Supabase prefixes confirmation hashes created by SSR PKCE signup. Provider verifies the value. */
 export function isAuthTokenHash(value: string): boolean {
@@ -37,7 +39,9 @@ const errors: Record<string, [number, string]> = {
   AUTH_REQUIRED: [401, "Sign in to continue."],
   AUTH_FAILED: [401, "Check your email and password and try again."],
   SESSION_REVOKED: [401, "Your session has ended. Sign in again."],
+  PASSWORD_UPDATED_REVOCATION_UNCONFIRMED: [503, "Your password changed. Use Account security to sign out on all devices."],
   VERIFIED_ACCOUNT_REQUIRED: [401, "Verify your email before continuing."],
+  SIGNUP_CLOSED: [403, "Registration is by invitation. Use the invitation from Git Tutor to activate your account."],
   FORBIDDEN: [403, "You do not have permission for this action."],
   OWNER_REQUIRED: [403, "This action needs the current owner."],
   CONSENT_REQUIRED: [403, "Current consent is required."],
@@ -48,9 +52,11 @@ const errors: Record<string, [number, string]> = {
   VERSION_CONFLICT: [409, "This record has changed. Refresh before trying again."],
   IDEMPOTENCY_CONFLICT: [409, "This operation key was already used with different details."],
   STATE_CONFLICT: [409, "This action is no longer available for the current record."],
+  WHATSAPP_MANUAL_CONTACT_ONLY: [409, "Reply directly in WhatsApp. Website conversations can be answered here."],
   DESTINATION_UNVERIFIED: [409, "Verify the destination before continuing."],
   EVIDENCE_REQUIRED: [409, "The required verified evidence is not available."],
   CAPACITY_CONFLICT: [409, "This place is no longer available. Choose another session."],
+  DUPLICATE_ENROLLMENT: [409, "This learner already has a place in this session."],
   SCHEDULE_CONFLICT: [409, "This time conflicts with an existing commitment."],
   INSUFFICIENT_FUNDS: [409, "The verified available funds do not cover this action."],
   INSUFFICIENT_ENTITLEMENT: [409, "There is not enough available package entitlement."],
@@ -68,8 +74,6 @@ const errors: Record<string, [number, string]> = {
   SCAN_REQUIRED: [409, "This file is waiting for its safety check."],
   UPLOAD_REQUIRED: [409, "Upload the file content before continuing."],
   LEASE_LOST: [409, "This operation has changed. Refresh and try again."],
-  CALENDAR_AUTH_REQUIRED: [409, "Connect the approved calendar account again."],
-  CALENDAR_CONNECTION_REQUIRED: [409, "Connect a calendar before provisioning meetings."],
   WINDOW_CLOSED: [422, "The time window for this action has closed. Refresh to see the available actions."],
   TEMPLATE_REQUIRED: [422, "Choose an eligible approved message template."],
   RETRYABLE_CONFLICT: [503, "Another change is in progress. Retry this action shortly."],

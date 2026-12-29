@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "run_id": "36b1bd0f-dae4-455a-b4f3-33b2c4e8b8f4",
+  "git_commit": "4f029809a582ca7f7f7ca9b9f71d0e755889342a",
+  "clean_worktree": false,
+  "environment": "isolated-local-supabase",
+  "provider_mode": "fake",
+  "database_migration_version": "20261212001500",
+  "started_at": "2026-12-20T13:15:25.911Z",
+  "finished_at": "2026-12-20T13:15:58.857Z",
+  "test_command": "pnpm exec tsx tools/evidence/record-p0.ts recovery",
+  "exit_code": 0,
+  "stages": [
+    {
+      "name": "restore",
+      "exit": 0,
+      "tests": 2,
+      "report_sha256": "520aa46aca9afa08e1afc18526b7055983967fd548e9625cfc3b40eefc40d995"
+    },
+    {
+      "name": "vitest",
+      "exit": 0,
+      "tests": 45,
+      "report_sha256": "5f0db32712f97f9b6f8ab00043ff500d9a2fcf15a9daedbe49ad5aa9a434dbbd"
+    }
+  ],
+  "source_sha256": {
+    "tools/evidence/p0-recovery.test.ts": "f0b0575b1ece7f0f811516eb4a144e6282a0abf8bfb89841abe85872ae76167c",
+    "tools/evidence/p0-seed.test.ts": "35a3582d97b07b7d074dbfd72bafb8be40f21fec5477887b7292231c5c22a342",
+    "tests/integration/outbox.test.ts": "9ecf855750a08217866251ac25f041de76469d4264a803eb1f6e8170d9437708",
+    "tests/integration/catalog-privacy.test.ts": "fe4eecfbfe8ff55f3844618d7c97a0115e015ab5c1587bfe04bb42314e32ed32",
+    "tests/integration/booking-concurrency.test.ts": "eb32b005f1612fa6db869b427006cb5cec1fca1cb46483f042fab83f59cbf450",
+    "tests/integration/package-seed.test.ts": "e5b86c6fd6e79f8bf3108eaa1004a81ce22ef0e7b1bf3cb2b0937a60e7b3b2c7",
+    "tools/evidence/p0-map.json": "e53c22a9aa35fcafc6f0569fc505593a15642d5774e614f6fec94944e7206c23",
+    "tools/evidence/p0-match.ts": "bcf91885de9072f042e14164884b2a3623f0acba3f1c7c0a5e60ebf1437cba04",
+    "tools/evidence/record-p0.ts": "f12ba746362c34bbd892673414d2f5675b5cc18157a26623e1d0719271059526",
+    "tools/evidence/count-assertions.ts": "c7f3f212d4bb8ddcd6be0a33f02d552ee7b90b0db9842951d9dbd1db933ffd5c",
+    "tools/evidence/financial.config.ts": "15a68bbedf3ed325de0de0fae59d3676c3cd718a495be49e6ae3831094b0170f",
+    "tools/evidence/p0-reporter.ts": "977785d92db5f7339884afa1717d5319d7b8da9dfe5a77ea3e7fb8dc79a8af80",
+    "tools/evidence/p0-recovery.config.ts": "a1bb5f0fc9b61ad7ac15d023d83e1cb1a2be339383f05b9450bf23693b7371b4",
+    "vitest.config.ts": "0ce08a1188308d214a83084d6082d791d29c03af1933f07be01b4f36852f8d70",
+    "playwright.config.ts": "364d3a7d9d20a83fad798986f41db2e21258ede61ae4d62edd53b00b40ce93a2",
+    "pnpm-lock.yaml": "a16c89510fc546dd50740265c64ec43e0e1e9bac017b187a007e85a261d64f33",
+    "fixtures/acceptance-cases.json": "31853d5d37fe4b6adda1ef9823b7617827dfde54fc2b91d1717df356afae7d7c"
+  },
+  "test_results": [
+    {
+      "case_id": "GT-806",
+      "test_file": "tools/evidence/p0-recovery.test.ts",
+      "status": "passed",
+      "assertion_count": 14,
+      "layers": [
+        {
+          "layer": "recovery",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        },
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tools/evidence/p0-recovery.test.ts",
+          "title": "GT-806 restores the checkpoint, replays the recorded settlement and retries without another posting",
+          "status": "passed",
+          "assertions": 14
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "case_id": "GT-1604",
+      "test_file": "tools/evidence/p0-seed.test.ts",
+      "status": "passed",
+      "assertion_count": 40,
+      "layers": [
+        {
+          "layer": "sql_integration",
+          "environment": "isolated-local-supabase",
+          "provider_mode": "fake",
+          "database_migration_version": "20261212001500"
+        }
+      ],
+      "checks": [
+        {
+          "file": "tools/evidence/p0-seed.test.ts",
+          "title": "GT-1604 repeats the real seeder and replays SCN-LEDGER from a clean transaction",
+          "status": "passed",
+          "assertions": 26
+        },
+        {
+          "file": "tests/integration/booking-concurrency.test.ts",
+          "title": "GT-1604 booking seed is idempotent and never creates a confirmed fixture",
+          "status": "passed",
+          "assertions": 4
+        },
+        {
+          "file": "tests/integration/catalog-privacy.test.ts",
+          "title": "GT-1604 catalog seed preserves canonical records and publishes the four required subject areas idempotently",
+          "status": "passed",
+          "assertions": 5
+        },
+        {
+          "file": "tests/integration/outbox.test.ts",
+          "title": "GT-1604 foundation subset: synthetic seed identities are deterministic and rerunning preserves records",
+          "status": "passed",
+          "assertions": 2
+        },
+        {
+          "file": "tests/integration/package-seed.test.ts",
+          "title": "canonical schema2 seed repetition preserves immutable source identities and actual balances",
+          "status": "passed",
+          "assertions": 3
+        }
+      ],
+      "reasons": []
+    }
+  ]
+}

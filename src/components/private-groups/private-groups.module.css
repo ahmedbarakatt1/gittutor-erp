@@ -1,0 +1,19 @@
+.create { margin-block-start: 30px; padding-block-start: 24px; border-block-start: 1px solid var(--border); }
+.create > summary, .card details > summary { cursor: pointer; font-weight: 650; padding-block: 10px; min-block-size: 44px; }
+.hint { color: var(--muted); margin-block: .5rem 1rem; max-inline-size: 60ch; line-height: 1.55; }
+.members, .seats { list-style: none; padding: 0; margin-block: 12px; }
+.members li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-block: 8px; border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
+.find { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-block: 12px; }
+.find > div { flex: 1 1 16rem; }
+.list { display: grid; gap: 24px; margin-block-start: 1rem; }
+.card { min-inline-size: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: clamp(16px, 3vw, 24px); overflow-wrap: anywhere; }
+.card h2 { font-size: 1.25rem; margin-block-end: 8px; }
+.card header p { margin-block: 4px; }
+.late { color: #852024; font-weight: 700; }
+.notice { background: var(--tint); border-radius: 8px; padding: 14px; margin-block: 14px; }
+.seats > li { padding-block: 14px; border-block-start: 1px solid var(--border); }
+.seats dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 8px 16px; margin-block: 8px 0; }
+.seats dt { font-size: .82rem; color: var(--muted); }
+.seats dd { margin: 0; font-weight: 650; }
+.links { display: flex; flex-wrap: wrap; gap: 20px; margin-block-start: 16px; }
+.links a { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 650; text-underline-offset: 4px; }

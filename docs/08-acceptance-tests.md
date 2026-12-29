@@ -2,9 +2,9 @@
 
 Prepared by Hossam Nabil Elsabbagh. Revision 1, 11 November 2026.
 
-The catalogue contains **147 planned acceptance cases**, comprising the original 84 operational-risk cases and 63 focused regressions. Each case currently has `implementation_status = planned` and `execution_status = not_run`. The 33 domain scenarios supply synthetic identities, policy versions, state transitions and exact monetary expectations.
+The catalogue contains **147 planned acceptance cases**, comprising the original 84 operational-risk cases and 63 focused regressions. Cases start as `planned` / `not_run`. Consult `fixtures/acceptance-cases.json` for recorded results and the [evidence workflow](EVIDENCE-WORKFLOW.md) for the promotion rules. The 33 domain scenarios supply synthetic identities, policy versions, state transitions and exact monetary expectations.
 
-Current verification covers manifest structure, preserved IDs, requirement mappings, fixture references and independent arithmetic checks. Application execution evidence is added as Codex implements and runs each test.
+Current verification covers manifest structure, preserved IDs, requirement mappings, fixture references and independent arithmetic checks. These structural checks are independent of the application execution results.
 
 [acceptance-cases.json](../fixtures/acceptance-cases.json)
 
@@ -43,7 +43,7 @@ Original IDs remain stable as `GT-101` through `GT-1108`, with their original pr
 
 Include the case ID in each test title so CI and local runs can select it directly. A case may expand into several parameterized tests while retaining one acceptance identifier. Keep `expected` values independent from the production function under test.
 
-A future passing result should attach the test command, Git commit, environment, migration version, provider mode, timestamps, exit code and artifact path. Implement the T01 application manifest validator to enforce `execution_evidence_contract` before accepting a `passed` status. Each current case has `evidence_required = true` and `execution_evidence = null`. The handoff validator currently checks the specification structure, references and arithmetic. Preserve the prior failed run when a later fix passes.
+A passing result must attach the test command, Git commit, environment, migration version, provider mode, timestamps, exit code, run ID, artifact path and SHA-256. Use `pnpm exec tsx tools/validate-evidence.ts fixtures/acceptance-cases.json` to check the recorded results. A valid manifest can contain blocked or unexecuted cases: review each priority separately. Preserve the prior failed run when a later fix passes.
 
 ## Synthetic policy context
 
@@ -126,10 +126,10 @@ Closing cash equals receipts less disbursements. The 50000 package obligation, 5
 |---|---:|---|
 | `e2e` | 9 | Browser journeys, visible state, responsive layouts and delivered message audiences |
 | `http_authorization` | 23 | Real request identities, object scope, RPC access and field allowlists |
-| `provider_contract` | 8 | Calendar, payment, scanner and messaging adapter contracts with controlled responses |
+| `provider_contract` | 5 | Payment, scanner and messaging adapter contracts with controlled responses |
 | `recovery` | 10 | Timeouts, crash windows, replay, outbox restart and checkpoint restoration |
 | `sql_concurrency` | 25 | Independent connections racing on the same seat, credit, transfer or version |
-| `sql_integration` | 55 | Real PostgreSQL constraints, atomic journals, scoped reads and persistent state |
+| `sql_integration` | 58 | Real PostgreSQL constraints, atomic journals, scoped reads and persistent state |
 | `unit` | 17 | Exact pricing, policy boundaries, allocation arithmetic and analytics definitions |
 
 SQL concurrency tests use at least two independent PostgreSQL connections and explicit barriers. Race the actual commands and inspect committed rows and balances after both requests finish. Exercise unique constraints, locks, idempotency keys and `expected_version` checks. Test both meaningful transaction orderings for allocation versus reversal and cancellation versus consumption.
@@ -138,7 +138,7 @@ HTTP authorization tests authenticate each actual role and object relationship. 
 
 Customer confidentiality tests recursively inspect JSON, HTML, files, message bodies, exports, metadata, browser network responses and analytics payloads. The allowlist excludes tutor agreements, fee bands, costs, margins, payout destinations, internal notes and credentials. `GT-1212` covers every surface listed in its fixture, and `GT-1213` attempts bypasses through database access, RPC arguments and extra writable fields.
 
-Provider contract tests cover authentic and invalid callbacks, repeated events, timeout-after-success, stale events and unavailable credentials. Calendar revocation tests verify the configured provider's actual admission behavior. Production readiness remains blocked for a capability whose provider contract has not been verified.
+Provider contract tests cover authentic and invalid callbacks, repeated events, timeout-after-success, stale events and unavailable credentials. Session tests verify portal access is denied after withdrawal; external room admission is not controlled by the portal. Production readiness remains blocked for a capability whose provider contract has not been verified.
 
 Recovery tests inject failures before commit, after commit before acknowledgment, after provider acceptance before response, during outbox processing and during restore/replay. Reconcile money, entitlements, seats and delivery counts against the fixed checkpoint after recovery.
 
@@ -168,7 +168,7 @@ tests/integration/review-evidence-concurrency.test.ts
 tests/integration/allocation-reversal-concurrency.test.ts
 tests/integration/tutor-settlement.test.ts
 tests/integration/primary-ledger-reconciliation.test.ts
-tests/integration/calendar.contract.test.ts
+tests/integration/instructor-meet-link.test.ts
 tests/integration/payout-outcome.contract.test.ts
 tests/integration/restore-and-replay.test.ts
 tests/e2e/public-website.spec.ts

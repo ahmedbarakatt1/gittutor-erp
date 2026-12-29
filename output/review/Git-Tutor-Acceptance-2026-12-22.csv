@@ -1,0 +1,148 @@
+Case,Priority,Use case,Requirement,Team task,Primary check,Supporting checks,Historical catalogue result,Evidence commit (historical),Test source in catalogue,Required next step
+GT-101,P0,Guardian claims an unlinked student,R02,T02,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-family.test.ts,Rerun on the exact release commit
+GT-102,P0,Guardian consent expires or is revoked,R02,T02,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-family.test.ts,Rerun on the exact release commit
+GT-103,P0,Guardian books for two siblings,R02,T02,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-family.test.ts,Rerun on the exact release commit
+GT-104,P0,Guardian forwards a student invitation,R02,T02,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-family.test.ts,Rerun on the exact release commit
+GT-105,P0,Student opens another member’s link,R02,T02,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-family.test.ts,Rerun on the exact release commit
+GT-106,P0,Staff access changes mid-session,R02,T02,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-roles.test.ts,Rerun on the exact release commit
+GT-201,P0,Two students request one private slot,R04,T04,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-booking.test.ts,Rerun on the exact release commit
+GT-202,P0,Two students claim the last seat,R04,T04,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-booking.test.ts,Rerun on the exact release commit
+GT-203,P0,Same student retries a group booking,R04,T04,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-booking.test.ts,Rerun on the exact release commit
+GT-204,P0,Private and group teaching times overlap,R04,T04,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-booking.test.ts,Rerun on the exact release commit
+GT-303,P0,Two staff reschedule one meeting,R04,T04,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-booking.test.ts,Rerun on the exact release commit
+GT-401,P0,Instructor retries a saved session link,R08,T07,sql_integration,,passed,65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7,tests/integration/p0-delivery.test.ts,Rerun on the exact release commit
+GT-403,P0,A group member loses portal access after leaving,R08,T07,sql_integration,http_authorization;e2e,passed,495d757aaa6ad42c4f13b875ae060ba29a4588e2,tests/integration/p0-delivery.test.ts,Rerun on the exact release commit
+GT-404,P0,Upload contains unsafe or oversized content,R09,T07,provider_contract,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-delivery.test.ts,Rerun on the exact release commit
+GT-405,P0,Instructor is replaced after file sharing,R09,T07,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-delivery.test.ts,Rerun on the exact release commit
+GT-501,P0,Money arrives with no attached receipt,R06,T06,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-502,P0,Staff attaches proof for a student,R06,T06,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-503,P0,Screenshot arrives without a settled transfer,R06,T06,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-504,P0,One reference appears on two bookings,R06,T06,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-505,P0,Two agents match one transfer,R06,T06,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-509,P0,Proof appears plausible but details conflict,R06,T06,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-601,P0,Payment credited to the wrong seat,R07,T06,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-ledger.test.ts,Rerun on the exact release commit
+GT-602,P0,A group seat needs a refund,R07,T06,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-group.test.ts,Rerun on the exact release commit
+GT-603,P0,Bank reverses a settled transfer,R07,T06,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-ledger.test.ts,Rerun on the exact release commit
+GT-604,P0,Group attendance posts more than once,R11,T08,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-finance-completion.test.ts,Rerun on the exact release commit
+GT-607,P0,Payout destination or method changes,R11,T08,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-finance-ledger.test.ts,Rerun on the exact release commit
+GT-608,P0,Payout transfer times out mid-send,R11,T08,recovery,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-finance-completion.test.ts,Rerun on the exact release commit
+GT-702,P0,Two customers share a phone,R12,T10,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-operations-crm.test.ts,Rerun on the exact release commit
+GT-704,P0,Staff exports beyond their permission,R12,T10,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-operations-crm.test.ts,Rerun on the exact release commit
+GT-705,P0,Customer field starts with a formula,R12,T10,unit,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/unit/customer-register-and-exports.test.ts,Rerun on the exact release commit
+GT-801,P0,A meeting is marked complete,R10,T08,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-finance-completion.test.ts,Rerun on the exact release commit
+GT-802,P0,Attendance is disputed after completion,R10,T08,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-finance-completion.test.ts,Rerun on the exact release commit
+GT-804,P0,Provider outage delays payment verification,R06,T06,recovery,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-806,P0,Restore follows a database outage,R17,T13,recovery,sql_integration,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tools/evidence/p0-recovery.test.ts,Rerun on the exact release commit
+GT-807,P0,Daily close exposes an unexplained variance,R13,T08,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/finance-report-controls.test.ts,Rerun on the exact release commit
+GT-901,P0,An operation changes session or payment status,R14,T09,e2e,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/e2e/p0-delivery.spec.ts,Rerun on the exact release commit
+GT-902,P0,Guardian access changes after email queuing,R14,T09,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/notifications.test.ts,Rerun on the exact release commit
+GT-903,P0,A group change emails the roster,R14,T09,e2e,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/e2e/p0-delivery.spec.ts,Rerun on the exact release commit
+GT-905,P0,Customer changes their email mid-booking,R14,T09,e2e,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/e2e/p0-delivery.spec.ts,Rerun on the exact release commit
+GT-1003,P0,One guardian enquires for two siblings,R16,T12,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-operations-analytics.test.ts,Rerun on the exact release commit
+GT-1102,P0,A human takes over the conversation,R15,T11,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-operations-support.test.ts,Rerun on the exact release commit
+GT-1103,P0,An outbound reply misses the service window,R15,T11,provider_contract,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-operations-support.test.ts,Rerun on the exact release commit
+GT-1104,P0,Recipient withdraws consent ahead of dispatch,R15,T11,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-operations-support.test.ts,Rerun on the exact release commit
+GT-1105,P0,Shared number requests a student’s private details,R15,T11,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-operations-support.test.ts,Rerun on the exact release commit
+GT-1201,P0,Two-person tier uses exact seat and occurrence amounts,R03,T03,unit,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/unit/p0-identity-pricing.test.ts,Rerun on the exact release commit
+GT-1202,P0,Three-person tier preserves fee endpoints and exact approved fee,R03,T03,unit,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/unit/p0-identity-pricing.test.ts,Rerun on the exact release commit
+GT-1203,P0,Four-person tier preserves fee endpoints and exact approved fee,R03,T03,unit,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/unit/p0-identity-pricing.test.ts,Rerun on the exact release commit
+GT-1204,P0,Unsupported group tier fails without a fallback price,R03,T03,unit,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/unit/p0-identity-pricing.test.ts,Rerun on the exact release commit
+GT-1205,P0,Range alone cannot approve the occurrence tutor fee,R03,T03,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-catalog.test.ts,Rerun on the exact release commit
+GT-1206,P0,Forming group changes from two to three under a versioned proposal,R04,T04,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-booking.test.ts,Rerun on the exact release commit
+GT-1207,P0,Forming group changes from three to four under a versioned proposal,R04,T04,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-booking.test.ts,Rerun on the exact release commit
+GT-1208,P0,Confirmed dropout honors the selected price guarantee,R04,T04,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-booking.test.ts,Rerun on the exact release commit
+GT-1209,P0,Voluntary replacement terms append one atomic customer and fee amendment,R07,T06,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-group.test.ts,Rerun on the exact release commit
+GT-1210,P0,Configured half deposit uses the selected fixture policy,R06,T06,unit,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/unit/p0-payments.test.ts,Rerun on the exact release commit
+GT-1211,P0,Published price versions preserve previously accepted quotes,R03,T03,sql_integration,http_authorization,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-catalog.test.ts,Rerun on the exact release commit
+GT-1212,P0,Every customer output excludes tutor fees and margins,R03,T03,http_authorization,e2e;provider_contract,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-family.test.ts,Rerun on the exact release commit
+GT-1213,P0,Customers cannot bypass sanitized DTOs through database or RPC access,R02,T02,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-family.test.ts,Rerun on the exact release commit
+GT-1214,P0,Approved fee corrections append one adjustment entry,R11,T08,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-finance-completion.test.ts,Rerun on the exact release commit
+GT-1301,P0,Package grant creates entitlement and unearned obligation,R05,T05,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages.test.ts,Rerun on the exact release commit
+GT-1302,P0,Concurrent package reservations cannot overspend the last credit,R05,T05,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/package-ledger.test.ts,Rerun on the exact release commit
+GT-1303,P0,Reservation retry reuses the original entitlement movement,R05,T05,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages.test.ts,Rerun on the exact release commit
+GT-1304,P0,Expired hold releases reserved credit once,R05,T05,recovery,sql_integration,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages.test.ts,Rerun on the exact release commit
+GT-1305,P0,Completed attendance consumes the reserved credit exactly once,R05,T05,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages.test.ts,Rerun on the exact release commit
+GT-1306,P0,Cancellation before delivery releases credit under the selected policy,R05,T05,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages.test.ts,Rerun on the exact release commit
+GT-1307,P0,Post-consumption correction preserves the original credit event,R05,T05,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages.test.ts,Rerun on the exact release commit
+GT-1308,P0,Approved half delivery uses exact credit and fee quantities,R05,T05,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages.test.ts,Rerun on the exact release commit
+GT-1309,P0,Partial delivery without an approved remedy remains pending,R05,T05,sql_integration,,passed,65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7,tests/integration/p0-packages.test.ts,Rerun on the exact release commit
+GT-1310,P0,Renewal transfer moves quantity and value atomically once,R05,T05,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages-transfers.test.ts,Rerun on the exact release commit
+GT-1311,P0,Transfer cannot exceed available unreserved credit,R05,T05,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages-transfers.test.ts,Rerun on the exact release commit
+GT-1312,P0,Package lineage rejects cycles and unauthorized owner changes,R05,T05,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages-transfers.test.ts,Rerun on the exact release commit
+GT-1313,P0,Renewed label cannot discard remaining delivery obligations,R05,T05,sql_integration,,passed,65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7,tests/integration/p0-packages.test.ts,Rerun on the exact release commit
+GT-1314,P0,Cash refund and restored credit share one remedy value cap,R07,T06,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-atomicity.test.ts,Rerun on the exact release commit
+GT-1315,P0,Non-divisible package value reconciles at final consumption,R05,T05,unit,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/unit/p0-packages-value.test.ts,Rerun on the exact release commit
+GT-1316,P0,Expired package follows the stored eligibility policy,R05,T05,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages.test.ts,Rerun on the exact release commit
+GT-1317,P0,Cancellation and completion serialize on the same package reservation,R05,T05,sql_concurrency,,passed,65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7,tests/integration/package-concurrency.test.ts,Rerun both financial and domain checks
+GT-1318,P0,Package coverage mode prevents phantom debt from discounted full credits,R05,T05,sql_integration,unit;e2e,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-packages.test.ts,Rerun on the exact release commit
+GT-1401,P0,Concurrent review claims produce one case owner,R06,T06,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-1402,P0,Expired or stale review claims cannot resolve the case,R06,T06,sql_integration,,passed,65e7762a8bc8f05ad5237d2d2eb8d7d4bd09bec7,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-1403,P0,Receipt replacement invalidates an in-flight old-version approval,R06,T06,sql_concurrency,,passed,41231df2c12f37948165805f04a89ace6f6bc291,tests/integration/review-evidence-concurrency.test.ts,Rerun on the exact release commit
+GT-1404,P0,Quarantined or unscanned evidence cannot authorize payment,R06,T06,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-1405,P0,Role revocation is checked inside payment resolution,R06,T06,sql_concurrency,,passed,41231df2c12f37948165805f04a89ace6f6bc291,tests/integration/review-authorization.test.ts,Rerun on the exact release commit
+GT-1407,P0,External transfer identity includes channel and receiving account,R06,T06,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-ledger.test.ts,Rerun on the exact release commit
+GT-1408,P0,Concurrent allocations cannot exceed the settled transfer remainder,R06,T06,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-1409,P0,Authorized split payment preserves separate learner balances,R06,T06,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-ledger.test.ts,Rerun on the exact release commit
+GT-1410,P0,Unmatched settled cash remains separate from booking approval,R06,T06,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-review.test.ts,Rerun on the exact release commit
+GT-1411,P0,Review resolution and its outbox commit together,R06,T06,recovery,sql_integration,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-atomicity.test.ts,Rerun on the exact release commit
+GT-1412,P0,Reversal and allocation races conserve net funds,R06,T06,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-atomicity.test.ts,Rerun on the exact release commit
+GT-1501,P0,Cancelled occurrence with money already paid creates a resolution obligation,R11,T08,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-finance-ledger.test.ts,Rerun on the exact release commit
+GT-1502,P0,Future booking cannot establish attendance or acquisition,R10,T08,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-finance-completion.test.ts,Rerun on the exact release commit
+GT-1503,P0,Unknown payout is reconciled before any additional send,R11,T08,provider_contract,sql_integration;recovery,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-finance-completion.test.ts,Rerun on the exact release commit
+GT-1504,P0,Finance report reconciles to the primary ledger,R13,T08,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-finance-ledger.test.ts,Rerun on the exact release commit
+GT-1505,P0,Refunding overpayment reduces cash and credit without changing tuition,R07,T06,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-payments-ledger.test.ts,Rerun on the exact release commit
+GT-1506,P0,Tutor advances do not hide another tutor payable,R13,T08,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/finance-report-controls.test.ts,Rerun on the exact release commit
+GT-1507,P0,Later inquiries preserve the original cohort and lifetime student status,R16,T12,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-operations-analytics.test.ts,Rerun on the exact release commit
+GT-1509,P0,Exports preserve non-additive occurrence fees and conversion ratios,R12,T10,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-operations-analytics.test.ts,Rerun on the exact release commit
+GT-1510,P0,Package cash remains unearned until the approved delivery event,R13,T08,sql_integration,,passed,41231df2c12f37948165805f04a89ace6f6bc291,tests/integration/revenue-recognition-boundaries.test.ts,Rerun on the exact release commit
+GT-1602,P0,Catalog records require sign-in and expose only approved complete offers,R03,T03,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-catalog.test.ts,Rerun on the exact release commit
+GT-1603,P0,Fixture and acceptance manifests remain synthetic and traceable,R18,T01,unit,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/unit/p0-core.test.ts,Rerun on the exact release commit
+GT-1604,P0,Synthetic seeding is repeatable and idempotent,R18,T01,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tools/evidence/p0-seed.test.ts,Rerun on the exact release commit
+GT-1605,P0,Clean migrations enforce the private database boundary,R17,T01,sql_integration,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/migration-security.test.ts,Rerun on the exact release commit
+GT-1606,P0,Production rejects synthetic fixtures and unverified provider readiness,R17,T13,http_authorization,e2e,passed,495d757aaa6ad42c4f13b875ae060ba29a4588e2,tests/unit/production-preflight.test.ts,Rerun on the exact release commit
+GT-1607,P0,Public tutor application cannot grant privileged membership,R02,T02,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-roles.test.ts,Rerun on the exact release commit
+GT-1608,P0,Tutor profile edits preserve the approved public projection,R03,T03,http_authorization,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-identity-roles.test.ts,Rerun on the exact release commit
+GT-1609,P0,Availability edits serialize with confirmed teaching commitments,R04,T04,sql_concurrency,,passed,4f029809a582ca7f7f7ca9b9f71d0e755889342a,tests/integration/p0-booking.test.ts,Rerun on the exact release commit
+GT-107,P1,Returning customer changes contact details,R12,T10,sql_integration,,not_run,,tests/integration/crm-exports.test.ts,Collect and review evidence; no recorded run
+GT-205,P1,Seat hold expires during checkout,R04,T04,sql_concurrency,,not_run,,tests/integration/booking-concurrency.test.ts,Collect and review evidence; no recorded run
+GT-206,P1,One group member cancels their seat,R04,T04,sql_integration,,not_run,,tests/integration/booking-concurrency.test.ts,Collect and review evidence; no recorded run
+GT-207,P1,Admin reduces capacity below confirmed seats,R04,T04,sql_integration,,not_run,,tests/integration/booking-concurrency.test.ts,Collect and review evidence; no recorded run
+GT-301,P1,Local time skips or repeats,R08,T07,unit,,not_run,,tests/unit/scheduling.test.ts,Collect and review evidence; no recorded run
+GT-302,P1,Student reschedules near a cutoff,R08,T07,unit,,not_run,,tests/unit/scheduling.test.ts,Collect and review evidence; no recorded run
+GT-304,P1,One student requests another group time,R04,T04,sql_integration,,not_run,,tests/integration/scheduling.test.ts,Collect and review evidence; no recorded run
+GT-305,P1,Instructor is suddenly unavailable,R08,T07,e2e,,not_run,,tests/e2e/scheduling.spec.ts,Collect and review evidence; no recorded run
+GT-306,P1,Series changes after some meetings finish,R08,T07,sql_integration,,not_run,,tests/integration/scheduling.test.ts,Collect and review evidence; no recorded run
+GT-307,P1,Reminder is queued before rescheduling,R14,T09,recovery,,not_run,,tests/integration/notification-recovery.test.ts,Collect and review evidence; no recorded run
+GT-402,P1,Instructor changes or withdraws a session link,R08,T07,sql_integration,,not_run,,tests/integration/instructor-meet-link.test.ts,Collect and review evidence; no recorded run
+GT-406,P1,Network drops during preparation upload,R09,T07,recovery,,not_run,,tests/integration/private-files.test.ts,Collect and review evidence; no recorded run
+GT-407,P1,Student uploads a private group question,R09,T07,http_authorization,,not_run,,tests/integration/private-files.test.ts,Collect and review evidence; no recorded run
+GT-506,P1,Customer sends several partial payments,R06,T06,sql_integration,,not_run,,tests/integration/receipt-reconciliation.test.ts,Collect and review evidence; no recorded run
+GT-507,P1,Transfer exceeds the seat fee,R06,T06,sql_integration,,not_run,,tests/integration/receipt-reconciliation.test.ts,Collect and review evidence; no recorded run
+GT-508,P1,Customer replaces an unreadable receipt,R06,T06,sql_integration,,not_run,,tests/integration/receipt-reconciliation.test.ts,Collect and review evidence; no recorded run
+GT-605,P1,Instructor rate changes after booking,R11,T08,sql_integration,,not_run,,tests/integration/tutor-settlement.test.ts,Collect and review evidence; no recorded run
+GT-606,P1,Instructor receives a partial payout,R11,T08,sql_integration,,not_run,,tests/integration/tutor-settlement.test.ts,Collect and review evidence; no recorded run
+GT-701,P1,Booking and CRM updates arrive together,R12,T10,sql_concurrency,,not_run,,tests/integration/crm-exports.test.ts,Collect and review evidence; no recorded run
+GT-706,P1,Records change during paginated export,R12,T10,sql_integration,,not_run,,tests/integration/crm-exports.test.ts,Collect and review evidence; no recorded run
+GT-707,P1,An export link is forwarded,R12,T10,http_authorization,,not_run,,tests/e2e/crm.spec.ts,Collect and review evidence; no recorded run
+GT-803,P1,A session summary reaches the wrong audience,R10,T08,http_authorization,,not_run,,tests/integration/completion-and-history.test.ts,Collect and review evidence; no recorded run
+GT-805,P1,Notification delivery repeatedly fails,R14,T09,recovery,,not_run,,tests/integration/notification-recovery.test.ts,Collect and review evidence; no recorded run
+GT-904,P1,An operation emits duplicate email events,R14,T09,recovery,,not_run,,tests/integration/notification-recovery.test.ts,Collect and review evidence; no recorded run
+GT-906,P1,A required notice hard bounces,R14,T09,recovery,,not_run,,tests/integration/notification-recovery.test.ts,Collect and review evidence; no recorded run
+GT-907,P1,Provider delivery callbacks arrive out of order,R14,T09,provider_contract,,not_run,,tests/integration/transactional-email.contract.test.ts,Collect and review evidence; no recorded run
+GT-908,P1,Customer opts out of marketing,R14,T09,e2e,,not_run,,tests/e2e/transactional-email.spec.ts,Collect and review evidence; no recorded run
+GT-1001,P1,One lead sends several inquiries,R16,T12,unit,,not_run,,tests/unit/cohorts.test.ts,Collect and review evidence; no recorded run
+GT-1002,P1,Lead inquiry crosses a reporting cutoff,R16,T12,unit,,not_run,,tests/unit/cohorts.test.ts,Collect and review evidence; no recorded run
+GT-1004,P1,Attendance or payment events replay,R16,T12,sql_integration,,not_run,,tests/integration/analytics.test.ts,Collect and review evidence; no recorded run
+GT-1005,P1,Returning student attends a new campaign session,R16,T12,unit,,not_run,,tests/unit/cohorts.test.ts,Collect and review evidence; no recorded run
+GT-1006,P1,The lead lacks tracked campaign identifiers,R16,T12,unit,,not_run,,tests/unit/cohorts.test.ts,Collect and review evidence; no recorded run
+GT-1007,P1,Overlapping campaigns receive late engagement events,R16,T12,unit,,not_run,,tests/unit/cohorts.test.ts,Collect and review evidence; no recorded run
+GT-1008,P1,A cohort has no new students,R16,T12,unit,,not_run,,tests/unit/cohorts.test.ts,Collect and review evidence; no recorded run
+GT-1101,P1,The bot cannot resolve an inquiry,R15,T11,e2e,,not_run,,tests/e2e/support-handoff.spec.ts,Collect and review evidence; no recorded run
+GT-1106,P1,Two agents claim the same handoff,R15,T11,sql_concurrency,,not_run,,tests/integration/support-handoff.test.ts,Collect and review evidence; no recorded run
+GT-1107,P1,Handoff arrives when agents are offline,R15,T11,e2e,,not_run,,tests/e2e/support-handoff.spec.ts,Collect and review evidence; no recorded run
+GT-1108,P1,WhatsApp webhooks repeat or arrive late,R15,T11,provider_contract,,not_run,,tests/integration/support-handoff.contract.test.ts,Collect and review evidence; no recorded run
+GT-1406,P1,Ambiguous reconciliation remains owned and unresolved,R06,T06,sql_integration,,not_run,,tests/integration/review-exceptions.test.ts,Collect and review evidence; no recorded run
+GT-1508,P1,Unknown provenance and verified organic remain different buckets,R16,T12,unit,,not_run,,tests/unit/cohorts.test.ts,Collect and review evidence; no recorded run
+GT-1601,P1,Public website remains responsive and bilingual-ready,R01,T01,e2e,,not_run,,tests/e2e/public-website.spec.ts,Collect and review evidence; no recorded run
+GT-208,P2,A waitlisted seat becomes available,R04,T04,e2e,,not_run,,tests/e2e/booking-concurrency.spec.ts,Collect and review evidence; no recorded run
+GT-703,P2,Support archives an inactive customer,R12,T10,sql_integration,,not_run,,tests/integration/crm-exports.test.ts,Collect and review evidence; no recorded run

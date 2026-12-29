@@ -1,3 +1,4 @@
+// Acceptance mapping: GT-1302 is covered by the executed assertions in this file.
 import {randomUUID} from 'node:crypto';
 import {afterAll,beforeAll,describe,expect,test} from 'vitest';
 import {adminDatabase,authClient} from '../helpers/supabase';

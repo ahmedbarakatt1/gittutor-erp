@@ -61,7 +61,7 @@ Payment and attendance outcomes are independent of occurrence and enrollment sta
 | R05 | Packages, entitlement use, renewal and partial delivery |
 | R06 | Receipt upload, independent reconciliation and payment allocations |
 | R07 | Refunds, cancellations, credit adjustments and money conservation |
-| R08 | Scheduling, Google Meet, countdown and calendar synchronization |
+| R08 | Scheduling, Cairo lesson calendar, countdown and instructor-provided links |
 | R09 | Student/tutor materials, file privacy, scanning and access revocation |
 | R10 | Attendance, controlled completion and auditable session history |
 | R11 | Tutor profiles, fee agreements, earnings, destinations and payouts |
