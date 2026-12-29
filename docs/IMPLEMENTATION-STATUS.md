@@ -1,5 +1,14 @@
 # Implementation status
 
+## Production read on 29 December 2026 (read-only, nothing changed)
+
+- Web: revision `4f029809a`, deployed 11 December, 37 commits behind `12b47f0`. Every URL asks for Vercel team sign-in. The project is not linked to git, so merging does not deploy.
+- Database: 181 of 189 migrations. Pending: `20261212001500`, `20261220000100`, `20261220000200`, `20261221000100`, `20261221000200`, `20261224000100`, `20261224000200`, `20261225000100`. None is remote-only. 252 private tables, none exposed. The one-minute worker wake succeeded on all 1440 runs of the last 24 hours.
+- Data: two active accounts, one unreviewed request and one draft price. No published offer or policy, no receiving account and no money records. Auth signups are disabled.
+- Release gate: the site runs with `APP_ENV=production` and no `RELEASE_APPROVAL` settings. The live revision predates the gate, so the current code would answer 503 on every page without a signed approval. The signing tool limits an approval to 168 hours. Google Drive is enabled there, so the approval needs email, file-scan and Drive pilot evidence.
+- Before the P0 evidence workflow can run, `main` (161 commits behind, unprotected) needs the branch merged and protection turned on.
+- Hosting: the Vercel team is on the Hobby plan, which Vercel's terms limit to non-commercial use. A public launch needs an owner decision on hosting.
+
 ## GitHub checks and older review threads, 29 December 2026
 
 - The branch was pushed on 25 December at `12b47f0` (the preview revision `3bb557e` plus its record). Both GitHub checks passed on it: Local application verification (run 51844274048), which includes the database and browser tests, and Private worker on ARM (run 51844274068).
