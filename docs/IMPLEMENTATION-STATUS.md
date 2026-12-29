@@ -7,7 +7,8 @@
 - Data: two active accounts, one unreviewed request and one draft price. No published offer or policy, no receiving account and no money records. Auth signups are disabled.
 - Release gate: the site runs with `APP_ENV=production` and no `RELEASE_APPROVAL` settings. The live revision predates the gate, so the current code would answer 503 on every page without a signed approval. The signing tool limits an approval to 168 hours. Google Drive is enabled there, so the approval needs email, file-scan and Drive pilot evidence.
 - Before the P0 evidence workflow can run, `main` (161 commits behind, unprotected) needs the branch merged and protection turned on.
-- Hosting: the Vercel team is on the Hobby plan, which Vercel's terms limit to non-commercial use. A public launch needs an owner decision on hosting.
+- Hosting: a public launch needs an owner decision on the hosting plan.
+- The owner then approved merging this branch into `main`, protecting it and collecting P0 evidence, with no deployment. The evidence run and its result belong to the merge commit and are kept outside it.
 
 ## GitHub checks and older review threads, 29 December 2026
 
